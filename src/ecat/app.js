@@ -12,17 +12,33 @@ import {
   buildProcessImage, networkToDevice, frameStats, dcDelays, hex, pdoAddress,
   ESM_STATES, canTransition, emptyNetwork,
 } from './model.js';
-import { importNetwork, EXAMPLE_CONFIG, setConfigCatCatalog } from './import.js';
+import {
+  importNetwork, EXAMPLE_CONFIG, setConfigCatCatalog, setPartOverrides, catalogSize,
+} from './import.js';
+import {
+  extractCatalogFromHtml, loadStoredCatalog, storeCatalog,
+  loadOverrides, saveOverride, inferPart,
+} from './parts.js';
 
-// Catalogue map for Sid's EtherCAT Configurator: its project files reference
-// parts by catId only, so channel counts come from here.
-// Regenerate with tools/import-configcat-catalog.py.
-try {
-  const res = await fetch(new URL('./configcat-catalog.json', import.meta.url));
-  if (res.ok) setConfigCatCatalog(await res.json());
-} catch {
-  // running from file:// or the map is absent — configurator imports will warn
+// Where channel counts come from, in order of preference:
+//   1. a catalogue read from the configurator's built HTML (kept in localStorage)
+//   2. the generated map shipped in this repo
+//   3. failing both, the part number itself (see parts.js)
+let catalogSource = 'part-number inference only';
+const stored = loadStoredCatalog();
+if (stored?.parts && Object.keys(stored.parts).length) {
+  setConfigCatCatalog(stored.parts);
+  catalogSource = stored.source || 'saved catalogue';
+} else {
+  try {
+    const res = await fetch(new URL('./configcat-catalog.json', import.meta.url));
+    if (res.ok) {
+      setConfigCatCatalog(await res.json());
+      catalogSource = 'bundled map';
+    }
+  } catch { /* file:// or absent — inference still covers Beckhoff part numbers */ }
 }
+setPartOverrides(loadOverrides());
 
 const $ = (s) => document.querySelector(s);
 
@@ -31,6 +47,7 @@ let image = null;
 let esmState = 'INIT';          // master state machine
 let selectedSlave = null;
 let lastReport = null;
+let lastRaw = null;             // last imported document, for re-resolution
 
 // --------------------------------------------------------------- lifecycle --
 function boot() {
@@ -38,6 +55,8 @@ function boot() {
   $('#ecatFile').addEventListener('change', onFile);
   $('#ecatExample').addEventListener('click', () => loadNetwork(importNetwork(EXAMPLE_CONFIG)));
   $('#ecatExportSchema').addEventListener('click', downloadSchemaExample);
+  $('#ecatCatalog').addEventListener('click', () => $('#ecatCatalogFile').click());
+  $('#ecatCatalogFile').addEventListener('change', onCatalogFile);
   for (const s of ESM_STATES) {
     const b = document.createElement('button');
     b.dataset.state = s;
@@ -46,6 +65,7 @@ function boot() {
     $('#esmButtons').appendChild(b);
   }
   loadNetwork(importNetwork(EXAMPLE_CONFIG));
+  renderCatalogState();
   setInterval(renderLive, 200);
 }
 
@@ -54,7 +74,8 @@ async function onFile(e) {
   if (!file) return;
   try {
     const text = await file.text();
-    loadNetwork(importNetwork(text));
+    lastRaw = JSON.parse(text);
+    loadNetwork(importNetwork(lastRaw));
     toast(`Imported ${file.name}`, 'ok');
   } catch (err) {
     toast(`Import failed: ${err.message}`, 'err');
@@ -93,6 +114,54 @@ function confirmKeep() {
     + 'OK = keep your existing routines (tag names may no longer match)\n'
     + 'Cancel = start from the demo project for this network',
   );
+}
+
+/**
+ * Read the catalogue straight out of the configurator's built single-file HTML.
+ * The Vite bundle keeps object keys, so catalogue records survive minification.
+ * This keeps PLCSIM in step with whatever build of the configurator you have,
+ * without changing either project.
+ */
+async function onCatalogFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parts = extractCatalogFromHtml(text);
+    const withIo = Object.values(parts).filter((x) => x.io && x.ch).length;
+    if (!withIo) throw new Error('no catalogue records found in that file');
+    setConfigCatCatalog(parts);
+    storeCatalog(parts, file.name);
+    catalogSource = file.name;
+    renderCatalogState();
+    toast(`Catalogue loaded: ${Object.keys(parts).length} parts, ${withIo} with process data`, 'ok');
+    if (lastRaw) reResolve('Re-resolved against the new catalogue');
+  } catch (err) {
+    toast(`Could not read that catalogue: ${err.message}`, 'err');
+  }
+  e.target.value = '';
+}
+
+function renderCatalogState() {
+  const n = catalogSize();
+  $('#ecatCatalogState').textContent = n
+    ? `catalogue: ${n} parts (${catalogSource})`
+    : 'catalogue: none — resolving from part numbers';
+}
+
+/** Rebuild the process image after the resolution rules changed. */
+function reResolve(message) {
+  const keep = selectedSlave;
+  const prevConfirm = window.confirm;
+  window.confirm = () => true;                 // keep the user's routines
+  try {
+    loadNetwork(importNetwork(lastRaw || EXAMPLE_CONFIG));
+  } finally {
+    window.confirm = prevConfirm;
+  }
+  selectedSlave = keep;
+  renderAll();
+  if (message) toast(message, 'ok');
 }
 
 // ------------------------------------------------------------- ESM control --
@@ -197,7 +266,61 @@ function renderSlaveDetail() {
       <span class="dim">vendor ${hex(s.vendorId, 8)} · product ${hex(s.productCode, 8)} · rev ${hex(s.revision, 8)}</span>
     </div>
     ${vars.length ? `<table><thead><tr><th>PDO</th><th>Object</th><th>Name</th><th>Bits</th><th>Type</th><th>Address</th></tr></thead>
-      <tbody>${rows}</tbody></table>` : '<p class="hint">This slave contributes no process data.</p>'}`;
+      <tbody>${rows}</tbody></table>` : '<p class="hint">This slave contributes no process data.</p>'}
+    <div id="ecatOverride"></div>`;
+  renderOverrideEditor(s);
+}
+
+/**
+ * Manual channel override: the last resort when neither a catalogue nor the
+ * part number can say what a device does — and the first resort for a device
+ * whose real mapping you have in front of you from TwinCAT.
+ */
+function renderOverrideEditor(slave) {
+  const host = $('#ecatOverride');
+  if (!host) return;
+  const overrides = loadOverrides();
+  const current = overrides[slave.name];
+  const guess = inferPart(slave.name);
+  const originText = {
+    override: 'your override',
+    catalog: 'catalogue',
+    'catalog-base': 'catalogue (base part number)',
+    inferred: `read from the part number${guess?.confidence === 'low' ? ' — low confidence' : ''}`,
+    unknown: 'not resolved',
+  }[slave.origin] || slave.origin || 'unknown';
+
+  const io = current?.io ?? guess?.io ?? '';
+  const ch = current?.ch ?? guess?.ch ?? 0;
+
+  host.innerHTML = `
+    <div class="ecat-override">
+      <div class="dim">process data: <b>${originText}</b></div>
+      <label>direction
+        <select id="ovIo">
+          <option value="">none (passive)</option>
+          <option value="di">DI — digital in</option>
+          <option value="do">DO — digital out</option>
+          <option value="ai">AI — analog in</option>
+          <option value="ao">AO — analog out</option>
+        </select>
+      </label>
+      <label>channels <input id="ovCh" type="number" min="0" max="64" value="${ch}" /></label>
+      <div class="ov-actions">
+        <button id="ovApply">Apply to ${escapeHtml(slave.name)}</button>
+        ${current ? '<button id="ovClear">Clear override</button>' : ''}
+      </div>
+    </div>`;
+  $('#ovIo').value = io;
+  $('#ovApply').addEventListener('click', () => {
+    const spec = { io: $('#ovIo').value || null, ch: Number($('#ovCh').value) || 0 };
+    setPartOverrides(saveOverride(slave.name, spec));
+    reResolve(`${slave.name}: ${spec.io ? `${spec.io.toUpperCase()} x ${spec.ch}` : 'passive'}`);
+  });
+  $('#ovClear')?.addEventListener('click', () => {
+    setPartOverrides(saveOverride(slave.name, null));
+    reResolve(`Override cleared for ${slave.name}`);
+  });
 }
 
 function renderReport() {

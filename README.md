@@ -257,12 +257,22 @@ ring in order, an embedded PC on the rail becomes the master rather than a slave
 end caps stay in the topology as passive slaves, and each terminal's channel count and
 direction become its PDOs.
 
-Because configurator projects reference parts by `catId` alone, channel counts come from a
-catalogue map generated from the configurator's own sources:
+Because configurator projects reference parts by `catId` alone, channel counts are resolved in
+three steps — **your overrides**, then **a catalogue**, then **the part number itself**. The
+last one means no catalogue is strictly required: Beckhoff numbering decodes directly
+(`EL1809` → 16 × DI, `EL3064` → 4 × AI, `EK1100` → infrastructure), so a terminal newer than
+any catalogue still imports correctly, marked as inferred.
+
+For a catalogue, either press **Load catalogue…** and pick the configurator's built
+`Sids-EtherCAT-Configurator.html` — PLCSIM reads the parts straight out of the bundle and
+remembers them — or regenerate the bundled map from source:
 
 ```bash
 python tools/import-configcat-catalog.py ../ConfigCAT
 ```
+
+Anything still unresolved can be given a direction and channel count by hand in the PDO panel,
+and that sticks.
 
 Any other exporter can feed it too: there is a canonical schema, and the reader also accepts a
 range of common key spellings and shapes. Every import prints a report of what it understood

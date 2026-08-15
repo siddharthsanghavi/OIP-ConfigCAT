@@ -19,17 +19,56 @@ Use **Save file** in the configurator, then **Import configuration…** here.
 No conversion step.
 
 A configurator project stores placed parts by `catId` and nothing about their
-process data, so PLCSIM resolves channel counts from a catalogue map generated
-from the configurator's own sources:
+process data, so something has to say how many channels an EL1809 has. PLCSIM
+resolves each part through three sources, in order, and tells you which one it
+used:
 
-```bash
-python tools/import-configcat-catalog.py ../ConfigCAT
-```
+### 1. Your overrides
 
-That writes `src/ecat/configcat-catalog.json` (1552 parts, 174 with process
-data). Re-run it whenever the configurator's catalogue changes; parts that are
-missing from the map still import, but with no process data and a warning
-naming them.
+Select a slave and set its direction and channel count in the **PDO panel**.
+Overrides are keyed by part number, persist in the browser, and win over
+everything else. This is the first resort when you have the real mapping in
+front of you from TwinCAT, and the last resort for a device nothing else can
+identify.
+
+### 2. A catalogue
+
+Two ways to get one, both optional:
+
+* **Load catalogue…** and pick the configurator's built
+  `Sids-EtherCAT-Configurator.html`. PLCSIM reads the catalogue straight out of
+  the bundle — the Vite build inlines it and does not rename object keys, so the
+  records survive minification. Whatever build you have is what PLCSIM resolves
+  against, with no repo access and no script to run. The catalogue is remembered
+  between sessions.
+* Or regenerate the bundled map from the configurator's sources:
+
+  ```bash
+  python tools/import-configcat-catalog.py ../ConfigCAT
+  ```
+
+  which writes `src/ecat/configcat-catalog.json` (1552 parts, 174 with process
+  data). Both routes produce the same result.
+
+### 3. The part number
+
+With no catalogue at all, PLCSIM reads the part number. Beckhoff numbering is
+regular enough to decode directly:
+
+| Pattern | Meaning |
+|---|---|
+| `EL1xxx` / `EL2xxx` / `EL3xxx` / `EL4xxx` | DI / DO / AI / AO |
+| second digit `8` (`EL1809`, `EL2889`) | high-density, 16 channels |
+| otherwise the last digit | channel count — `EL1008` → 8, `EL3064` → 4 |
+| `EK`, `CU`, `ZS`, `ZB`, `x9xxx` | infrastructure — no process data |
+| `CX…`, `C6…`, `IPC…` | embedded / industrial PC → treated as the master |
+| `EL5xxx` / `6xxx` / `7xxx` | encoder / comms / drive — flagged, not guessed |
+
+Applies to `EL ES EJ EM` (E-bus), `EP EQ ER` (IP67) and `KL KS` (K-bus). This is
+why a terminal released after the catalogue was generated still imports with the
+right process data. Anything inferred is labelled as such in the PDO panel and
+listed in the import report — a guess presented as fact would be worse than a
+gap.
 
 How a project is interpreted:
 
@@ -47,11 +86,20 @@ How a project is interpreted:
 An example project in this exact format is in
 [`examples/configcat-project.json`](../examples/configcat-project.json).
 
-**Limitation worth knowing**: the configurator describes *hardware layout*, not
-PDO configuration. Terminals with selectable PDO sets (an EL3064 in compact vs
-standard mode, say) are imported in their default mapping. If you need the real
-mapping, either export it from TwinCAT or extend the configurator to emit the
-canonical schema below.
+**Limitations worth knowing**
+
+* The configurator describes *hardware layout*, not PDO configuration. Terminals
+  with selectable PDO sets (an EL3064 in compact vs standard mode) import in
+  their default mapping. Override the channel count if you need the other one.
+* Encoder, communication and drive terminals (`EL5xxx`, `EL6xxx`, `EL7xxx`) have
+  process data whose shape is not derivable from the part number and is not in
+  the configurator's catalogue. They import as passive; set them by hand.
+* Rail order is taken as E-bus order, and multiple rails are concatenated. A
+  station wired through EK1122 junctions may not match that order.
+
+None of these require changes to the configurator — they are all fixable in the
+PDO panel. Extending the configurator to emit the canonical schema below removes
+them at the source.
 
 ---
 
