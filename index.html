@@ -16,7 +16,12 @@
   </div>
 
   <div class="tb-group">
-    <button id="btnDownload" class="primary" title="Compile + download project to the controller">Download</button>
+    <label>IDE mode</label>
+    <select id="ideSelect" title="Emulate a vendor engineering tool: vocabulary, mnemonics and accent"></select>
+  </div>
+
+  <div class="tb-group">
+    <button id="btnDownload" class="primary" title="Compile + download the project to the controller">Download</button>
     <button id="btnRun" title="Put controller in RUN">Run</button>
     <button id="btnStop">Stop</button>
     <button id="btnScanOnce" title="Execute exactly one scan">Scan Once</button>
@@ -48,11 +53,11 @@
   <!-- LEFT: project tree + palette -->
   <aside id="left">
     <section class="pane">
-      <h2>Controller Organizer</h2>
+      <h2 id="hOrganizer">Controller Organizer</h2>
       <div id="projectTree"></div>
     </section>
     <section class="pane grow">
-      <h2>Instruction Palette</h2>
+      <h2 id="hPalette">Instruction Palette</h2>
       <div id="paletteFilter"><input id="palSearch" placeholder="filter instructions…" /></div>
       <div id="palette"></div>
     </section>
@@ -63,11 +68,13 @@
     <div id="editorTabs"></div>
     <div id="editorHost">
       <div id="ladderHost" class="editor-surface"></div>
+      <div id="fbdHost" class="editor-surface hidden"></div>
+      <div id="sfcHost" class="editor-surface hidden"></div>
       <div id="stHost" class="editor-surface hidden">
         <textarea id="stCode" spellcheck="false"></textarea>
-        <div id="stErrors"></div>
       </div>
     </div>
+    <div id="stErrors"></div>
   </section>
 
   <!-- RIGHT: tags + IO + watch -->
@@ -77,11 +84,11 @@
       <div id="ioPanel"></div>
     </section>
     <section class="pane grow">
-      <h2>Tag Database <button id="btnAddTag" class="mini">+</button></h2>
+      <h2><span id="hTags">Tag Database</span> <button id="btnAddTag" class="mini">+</button></h2>
       <div id="tagTable"></div>
     </section>
     <section class="pane">
-      <h2>Element Properties</h2>
+      <h2 id="hProps">Element Properties</h2>
       <div id="props"><p class="hint">Select a ladder element.</p></div>
     </section>
   </aside>

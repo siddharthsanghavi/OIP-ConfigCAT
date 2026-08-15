@@ -1,8 +1,10 @@
 # PLCSIM — an IEC 61131-3 practice environment
 
-A browser-based PLC/IPC simulator for practising IEC 61131-3 programming: drag-and-drop
-Ladder Diagram editing, a Structured Text editor with a real interpreter, a tag database,
-a simulated I/O rack, and a scan-cycle engine with online power-flow monitoring.
+A browser-based PLC/IPC simulator for practising IEC 61131-3 programming. Four languages -
+**Ladder Diagram**, **Function Block Diagram**, **Sequential Function Chart** and
+**Structured Text** - over a tag database, a simulated I/O rack, and a scan-cycle engine with
+online monitoring. Eighteen controller profiles across twelve engineering tools, plus an
+**IDE emulation mode** that re-skins the shell with each vendor's vocabulary and mnemonics.
 
 No build step and no dependencies — it is plain ES modules.
 
@@ -18,18 +20,43 @@ filesystem will not work: ES modules require `http://`.)
 Each profile changes addressing dialect, scan performance, memory budget and the I/O rack,
 so the same logic behaves differently across ecosystems.
 
-| Controller | Ecosystem | Addressing | Notes |
+| Controller | Engineering tool | Addressing | Notes |
 |---|---|---|---|
 | ControlLogix 5580 (1756-L83E) | Studio 5000 | `Local:1:I.Data.0` | fast, large memory, 1756 modules |
 | CompactLogix 5380 (5069-L306ER) | Studio 5000 | `Local:1:I.Data.0` | slower per element, 600 KB |
-| S7-1200 (CPU 1214C) | TIA Portal | `%I0.0` / `%Q0.0` / `%IW64` | smallest budget, easiest to overrun |
+| S7-1200 (CPU 1214C) | TIA Portal | `%I0.0` / `%IW64` | smallest budget, easiest to overrun |
 | S7-1500 (CPU 1516-3 PN/DP) | TIA Portal | `%I0.0` / `%QW64` | high-speed, 32-point cards |
 | ET 200SP Open Controller (1515SP PC2) | TIA Portal | `%I0.0` | IPC, 5 ms default task |
 | CX5140 Embedded PC | TwinCAT XAE | `%IX1.0` / `%QW3.0` | EtherCAT terminals, 2 ms task |
 | C6930 Control Cabinet IPC | TwinCAT XAE | `%IX1.0` | isolated core, 1 ms task |
+| AC500 PM5670-2ETH | Automation Builder (ABB) | `%IX0.0` | CODESYS-style process image |
+| AC500-eCo PM5032 | Automation Builder (ABB) | `%IX0.0` | 128 KB, onboard I/O |
+| X20 CP1586 | Automation Studio (B&R) | `%IX0.0` | X20 modules |
+| Automation PC 910 | Automation Studio (B&R) | `%IX0.0` | IPC, 1 ms task |
+| Productivity2000 P2-550 | Productivity Suite | `DI-1.01` | symbolic-only addressing |
+| BRX DM1E-10ED13 | Do-more Designer | `X0` / `Y0` / `WX0` | STR/OUT mnemonics |
+| CLICK PLUS C0-12DRE | CLICK Programming | `X001` / `Y001` | slowest profile, 16 KB |
+| NX102-9000 | Sysmac Studio (Omron) | `%IX0.0` | 4 ms task |
+| MELSEC iQ-R R08CPU | GX Works3 (Mitsubishi) | `X0`..`XF` hex, `D100` | LD/LDI/OUT mnemonics |
+| Modicon M580 BMEP582040 | Control Expert (Schneider) | `%I0.1.0` | topological addressing |
+| PFC200 750-8212 | e!COCKPIT (WAGO) | `%IX0.0` | IPC, 750-series terminals |
 
 Switching the device offers either a fresh demo project for that controller or keeping your
 current logic against the new rack.
+
+## IDE emulation modes
+
+The **IDE mode** selector follows the chosen controller by default, or can be pinned to any
+tool. The execution engine never changes - only the presentation, which is exactly the part
+that trips people up when moving between ecosystems:
+
+* **button and panel vocabulary** - *Download* / *Load to device* / *Activate Configuration* /
+  *Write to PLC* / *Transfer Project to CPU*; *Controller Organizer* vs *Project tree* vs
+  *Solution Explorer* vs *Navigation*; *Routine* vs *Block* vs *POU* vs *Program Block*
+* **mode names** - PROGRAM vs STOP vs CONFIG vs SERVICE
+* **ladder mnemonics** - Rockwell `XIC / XIO / OTE`, IEC `NO / NC / COIL`,
+  Mitsubishi `LD / LDI / OUT`, Do-more `STR / STRN / OUT`
+* **vendor accent colour** through the whole shell
 
 ## Ladder Diagram editor
 
@@ -46,6 +73,41 @@ current logic against the new rack.
 
 Instruction set: `XIC XIO ONS ONF` · `OTE OTL OTU` · `TON TOF TP CTU CTD` ·
 `EQU NEQ GRT GEQ LES LEQ LIM` · `MOV ADD SUB MUL DIV MOD SCL` · `JMP LBL JSR RET`.
+
+## Function Block Diagram
+
+A free-form canvas of blocks and wires.
+
+* **Drag** a block from the palette onto the canvas; **drag its header** to move it on a
+  10-px grid.
+* **Click an output pin, then an input pin** to wire them. **Click a wire** to cut it.
+* Any input left unwired takes a literal or tag typed in the properties panel, and can be
+  **negated** with a checkbox (the little circle on the pin).
+* `AND`, `OR`, `ADD` and `MUL` grow extra inputs with **+ input**.
+* `VAR_IN` / `VAR_OUT` blocks read and write tags; timers and counters get an auto-created
+  instance tag.
+* Execution order is a topological sort of the wiring. A deliberate feedback loop is allowed
+  and reads the previous scan's value, as in real FBD tools.
+
+Blocks: `AND OR XOR NOT` - `GT GE LT LE EQ NE` - `ADD SUB MUL DIV MOD ABS SQRT LIMIT SEL MOVE
+SCALE` - `TON TOF TP CTU CTD R_TRIG F_TRIG RS SR` - `VAR_IN VAR_OUT`.
+
+Online, live pin values are printed next to each output and energised wires turn green.
+
+## Sequential Function Chart
+
+Steps run down a column with their action block alongside; transitions carry an ST condition.
+
+* **+ Step** and **+ Transition** build the chart; click any step or transition to edit it.
+* A step's **actions** each carry a qualifier: `N` (true while active), `S` (latch on entry),
+  `R` (reset on entry), `P` (one scan on entry), `C` (call a routine while active).
+* Several transitions out of one step form an **alternative divergence**, evaluated top to
+  bottom, first true wins. Any transition whose target is not the next step becomes a
+  labelled jump - that is how a loop back to the start is drawn.
+* Exactly one step is active at a time; the active step is highlighted green online, and
+  enabled transition conditions turn green with it.
+
+Simultaneous (parallel) divergence is not implemented - see Known limits.
 
 ## Structured Text
 
@@ -64,8 +126,10 @@ The ST routine is parsed and interpreted, not pattern-matched. Supported:
 
 ## Running the controller
 
-**Download** compiles and verifies (unknown tags, type mismatches, empty operands, missing
-outputs, memory budget); errors appear under the ST editor. **Run** starts the cyclic task,
+**Download** compiles and verifies every routine - unknown tags, type mismatches, empty
+operands, missing outputs, dangling FBD wires, inputs that are neither wired nor given a
+value, charts with no (or more than one) initial step, unparseable transition conditions, and
+the memory budget. Errors appear in the message bar under the editor. **Run** starts the cyclic task,
 **Scan Once** executes exactly one scan for step-by-step study, **Stop** returns to PROGRAM
 and de-energises the outputs — and also resets a fault.
 
@@ -105,13 +169,20 @@ hysteresis. Good starting point for practising, and a working reference for each
 | `src/instructions.js` | ladder instruction set and its evaluation semantics |
 | `src/ladder.js` | rung model, editing operations, evaluator, static verification |
 | `src/render.js` | SVG ladder renderer, layout and drop-zone geometry |
-| `src/st.js` | Structured Text tokenizer, parser and interpreter |
+| `src/fbd.js` | FBD block catalogue, network model, evaluator, verification |
+| `src/fbd-render.js` | FBD canvas: blocks, pins, wires, drag and wiring interactions |
+| `src/sfc.js` | SFC model, action qualifiers, token engine, verification |
+| `src/sfc-render.js` | SFC chart layout: steps, action blocks, transitions, jumps |
+| `src/ides.js` | IDE emulation profiles - vocabulary, mnemonics, accents |
+| `src/st.js` | Structured Text tokenizer, parser, interpreter and expression compiler |
 | `src/runtime.js` | scan cycle, modes, I/O image, execution-time model, faults |
 | `src/app.js` | UI shell and the demo project |
 
 ## Known limits
 
-Single cyclic task (no multi-task priorities or event tasks), no FBD/SFC/IL editors, no
-user-defined function blocks or UDTs, and no arrays or `STRUCT` members beyond function-block
-instances. The execution-time model is a plausible approximation, not a cycle-accurate
+Single cyclic task (no multi-task priorities or event tasks); no IL editor; SFC supports
+alternative branches but not simultaneous (parallel) divergence, and holds a single token; no
+user-defined function blocks or UDTs; no arrays or `STRUCT` members beyond function-block
+instances. IDE emulation covers vocabulary, mnemonics and theming - not any vendor's actual
+project file format or editor keybindings. The execution-time model is a plausible approximation, not a cycle-accurate
 emulation of any vendor's firmware.

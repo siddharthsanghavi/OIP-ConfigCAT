@@ -9,12 +9,12 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font:13px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 
 /* ---------- toolbar ---------- */
-#toolbar{display:flex;align-items:center;gap:18px;padding:6px 12px;background:var(--bg2);border-bottom:1px solid var(--line);flex:0 0 auto}
+#toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 12px;background:var(--bg2);border-bottom:1px solid var(--line);flex:0 0 auto}
 .brand{font-weight:700;letter-spacing:1px}
 .brand span{color:var(--acc)}
 .tb-group{display:flex;align-items:center;gap:6px;color:var(--dim)}
 .tb-group.right{margin-left:auto}
-button{background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font:inherit}
+button{white-space:nowrap;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font:inherit}
 button:hover{border-color:var(--acc)}
 button.primary{background:#20406b;border-color:#2f6bb0}
 button.mini{padding:0 6px;font-size:12px;line-height:16px}
@@ -93,11 +93,54 @@ aside{background:var(--bg2);display:flex;flex-direction:column;min-height:0;over
 .drop{fill:transparent;stroke:none}
 .drop.over{fill:rgba(78,161,255,.22);stroke:var(--acc);stroke-dasharray:3 3}
 
+/* ---------- FBD ---------- */
+#fbdHost{padding:0}
+svg.fbd{display:block}
+.fbox{fill:var(--bg2);stroke:var(--rail);stroke-width:1.4}
+.fblk.sel .fbox{stroke:var(--acc);stroke-width:2}
+.fsep{stroke:var(--rail);stroke-width:1}
+.ftitle{fill:var(--fg);font:11px var(--mono);text-anchor:middle;pointer-events:none}
+.finst{fill:var(--warn);font:10px var(--mono);text-anchor:middle;pointer-events:none}
+.fpin{fill:var(--dim);font:9.5px var(--mono);pointer-events:none}
+.flit{fill:var(--acc);font:10px var(--mono);pointer-events:none}
+.fval{fill:var(--live);font:10px var(--mono);pointer-events:none}
+.fwire{stroke:var(--rail);stroke-width:1.6;fill:none}
+.fwire.hot{stroke:var(--live);stroke-width:2}
+path.fwire{cursor:pointer}
+path.fwire:hover{stroke:var(--err)}
+.finv{fill:var(--bg);stroke:var(--rail)}
+.fpin-hit{fill:transparent;cursor:crosshair}
+.fpin-hit:hover{fill:rgba(78,161,255,.35)}
+.pin-armed{fill:var(--acc);opacity:.8}
+.fdrag{fill:transparent;cursor:move}
+#fbdHint,#sfcHint{position:sticky;top:0;z-index:2;background:#171b21;border-bottom:1px solid var(--line);
+  padding:4px 10px;font:11px var(--mono);color:var(--dim);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- SFC ---------- */
+svg.sfc{display:block}
+.sbox{fill:var(--bg2);stroke:var(--rail);stroke-width:1.6}
+.sbox.inner{fill:none}
+.sstep.active .sbox{stroke:var(--live);fill:#16301f}
+.sstep.sel .sbox,.strans.sel .sbar{stroke:var(--acc);stroke-width:2.4}
+.sstep,.strans,.sact{cursor:pointer}
+.sname{fill:var(--fg);font:12px var(--mono);text-anchor:middle;pointer-events:none}
+.sstep.active .sname{fill:#c9ffd6}
+.swire{stroke:var(--rail);stroke-width:1.6;fill:none}
+.swire.jump{stroke-dasharray:4 3}
+.sbar{stroke:var(--fg);stroke-width:2.4}
+.strans.hot .sbar{stroke:var(--live)}
+.scond{fill:var(--acc);font:10.5px var(--mono);pointer-events:none}
+.strans.hot .scond{fill:var(--live)}
+.sjump{fill:var(--dim);font:10px var(--mono);pointer-events:none}
+.sq{fill:var(--warn);font:11px var(--mono);text-anchor:middle;pointer-events:none}
+.satarget{fill:var(--fg);font:11px var(--mono);pointer-events:none}
+.sfaint{stroke:var(--line)}
+
 /* ---------- ST editor ---------- */
 #stHost{display:flex;flex-direction:column}
 #stCode{flex:1 1 auto;width:100%;border:none;border-radius:0;background:#101319;font:13px/1.5 var(--mono);padding:12px;resize:none;tab-size:2}
 #stCode:focus{outline:none}
-#stErrors{flex:0 0 auto;max-height:130px;overflow:auto;border-top:1px solid var(--line);font:11.5px var(--mono);padding:4px 10px;background:#15181e}
+#stErrors{flex:0 0 auto;max-height:130px;min-height:22px;overflow:auto;border-top:1px solid var(--line);font:11.5px var(--mono);padding:4px 10px;background:#15181e}
 #stErrors .e{color:var(--err)}
 #stErrors .ok{color:var(--ok)}
 

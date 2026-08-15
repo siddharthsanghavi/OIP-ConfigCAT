@@ -1,12 +1,22 @@
-// UI shell: project organiser, palette drag & drop, ladder/ST editors,
-// tag database, I/O simulator, online monitoring.
+// UI shell: project organiser, palette drag & drop, the LD / FBD / SFC / ST
+// editors, tag database, I/O simulator, IDE skinning and online monitoring.
 
-import { DEVICES, getDevice, ioPoints } from './devices.js';
+import { getDevice, ioPoints, devicesByVendor } from './devices.js';
 import { TagDB, ELEMENTARY, FB_TYPES, isFbType, formatTime } from './types.js';
 import { INSTRUCTIONS, paletteGroups, requiredFbType } from './instructions.js';
 import { makeElement, makeBranch, makeRung, locate, removeNode, seedIds, insertAt } from './ladder.js';
 import { renderRung } from './render.js';
 import { Controller, MODE, fmtBytes } from './runtime.js';
+import { IDE_LIST, getIde, term, mnemonic } from './ides.js';
+import {
+  FBD_BLOCKS, makeBlock, deleteBlock, connect, insOf, addInput, seedFbdIds,
+} from './fbd.js';
+import { renderFbd, svgPoint } from './fbd-render.js';
+import {
+  makeStep, makeTransition, makeSfcRoutine, stepById, deleteStep,
+  activeStep, QUALIFIERS, seedSfcIds,
+} from './sfc.js';
+import { renderSfc } from './sfc-render.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -65,7 +75,15 @@ function sampleProject(deviceId = 'l83e') {
   const r6 = makeRung('Fault lamp when the E-stop string opens');
   r6.elements = [el('XIO', ['E_Stop_OK']), el('OTE', ['Fault_Lamp'])];
 
-  const ld = { name: 'MainRoutine', lang: 'LD', rungs: [r1, r2, r3, r4, r5, r6] };
+  // Unconditional subroutine calls — power comes straight off the left rail.
+  const r7 = makeRung('Call the FBD, SFC and ST routines every scan');
+  r7.elements = [el('JSR', ['Interlocks'])];
+  const r8 = makeRung('');
+  r8.elements = [el('JSR', ['Sequencer'])];
+  const r9 = makeRung('');
+  r9.elements = [el('JSR', ['Analog_Scaling'])];
+
+  const ld = { name: 'MainRoutine', lang: 'LD', rungs: [r1, r2, r3, r4, r5, r6, r7, r8, r9] };
 
   const st = {
     name: 'Analog_Scaling', lang: 'ST',
@@ -91,11 +109,51 @@ END_CASE;
 `,
   };
 
+  // --- FBD: the same interlock expressed as a network ---------------------
+  tags.add('Aux_Permissive', 'BOOL', { comment: 'Result of the FBD interlock network' });
+  tags.add('Interlock_Timer', 'TON', { comment: 'FBD debounce timer' });
+
+  const b = (type, x, y, extra = {}) => Object.assign(makeBlock(type, x, y), extra);
+  const vRun = b('VAR_IN', 40, 60, { tag: 'Running' });
+  const vEs = b('VAR_IN', 40, 130, { tag: 'E_Stop_OK' });
+  const and = b('AND', 220, 80);
+  const ton = b('TON', 380, 80, { tag: 'Interlock_Timer' });
+  const vOut = b('VAR_OUT', 560, 80, { tag: 'Aux_Permissive' });
+  and.ins.IN1 = { src: { b: vRun.id, p: 'OUT' }, lit: '', inv: false };
+  and.ins.IN2 = { src: { b: vEs.id, p: 'OUT' }, lit: '', inv: false };
+  ton.ins.IN = { src: { b: and.id, p: 'OUT' }, lit: '', inv: false };
+  ton.ins.PT = { src: null, lit: 'T#500ms', inv: false };
+  vOut.ins.IN = { src: { b: ton.id, p: 'Q' }, lit: '', inv: false };
+  const fbd = { name: 'Interlocks', lang: 'FBD', blocks: [vRun, vEs, and, ton, vOut] };
+
+  // --- SFC: a three-state machine driving the same conveyor ---------------
+  tags.add('Seq_Idle', 'BOOL', { comment: 'Sequencer in Idle' });
+  tags.add('Seq_Warn', 'BOOL', { comment: 'Sequencer sounding the horn' });
+  tags.add('Seq_Run', 'BOOL', { comment: 'Sequencer running' });
+  tags.add('Horn', 'BOOL', { comment: 'Warning horn' });
+  tags.add('Seq_Fault_Ack', 'BOOL', { comment: 'Latched by the Idle step on entry' });
+
+  const idle = makeStep('Idle', true);
+  idle.actions = [{ q: 'N', target: 'Seq_Idle' }, { q: 'R', target: 'Horn' }];
+  const warn = makeStep('Warning');
+  warn.actions = [{ q: 'N', target: 'Seq_Warn' }, { q: 'N', target: 'Horn' }];
+  const run = makeStep('Running');
+  run.actions = [{ q: 'N', target: 'Seq_Run' }, { q: 'S', target: 'Seq_Fault_Ack' }];
+  const sfc = {
+    name: 'Sequencer', lang: 'SFC',
+    steps: [idle, warn, run],
+    transitions: [
+      makeTransition(idle.id, warn.id, 'Running AND E_Stop_OK'),
+      makeTransition(warn.id, run.id, 'Start_Delay.Q'),
+      makeTransition(run.id, idle.id, 'NOT Running OR NOT E_Stop_OK'),
+    ],
+  };
+
   return {
     name: 'Conveyor_Demo',
     device,
     tags,
-    routines: [ld, st],
+    routines: [ld, st, fbd, sfc],
     mainRoutine: 'MainRoutine',
     taskPeriodMs: device.defaultPeriodMs,
   };
@@ -112,19 +170,43 @@ let project = sampleProject();
 let ctrl = new Controller(project, onCtrlEvent);
 let currentRoutine = project.routines[0].name;
 let selected = null;          // selected ladder node
+let selBlock = null;          // selected FBD block
+let selSfc = null;            // {kind:'step'|'transition', id}
+let linkFrom = null;          // FBD wiring in progress: {b,p}
 let dragPayload = null;       // {op} from palette, or {moveId}
+let ideOverride = null;       // manual IDE mode, null = follow the device
+let ide = getIde(project.device.family);
 
 // ------------------------------------------------------------------- init --
 function boot() {
   const sel = $('#deviceSelect');
-  for (const d of DEVICES) {
-    const o = document.createElement('option');
-    o.value = d.id;
-    o.textContent = `${d.name}  ·  ${d.kind}`;
-    sel.appendChild(o);
+  for (const [vendor, list] of devicesByVendor()) {
+    const grp = document.createElement('optgroup');
+    grp.label = vendor;
+    for (const d of list) {
+      const o = document.createElement('option');
+      o.value = d.id;
+      o.textContent = `${d.name}  ·  ${d.kind}`;
+      grp.appendChild(o);
+    }
+    sel.appendChild(grp);
   }
   sel.value = project.device.id;
   sel.addEventListener('change', () => switchDevice(sel.value));
+
+  const isel = $('#ideSelect');
+  isel.appendChild(Object.assign(document.createElement('option'),
+    { value: '', textContent: 'Follow controller' }));
+  for (const i of IDE_LIST) {
+    isel.appendChild(Object.assign(document.createElement('option'),
+      { value: i.id, textContent: `${i.name} · ${i.vendor}` }));
+  }
+  isel.addEventListener('change', () => {
+    ideOverride = isel.value || null;
+    applyIde();
+    renderAll();
+    toast(`IDE mode: ${ide.name}`);
+  });
 
   $('#btnDownload').addEventListener('click', doDownload);
   $('#btnRun').addEventListener('click', () => {
@@ -165,6 +247,7 @@ function boot() {
   });
 
   $('#taskPeriod').value = project.taskPeriodMs;
+  applyIde();
   renderAll();
   setInterval(refreshOnline, 100);
 }
@@ -174,6 +257,21 @@ const routine = () => project.routines.find((r) => r.name === currentRoutine) ||
 function renderAll() {
   renderTree(); renderPalette(); renderTabs(); renderEditor();
   renderTags(); renderIo(); renderProps(); renderStatus();
+}
+
+/** Re-skin the shell for the active engineering tool. */
+function applyIde() {
+  ide = getIde(ideOverride || project.device.family);
+  document.documentElement.style.setProperty('--acc', ide.accent);
+  $('#btnDownload').textContent = term(ide, 'download');
+  $('#btnRun').textContent = term(ide, 'run');
+  $('#btnStop').textContent = term(ide, 'stop');
+  $('#btnNewRoutine').textContent = `+ ${term(ide, 'routine')}`;
+  $('#hOrganizer').textContent = term(ide, 'organizer');
+  $('#hTags').textContent = term(ide, 'tags');
+  $('#hProps').textContent = 'Properties';
+  $('#ideSelect').value = ideOverride || '';
+  document.title = `PLCSIM — ${ide.name}`;
 }
 
 // ------------------------------------------------------------------- tree --
@@ -189,17 +287,17 @@ function renderTree() {
     return d;
   };
   add(`📁 ${project.name}`, 'head');
-  add(`${project.device.vendor} — ${project.device.kind}`, '');
-  add('Tasks / MainTask', 'head');
+  add(`${ide.name} · ${project.device.vendor} ${project.device.kind}`, '');
+  add(`${term(ide, 'task')} — ${term(ide, 'program')}`, 'head');
   for (const r of project.routines) {
     const main = r.name === project.mainRoutine ? ' ★' : '';
     add(`📄 ${r.name}${main}<span class="lang">${r.lang}</span>`, '', () => {
-      currentRoutine = r.name; selected = null; renderAll();
+      currentRoutine = r.name; clearSelection(); renderAll();
     }, r.name === currentRoutine);
   }
-  add('Controller Tags', 'head');
-  add(`🏷 ${project.tags.list().length} tags`, '');
-  add('I/O Configuration', 'head');
+  add(term(ide, 'tags'), 'head');
+  add(`🏷 ${project.tags.list().length} ${term(ide, 'tag').toLowerCase()}s`, '');
+  add(term(ide, 'io'), 'head');
   for (const m of project.device.modules) {
     add(`⬛ [${m.slot}] ${m.catalog} <span class="lang">${m.type} ×${m.points}</span>`, '');
   }
@@ -207,6 +305,12 @@ function renderTree() {
 
 // ---------------------------------------------------------------- palette --
 function renderPalette() {
+  const lang = routine()?.lang;
+  $('#hPalette').textContent = { LD: 'Instruction Palette', FBD: 'Block Palette', SFC: 'Chart Elements', ST: 'Language Reference' }[lang] || 'Palette';
+  if (lang === 'FBD') return renderFbdPalette();
+  if (lang === 'SFC') return renderSfcPalette();
+  if (lang === 'ST') return renderStPalette();
+
   const host = $('#palette');
   const q = $('#palSearch').value.trim().toUpperCase();
   host.innerHTML = '';
@@ -219,8 +323,8 @@ function renderPalette() {
     for (const it of shown) {
       const d = document.createElement('div');
       d.className = 'pal-item';
-      d.textContent = it.op;
-      d.title = it.title;
+      d.textContent = mnemonic(ide, it.op);
+      d.title = `${it.op} — ${it.title}`;
       d.draggable = true;
       d.addEventListener('dragstart', (e) => {
         dragPayload = { op: it.op };
@@ -248,6 +352,110 @@ function renderPalette() {
   host.appendChild(b);
 }
 
+function palGroup(host, label) {
+  const h = document.createElement('div');
+  h.className = 'pal-group'; h.textContent = label;
+  host.appendChild(h);
+}
+
+function palItem(host, label, title, onDragStart, onDblClick) {
+  const d = document.createElement('div');
+  d.className = 'pal-item';
+  d.textContent = label;
+  d.title = title;
+  if (onDragStart) {
+    d.draggable = true;
+    d.addEventListener('dragstart', (e) => {
+      onDragStart();
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData('text/plain', label);
+    });
+  }
+  if (onDblClick) d.addEventListener('dblclick', onDblClick);
+  host.appendChild(d);
+  return d;
+}
+
+function renderFbdPalette() {
+  const host = $('#palette');
+  const q = $('#palSearch').value.trim().toUpperCase();
+  host.innerHTML = '';
+  const groups = new Map();
+  for (const [type, def] of Object.entries(FBD_BLOCKS)) {
+    if (q && !type.includes(q) && !def.title.toUpperCase().includes(q)) continue;
+    if (!groups.has(def.cat)) groups.set(def.cat, []);
+    groups.get(def.cat).push([type, def]);
+  }
+  for (const [cat, items] of groups) {
+    palGroup(host, cat);
+    for (const [type, def] of items) {
+      palItem(host, type, `${type} — ${def.title}`,
+        () => { dragPayload = { fbdBlock: type }; },
+        () => addFbdBlock(type, 60, 60));
+    }
+  }
+}
+
+function renderSfcPalette() {
+  const host = $('#palette');
+  host.innerHTML = '';
+  palGroup(host, 'Chart');
+  palItem(host, 'STEP', 'Add a step to the chart', null, null)
+    .addEventListener('click', () => addSfcStep());
+  palItem(host, 'TRANSITION', 'Add a transition from the selected step', null, null)
+    .addEventListener('click', () => addSfcTransition());
+  palGroup(host, 'Action qualifiers');
+  const desc = {
+    N: 'non-stored — TRUE while the step is active',
+    S: 'set — latched TRUE on entry',
+    R: 'reset — forced FALSE on entry',
+    P: 'pulse — TRUE for one scan on entry',
+    C: 'call — run a routine while active',
+  };
+  for (const q of QUALIFIERS) palItem(host, q, desc[q], null, null);
+  const p = document.createElement('p');
+  p.className = 'hint';
+  p.textContent = 'Click a step or transition in the chart to edit it in Properties.';
+  host.appendChild(p);
+}
+
+function renderStPalette() {
+  const host = $('#palette');
+  host.innerHTML = '';
+  const snippets = {
+    'Control flow': [
+      ['IF', 'IF cond THEN\n    \nEND_IF;'],
+      ['CASE', 'CASE sel OF\n    0: ;\n    1,2: ;\nELSE\n    ;\nEND_CASE;'],
+      ['FOR', 'FOR i := 0 TO 10 BY 1 DO\n    \nEND_FOR;'],
+      ['WHILE', 'WHILE cond DO\n    \nEND_WHILE;'],
+      ['REPEAT', 'REPEAT\n    \nUNTIL cond END_REPEAT;'],
+    ],
+    'Function blocks': [
+      ['TON', 'Timer(IN := cond, PT := T#1s);'],
+      ['CTU', 'Counter(CU := pulse, R := reset, PV := 10);'],
+      ['R_TRIG', 'Edge(CLK := signal);'],
+    ],
+    Functions: [['LIMIT', 'LIMIT(0, value, 100)'], ['SEL', 'SEL(g, a, b)'],
+      ['SCALE', 'raw * 100.0 / 32767.0'], ['ABS', 'ABS(value)']],
+  };
+  for (const [cat, items] of Object.entries(snippets)) {
+    palGroup(host, cat);
+    for (const [label, code] of items) {
+      palItem(host, label, code, null, null).addEventListener('click', () => insertSt(code));
+    }
+  }
+}
+
+function insertSt(code) {
+  const ta = $('#stCode');
+  const at = ta.selectionStart ?? ta.value.length;
+  ta.value = ta.value.slice(0, at) + code + ta.value.slice(at);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = at + code.length;
+  routine().code = ta.value;
+  ctrl.compiled = null;
+}
+
 // ------------------------------------------------------------------- tabs --
 function renderTabs() {
   const host = $('#editorTabs');
@@ -256,7 +464,7 @@ function renderTabs() {
     const t = document.createElement('div');
     t.className = `tab${r.name === currentRoutine ? ' sel' : ''}`;
     t.textContent = `${r.name} · ${r.lang}`;
-    t.addEventListener('click', () => { currentRoutine = r.name; selected = null; renderAll(); });
+    t.addEventListener('click', () => { currentRoutine = r.name; clearSelection(); renderAll(); });
     t.addEventListener('dblclick', () => {
       const n = prompt('Routine name', r.name);
       if (!n) return;
@@ -270,9 +478,135 @@ function renderTabs() {
 function renderEditor() {
   const r = routine();
   $('#ladderHost').classList.toggle('hidden', r.lang !== 'LD');
+  $('#fbdHost').classList.toggle('hidden', r.lang !== 'FBD');
+  $('#sfcHost').classList.toggle('hidden', r.lang !== 'SFC');
   $('#stHost').classList.toggle('hidden', r.lang !== 'ST');
   if (r.lang === 'LD') renderLadder();
-  else { $('#stCode').value = r.code || ''; $('#stErrors').innerHTML = ''; }
+  else if (r.lang === 'FBD') renderFbdEditor();
+  else if (r.lang === 'SFC') renderSfcEditor();
+  else $('#stCode').value = r.code || '';
+}
+
+// -------------------------------------------------------------------- FBD --
+function renderFbdEditor() {
+  const r = routine();
+  const host = $('#fbdHost');
+  const scroll = { t: host.scrollTop, l: host.scrollLeft };
+  host.innerHTML = '';
+
+  const bar = document.createElement('div');
+  bar.id = 'fbdHint';
+  bar.append(
+    document.createTextNode(linkFrom
+      ? 'Wiring: click an input pin to complete the connection…'
+      : 'Drag blocks from the palette · drag a block header to move · click an output pin then an input pin to wire · click a wire to cut it'),
+  );
+  if (linkFrom) bar.appendChild(btn('cancel', () => { linkFrom = null; renderFbdEditor(); }));
+  host.appendChild(bar);
+
+  const ctx = {
+    power: ctrl.power,
+    online: ctrl.power.size > 0,
+    selectedId: selBlock?.id,
+    linkFrom,
+    onSelect: (b) => { selBlock = b; selected = null; renderProps(); markSelection(); },
+    onMove: (b, x, y) => { b.x = x; b.y = y; renderFbdEditor(); },
+    onMoveEnd: () => { ctrl.compiled = null; },
+    onCutWire: (b, pin) => { b.ins[pin].src = null; ctrl.compiled = null; renderFbdEditor(); },
+    onBackground: () => { if (!linkFrom) { selBlock = null; renderProps(); markSelection(); } },
+    onPinClick: (b, pin, dir) => {
+      if (dir === 'out') { linkFrom = { b: b.id, p: pin }; renderFbdEditor(); return; }
+      if (linkFrom) {
+        if (linkFrom.b === b.id) { toast('A block cannot feed its own input directly', 'err'); }
+        else connect(r, linkFrom, { b: b.id, p: pin });
+        linkFrom = null; ctrl.compiled = null; renderFbdEditor();
+      } else { selBlock = b; renderProps(); markSelection(); }
+    },
+  };
+
+  const svg = renderFbd(r, ctx, host.clientWidth - 20, host.clientHeight - 40);
+  svg.addEventListener('dragover', (e) => { if (dragPayload?.fbdBlock) e.preventDefault(); });
+  svg.addEventListener('drop', (e) => {
+    if (!dragPayload?.fbdBlock) return;
+    e.preventDefault();
+    const p = svgPoint(svg, e);
+    addFbdBlock(dragPayload.fbdBlock, p.x, p.y);
+    dragPayload = null;
+  });
+  host.appendChild(svg);
+  host.scrollTop = scroll.t; host.scrollLeft = scroll.l;
+}
+
+function addFbdBlock(type, x, y) {
+  const r = routine();
+  if (r.lang !== 'FBD') { toast('Open an FBD routine first', 'err'); return; }
+  const b = makeBlock(type, x, y);
+  const def = FBD_BLOCKS[type];
+  if (def.fb) {
+    let n = 1, name;
+    do { name = `${type}_${n++}`; } while (project.tags.has(name));
+    project.tags.add(name, def.fb, { comment: `auto-created for FBD ${type}` });
+    b.tag = name;
+    if (b.ins.PT) b.ins.PT.lit = 'T#1s';
+    if (b.ins.PV) b.ins.PV.lit = '10';
+  }
+  for (const p of insOf(b)) if (b.ins[p].lit === '' && !b.ins[p].src) b.ins[p].lit = def.bool ? 'FALSE' : '0';
+  r.blocks.push(b);
+  selBlock = b;
+  ctrl.compiled = null;
+  renderFbdEditor(); renderProps(); renderTags();
+}
+
+// -------------------------------------------------------------------- SFC --
+function renderSfcEditor() {
+  const r = routine();
+  const host = $('#sfcHost');
+  const scroll = host.scrollTop;
+  host.innerHTML = '';
+
+  const bar = document.createElement('div');
+  bar.id = 'sfcHint';
+  bar.append(
+    btn('+ Step', () => addSfcStep()),
+    btn('+ Transition', () => addSfcTransition()),
+    document.createTextNode('Click a step or transition to edit it. Exactly one step is active at a time.'),
+  );
+  host.appendChild(bar);
+
+  const ctx = {
+    online: ctrl.power.size > 0,
+    activeStep: activeStep(ctrl.state, r.name),
+    power: ctrl.power,
+    selected: selSfc,
+    onSelect: (s) => { selSfc = s; selected = null; selBlock = null; renderSfcEditor(); renderProps(); },
+  };
+  host.appendChild(renderSfc(r, ctx, host.clientWidth - 20));
+  host.scrollTop = scroll;
+}
+
+function addSfcStep() {
+  const r = routine();
+  if (r.lang !== 'SFC') { toast('Open an SFC routine first', 'err'); return; }
+  let n = r.steps.length + 1, name;
+  do { name = `Step_${n++}`; } while (r.steps.some((s) => s.name === name));
+  const s = makeStep(name, r.steps.length === 0);
+  r.steps.push(s);
+  selSfc = { kind: 'step', id: s.id };
+  ctrl.compiled = null;
+  renderSfcEditor(); renderProps();
+}
+
+function addSfcTransition() {
+  const r = routine();
+  if (r.lang !== 'SFC') { toast('Open an SFC routine first', 'err'); return; }
+  const from = selSfc?.kind === 'step' ? stepById(r, selSfc.id) : r.steps[r.steps.length - 1];
+  if (!from) { toast('Add a step first', 'err'); return; }
+  const to = r.steps.find((s) => s.id !== from.id) || from;
+  const t = makeTransition(from.id, to.id, 'FALSE');
+  r.transitions.push(t);
+  selSfc = { kind: 'transition', id: t.id };
+  ctrl.compiled = null;
+  renderSfcEditor(); renderProps();
 }
 
 // ----------------------------------------------------------------- ladder --
@@ -310,6 +644,7 @@ function renderLadder() {
     const ctx = {
       power: ctrl.power,
       online: ctrl.power.size > 0,
+      label: (op) => mnemonic(ide, op),
       selectedId: selected?.id,
       dropZones: [],
       onSelect: (n) => { selected = n; renderLadder(); renderProps(); },
@@ -421,14 +756,64 @@ function appendToLastRung(op) {
 
 function deleteSelected() {
   const r = routine();
-  if (r.lang !== 'LD' || !selected) return;
-  for (const rung of r.rungs) if (removeNode(rung, selected.id)) break;
-  selected = null; ctrl.compiled = null;
-  renderLadder(); renderProps();
+  if (r.lang === 'LD') {
+    if (!selected) return;
+    for (const rung of r.rungs) if (removeNode(rung, selected.id)) break;
+    selected = null; ctrl.compiled = null;
+    renderLadder(); renderProps();
+  } else if (r.lang === 'FBD') {
+    if (!selBlock) return;
+    deleteBlock(r, selBlock.id);
+    selBlock = null; ctrl.compiled = null;
+    renderFbdEditor(); renderProps();
+  } else if (r.lang === 'SFC') {
+    if (!selSfc) return;
+    if (selSfc.kind === 'step') deleteStep(r, selSfc.id);
+    else r.transitions = r.transitions.filter((t) => t.id !== selSfc.id);
+    selSfc = null; ctrl.compiled = null;
+    renderSfcEditor(); renderProps();
+  }
 }
 
 // ------------------------------------------------------------------ props --
+function clearSelection() { selected = null; selBlock = null; selSfc = null; linkFrom = null; }
+
+function markSelection() {
+  for (const g of $$('#fbdHost g.fblk')) g.classList.toggle('sel', g.dataset.blk === selBlock?.id);
+}
+
+/** Datalist of every tag (and function-block member) for operand fields. */
+function tagDatalist(host, id = 'tagList') {
+  const list = document.createElement('datalist');
+  list.id = id;
+  for (const t of project.tags.list()) {
+    list.appendChild(Object.assign(document.createElement('option'), { value: t.name }));
+    if (isFbType(t.type)) {
+      for (const m of Object.keys(FB_TYPES[t.type].members)) {
+        list.appendChild(Object.assign(document.createElement('option'), { value: `${t.name}.${m}` }));
+      }
+    }
+  }
+  host.appendChild(list);
+  return id;
+}
+
+function propField(host, label, value, onChange, listId) {
+  const lab = document.createElement('label');
+  lab.textContent = label;
+  const inp = document.createElement('input');
+  inp.value = value ?? '';
+  if (listId) inp.setAttribute('list', listId);
+  inp.addEventListener('change', () => onChange(inp.value.trim()));
+  host.append(lab, inp);
+  return inp;
+}
+
 function renderProps() {
+  const r = routine();
+  if (r.lang === 'FBD') return renderFbdProps();
+  if (r.lang === 'SFC') return renderSfcProps();
+
   const host = $('#props');
   host.innerHTML = '';
   if (!selected) { host.innerHTML = '<p class="hint">Select a ladder element.</p>'; return; }
@@ -440,20 +825,13 @@ function renderProps() {
   const def = INSTRUCTIONS[selected.op];
   const title = document.createElement('div');
   title.className = 'op-title';
-  title.textContent = `${selected.op} — ${def.title}`;
+  const alias = mnemonic(ide, selected.op);
+  title.textContent = alias === selected.op
+    ? `${selected.op} — ${def.title}`
+    : `${alias}  (${selected.op}) — ${def.title}`;
   host.appendChild(title);
 
-  const list = document.createElement('datalist');
-  list.id = 'tagList';
-  for (const t of project.tags.list()) {
-    list.appendChild(Object.assign(document.createElement('option'), { value: t.name }));
-    if (isFbType(t.type)) {
-      for (const m of Object.keys(FB_TYPES[t.type].members)) {
-        list.appendChild(Object.assign(document.createElement('option'), { value: `${t.name}.${m}` }));
-      }
-    }
-  }
-  host.appendChild(list);
+  tagDatalist(host);
 
   def.ops.forEach((spec, i) => {
     const lab = document.createElement('label');
@@ -480,6 +858,175 @@ function renderProps() {
   val.textContent = live || '';
   host.appendChild(val);
   host.appendChild(btn('Delete element', deleteSelected));
+}
+
+function renderFbdProps() {
+  const host = $('#props');
+  host.innerHTML = '';
+  if (!selBlock) { host.innerHTML = '<p class="hint">Select a block on the canvas.</p>'; return; }
+  const b = selBlock;
+  const def = FBD_BLOCKS[b.type];
+  const title = document.createElement('div');
+  title.className = 'op-title';
+  title.textContent = `${b.type} — ${def.title}`;
+  host.appendChild(title);
+  const listId = tagDatalist(host);
+
+  if (def.tagOperand || def.fb) {
+    propField(host, def.fb ? `instance (${def.fb})` : `tag (${def.tagOperand})`, b.tag, (v) => {
+      b.tag = v; ctrl.compiled = null; renderFbdEditor(); renderProps();
+    }, listId);
+  }
+
+  for (const pin of insOf(b)) {
+    const w = b.ins[pin];
+    const lab = document.createElement('label');
+    lab.textContent = w.src ? `${pin} — wired` : `${pin} (tag or literal)`;
+    host.appendChild(lab);
+    if (w.src) {
+      const row = document.createElement('div');
+      row.append(btn('disconnect', () => {
+        w.src = null; ctrl.compiled = null; renderFbdEditor(); renderProps();
+      }));
+      host.appendChild(row);
+    } else {
+      const inp = document.createElement('input');
+      inp.value = w.lit ?? '';
+      inp.setAttribute('list', listId);
+      inp.addEventListener('change', () => {
+        w.lit = inp.value.trim(); ctrl.compiled = null; renderFbdEditor();
+      });
+      host.appendChild(inp);
+    }
+    const invLab = document.createElement('label');
+    invLab.style.display = 'flex';
+    invLab.style.gap = '6px';
+    invLab.style.textTransform = 'none';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = !!w.inv; cb.style.width = 'auto';
+    cb.addEventListener('change', () => {
+      w.inv = cb.checked; ctrl.compiled = null; renderFbdEditor();
+    });
+    invLab.append(cb, document.createTextNode('negate this input'));
+    host.appendChild(invLab);
+  }
+
+  const acts = document.createElement('div');
+  acts.style.marginTop = '10px';
+  if (def.expandable) {
+    acts.appendChild(btn('+ input', () => {
+      addInput(b); ctrl.compiled = null; renderFbdEditor(); renderProps();
+    }));
+  }
+  acts.appendChild(btn('Delete block', deleteSelected));
+  host.appendChild(acts);
+}
+
+function renderSfcProps() {
+  const host = $('#props');
+  host.innerHTML = '';
+  const r = routine();
+  if (!selSfc) { host.innerHTML = '<p class="hint">Select a step or transition in the chart.</p>'; return; }
+  const listId = tagDatalist(host);
+
+  if (selSfc.kind === 'transition') {
+    const t = r.transitions.find((x) => x.id === selSfc.id);
+    if (!t) { selSfc = null; return renderSfcProps(); }
+    const title = document.createElement('div');
+    title.className = 'op-title';
+    title.textContent = 'Transition';
+    host.appendChild(title);
+
+    propField(host, 'condition (ST expression)', t.cond, (v) => {
+      t.cond = v; ctrl.compiled = null; renderSfcEditor();
+    }, listId);
+
+    for (const [label, key] of [['from step', 'from'], ['to step', 'to']]) {
+      const lab = document.createElement('label');
+      lab.textContent = label;
+      const sel = document.createElement('select');
+      for (const s of r.steps) {
+        sel.appendChild(Object.assign(document.createElement('option'), { value: s.id, textContent: s.name }));
+      }
+      sel.value = t[key];
+      sel.addEventListener('change', () => { t[key] = sel.value; ctrl.compiled = null; renderSfcEditor(); });
+      host.append(lab, sel);
+    }
+    host.appendChild(btn('Delete transition', deleteSelected));
+    return;
+  }
+
+  const s = stepById(r, selSfc.id);
+  if (!s) { selSfc = null; return renderSfcProps(); }
+  const title = document.createElement('div');
+  title.className = 'op-title';
+  title.textContent = `Step — ${s.name}${s.initial ? ' (initial)' : ''}`;
+  host.appendChild(title);
+
+  propField(host, 'name', s.name, (v) => {
+    if (v) { s.name = v; ctrl.compiled = null; renderSfcEditor(); renderProps(); }
+  });
+
+  const initLab = document.createElement('label');
+  initLab.style.display = 'flex'; initLab.style.gap = '6px'; initLab.style.textTransform = 'none';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.checked = !!s.initial; cb.style.width = 'auto';
+  cb.addEventListener('change', () => {
+    for (const o of r.steps) o.initial = false;
+    s.initial = cb.checked;
+    ctrl.compiled = null; renderSfcEditor(); renderProps();
+  });
+  initLab.append(cb, document.createTextNode('initial step'));
+  host.appendChild(initLab);
+
+  const aLab = document.createElement('label');
+  aLab.textContent = 'actions';
+  host.appendChild(aLab);
+  s.actions.forEach((a, i) => {
+    const row = document.createElement('div');
+    row.style.display = 'flex'; row.style.gap = '4px'; row.style.marginBottom = '3px';
+    const q = document.createElement('select');
+    q.style.width = '58px';
+    for (const x of QUALIFIERS) {
+      q.appendChild(Object.assign(document.createElement('option'), { value: x, textContent: x }));
+    }
+    q.value = a.q;
+    q.addEventListener('change', () => { a.q = q.value; ctrl.compiled = null; renderSfcEditor(); renderProps(); });
+    const tgt = document.createElement('input');
+    tgt.value = a.target || '';
+    tgt.setAttribute('list', a.q === 'C' ? 'routineList' : listId);
+    tgt.addEventListener('change', () => { a.target = tgt.value.trim(); ctrl.compiled = null; renderSfcEditor(); });
+    const del = btn('✕', () => {
+      s.actions.splice(i, 1); ctrl.compiled = null; renderSfcEditor(); renderProps();
+    });
+    row.append(q, tgt, del);
+    host.appendChild(row);
+  });
+
+  const rlist = document.createElement('datalist');
+  rlist.id = 'routineList';
+  for (const x of project.routines) {
+    rlist.appendChild(Object.assign(document.createElement('option'), { value: x.name }));
+  }
+  host.appendChild(rlist);
+
+  const acts = document.createElement('div');
+  acts.style.marginTop = '8px';
+  acts.append(
+    btn('+ action', () => {
+      s.actions.push({ q: 'N', target: '' }); ctrl.compiled = null; renderSfcEditor(); renderProps();
+    }),
+    btn('+ transition from here', () => addSfcTransition()),
+    btn('Delete step', deleteSelected),
+  );
+  host.appendChild(acts);
+
+  if (ctrl.power.size && activeStep(ctrl.state, r.name) === s.id) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'This step is active.';
+    host.appendChild(p);
+  }
 }
 
 // ------------------------------------------------------------------- tags --
@@ -682,8 +1229,12 @@ function refreshOnline() {
     d.classList.toggle('on', on);
   }
   // Power flow lives on the wires as much as on the elements, so redraw the
-  // whole rung — but never while the user is mid-drag.
-  if (ctrl.mode === MODE.RUN && routine().lang === 'LD' && !dragPayload) renderLadder();
+  // active editor — but never while the user is mid-drag.
+  if (ctrl.mode !== MODE.RUN || dragPayload) return;
+  const lang = routine().lang;
+  if (lang === 'LD') renderLadder();
+  else if (lang === 'FBD') renderFbdEditor();
+  else if (lang === 'SFC') renderSfcEditor();
 }
 
 /** Repaint element power classes only (used when leaving RUN). */
@@ -697,7 +1248,7 @@ function renderLadderPower() {
 
 function renderStatus() {
   const m = $('#ctrlMode');
-  m.textContent = ctrl.mode;
+  m.textContent = ide.modeNames?.[ctrl.mode] || ctrl.mode;
   m.className = `mode ${ctrl.mode === MODE.RUN ? 'run' : ctrl.mode === MODE.FAULT ? 'fault' : ''}`;
   $('#ctrlDevice').textContent = `${project.device.name}`;
   $('#ctrlScan').textContent = `scan: ${ctrl.scanMs.toFixed(3)} ms / ${project.taskPeriodMs} ms  (#${ctrl.scanCount})`;
@@ -754,24 +1305,40 @@ function switchDevice(id) {
   }
   ctrl = new Controller(project, onCtrlEvent);
   currentRoutine = project.routines[0].name;
-  selected = null;
+  clearSelection();
   $('#taskPeriod').value = project.taskPeriodMs;
   $('#deviceSelect').value = id;
+  applyIde();
   renderAll();
-  toast(`Controller set to ${project.device.name}`);
+  toast(`${project.device.name} — ${ide.name}`);
 }
 
 function newRoutine() {
-  const name = prompt('Routine name', `Routine_${project.routines.length + 1}`);
+  const kind = prompt(
+    `New ${term(ide, 'routine')} — choose a language:\n\n`
+    + '  LD   Ladder Diagram\n  FBD  Function Block Diagram\n  SFC  Sequential Function Chart\n  ST   Structured Text',
+    'LD',
+  );
+  if (!kind) return;
+  const lang = kind.trim().toUpperCase();
+  if (!['LD', 'FBD', 'SFC', 'ST'].includes(lang)) { toast(`Unknown language "${kind}"`, 'err'); return; }
+
+  const name = prompt(`${term(ide, 'routine')} name`, `${lang}_${project.routines.length + 1}`);
   if (!name) return;
   if (project.routines.some((r) => r.name === name)) { toast('Name already used', 'err'); return; }
-  const lang = confirm('OK = Ladder Diagram (LD)\nCancel = Structured Text (ST)') ? 'LD' : 'ST';
-  project.routines.push(lang === 'LD'
-    ? { name, lang, rungs: [makeRung()] }
-    : { name, lang, code: '(* Structured Text *)\n' });
+
+  const made = {
+    LD:  () => ({ name, lang, rungs: [makeRung()] }),
+    FBD: () => ({ name, lang, blocks: [] }),
+    SFC: () => makeSfcRoutine(name),
+    ST:  () => ({ name, lang, code: '(* Structured Text *)\n' }),
+  }[lang]();
+  project.routines.push(made);
   currentRoutine = name;
+  clearSelection();
   ctrl.compiled = null;
   renderAll();
+  toast(`Created ${name} (${lang}) — call it with a JSR from ${project.mainRoutine}`);
 }
 
 function saveProject() {
@@ -808,11 +1375,14 @@ async function loadProject(e) {
       taskPeriodMs: data.taskPeriodMs || 10,
     };
     seedIds(project);
+    seedFbdIds(project.routines);
+    seedSfcIds(project.routines);
     ctrl = new Controller(project, onCtrlEvent);
     currentRoutine = project.routines[0]?.name;
-    selected = null;
+    clearSelection();
     $('#deviceSelect').value = project.device.id;
     $('#taskPeriod').value = project.taskPeriodMs;
+    applyIde();
     renderAll();
     toast(`Loaded ${project.name}`, 'ok');
   } catch (err) {

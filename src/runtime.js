@@ -8,6 +8,8 @@
 
 import { evalRung, verifyRung, countElements, walkNodes } from './ladder.js';
 import { STProgram } from './st.js';
+import { evalNetwork, verifyNetwork, fbdBlockCount } from './fbd.js';
+import { evalSfc, compileSfc, verifySfc, sfcElementCount } from './sfc.js';
 import { ioPoints } from './devices.js';
 
 export const MODE = { PROGRAM: 'PROGRAM', RUN: 'RUN', FAULT: 'FAULT' };
@@ -46,6 +48,8 @@ export class Controller {
     const compiled = { routines: new Map(), main: null };
     let elements = 0;
 
+    const routineNames = project.routines.map((r) => r.name);
+
     for (const r of project.routines) {
       if (r.lang === 'LD') {
         r.rungs.forEach((rung, i) => {
@@ -55,6 +59,16 @@ export class Controller {
           elements += countElements(rung);
         });
         compiled.routines.set(r.name, { kind: 'LD', rungs: r.rungs });
+      } else if (r.lang === 'FBD') {
+        for (const e of verifyNetwork(project.tags, r)) errors.push({ routine: r.name, ...e });
+        elements += fbdBlockCount(r);
+        compiled.routines.set(r.name, { kind: 'FBD', routine: r });
+      } else if (r.lang === 'SFC') {
+        for (const e of verifySfc(project.tags, r, routineNames)) errors.push({ routine: r.name, ...e });
+        const c = compileSfc(r);
+        for (const e of c.errors) errors.push({ routine: r.name, ...e });
+        elements += sfcElementCount(r);
+        compiled.routines.set(r.name, { kind: 'SFC', routine: r, sfc: c });
       } else {
         try {
           const prog = new STProgram(r.code || '');
@@ -180,6 +194,10 @@ export class Controller {
     if (r.kind === 'ST') {
       ctx.executed += 4;
       r.prog.run({ db: ctx.db, dt: ctx.dt, locals: (this.stLocals ||= new Map()) });
+    } else if (r.kind === 'FBD') {
+      evalNetwork(ctx, r.routine);
+    } else if (r.kind === 'SFC') {
+      evalSfc(ctx, r.routine, r.sfc);
     } else {
       let i = 0;
       let guard = 0;

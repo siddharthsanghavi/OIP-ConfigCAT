@@ -430,6 +430,29 @@ export class STProgram {
   }
 }
 
+/**
+ * A single ST expression, compiled once and evaluated per scan.
+ * Used for SFC transition conditions and anywhere a boolean condition is typed
+ * into the UI rather than written as a statement.
+ */
+export class STExpression {
+  constructor(src) {
+    this.source = src;
+    const stmts = parse(`__expr := ${src};`);
+    this.node = stmts[0].value;
+  }
+
+  eval(ctx) {
+    const host = Object.create(STProgram.prototype);
+    host.ctx = { ...ctx, locals: ctx.locals || new Map() };
+    return host.eval(this.node);
+  }
+
+  evalBool(ctx) {
+    return truthy(this.eval(ctx));
+  }
+}
+
 const FB_INPUTS = {
   TON: ['IN', 'PT'], TOF: ['IN', 'PT'], TP: ['IN', 'PT'],
   CTU: ['CU', 'R', 'PV'], CTD: ['CD', 'LD', 'PV'],

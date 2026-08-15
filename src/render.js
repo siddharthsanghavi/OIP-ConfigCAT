@@ -153,6 +153,8 @@ function wire(svg, x1, y1, x2, y2, hot) {
 
 function drawElement(svg, node, x, cy, m, ctx, powerIn) {
   const def = INSTRUCTIONS[node.op];
+  // Vendor mnemonic for the label under the element (XIC / NO / LD / STR ...)
+  const mn = ctx.label ? ctx.label(node.op) : node.op;
   const g = el('g', { class: 'el' });
   const hot = ctx.power?.get(node.id) ?? false;
   const energised = def?.output ? hot : hot;
@@ -177,7 +179,7 @@ function drawElement(svg, node, x, cy, m, ctx, powerIn) {
     if (node.op === 'ONS' || node.op === 'ONF') {
       text(g, mid, cy + 5, node.op === 'ONS' ? 'P' : 'N').classList.add('sub');
     }
-    text(g, x + w / 2, cy + 26, node.op).classList.add('sub');
+    text(g, x + w / 2, cy + 26, mn).classList.add('sub');
   } else if (def.kind === 'coil') {
     text(g, x + w / 2, cy - 20, node.ops[0] || (def.ops.length ? '?' : ''));
     const mid = x + w / 2, r = 13;
@@ -187,14 +189,14 @@ function drawElement(svg, node, x, cy, m, ctx, powerIn) {
     g.appendChild(el('path', { d: `M ${mid + r} ${cy - 13} A ${r} 15 0 0 1 ${mid + r} ${cy + 13}`, class: 'glyph' }));
     const inner = { OTL: 'L', OTU: 'U', JMP: 'J', JSR: 'S', RET: 'R' }[node.op];
     if (inner) text(g, mid, cy + 5, inner);
-    text(g, x + w / 2, cy + 26, node.op).classList.add('sub');
+    text(g, x + w / 2, cy + 26, mn).classList.add('sub');
   } else {
     const h = m.h - 12;
     const y = cy - h / 2;
     wire(svg, x - 1, cy, x, cy, powerIn);
     g.appendChild(el('rect', { x, y, width: w, height: h, class: 'box', rx: 4 }));
     g.appendChild(el('line', { x1: x, y1: y + 20, x2: x + w, y2: y + 20, class: 'wire' }));
-    text(g, x + w / 2, y + 14, def.title ? node.op : node.op);
+    text(g, x + w / 2, y + 14, mn);
     def.ops.forEach((spec, i) => {
       const t = text(g, x + w / 2, y + 36 + i * 14, `${spec.name}: ${node.ops[i] || '?'}`);
       t.classList.add('sub');
