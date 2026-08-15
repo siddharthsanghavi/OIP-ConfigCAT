@@ -3,7 +3,7 @@
 A browser-based PLC/IPC simulator for practising IEC 61131-3 programming. Four languages -
 **Ladder Diagram**, **Function Block Diagram**, **Sequential Function Chart** and
 **Structured Text** - over a tag database, a simulated I/O rack, and a scan-cycle engine with
-online monitoring. 161 controller profiles across thirteen engineering tools, plus an
+online monitoring. 241 controller profiles across 28 engineering tools, plus an
 **IDE emulation mode** that re-skins the shell with each vendor's vocabulary and mnemonics.
 
 No build step and no dependencies — it is plain ES modules.
@@ -15,33 +15,73 @@ python -m http.server 8811
 Then open <http://localhost:8811/index.html>. (Opening `index.html` directly from the
 filesystem will not work: ES modules require `http://`.)
 
+If you are editing the source, browsers will happily serve you a stale cached module after a
+reload. `tools/serve.py` is the same static server with caching turned off:
+
+```bash
+python tools/serve.py 8811
+```
+
 ## Simulated controllers
 
-161 profiles covering the controller families each emulated tool actually supports, at model
+241 profiles covering the controller families each emulated tool actually supports, at model
 granularity where models differ in a way a programmer notices - memory, scan speed, I/O
 layout - rather than every catalogue variant of connector or coating. The device menu is
 grouped by the tool that programs them.
 
+**Current-generation tools**
+
 | Engineering tool | Models | Coverage |
 |---|---|---|
-| Studio 5000 (Rockwell) | 22 | ControlLogix 5580 / 5570, GuardLogix 5580, CompactLogix 5380 / 5480 / 5370, Compact GuardLogix, SoftLogix 5800, VersaView IPC |
-| TIA Portal (Siemens) | 29 | S7-1200 (1211C-1217C, F), S7-1500 (1511-1518, C / F / T), ET 200SP & ET 200pro CPUs, Open Controller, S7-1500 Software Controller, SIMATIC IPC427E/677E/847E, S7-300, S7-400 |
-| TwinCAT XAE (Beckhoff) | 16 | CX7000 / CX8190 / CX9020, CX5120-5140, CX2020-2062, C6015 / C6017 / C6030 / C6032, C6930 / C6950, CP3921 panel PC |
-| Automation Builder (ABB) | 12 | AC500 V3 PM5630-PM5675, AC500 V2 PM573-PM590, AC500-eCo PM5012-PM5072, AC500-XC |
-| Automation Studio (B&R) | 12 | X20 CP0484-CP3586, X90 mobile controller, Automation PC 910 / 2100 / 3100, Panel PC 900 / 2100 |
-| Productivity Suite (AutomationDirect) | 7 | Productivity1000 P1-540/550, Productivity2000 P2-550/622, Productivity3000 P3-530/550E/622 |
-| Do-more Designer (AutomationDirect) | 8 | BRX DM1 / DM1E family, H2-DM1E (DL205), T1H-DM1E (Terminator), Do-more Simulator |
-| CLICK (AutomationDirect) | 7 | C0-00DD1 through C0-12DRE, CLICK PLUS C2-01CPU |
-| Sysmac Studio (Omron) | 9 | NX1P2, NX102, NX502, NX701, NJ101 / NJ301 / NJ501, NY512 / NY532 industrial PCs |
-| GX Works3 (Mitsubishi) | 11 | MELSEC iQ-R R04-R120, R08SF safety, iQ-F FX5U / FX5UC / FX5UJ, MELSEC-Q, MELIPC |
-| Control Expert (Schneider) | 12 | Modicon M580 (standard, hot standby, safety), M340, Quantum, Premium, Momentum, Harmony IPC |
-| e!COCKPIT (WAGO) | 8 | PFC100, PFC200 / G2, Edge Controller, Touch Panel 600, Compact Controller 100 |
-| CODESYS V3 | 8 | Control Win / RTE / Linux / Linux ARM64, Raspberry Pi, BeagleBone, PLCnext, IOT2000 |
+| Studio 5000 (Rockwell) | 22 | ControlLogix 5580 / 5570, GuardLogix, CompactLogix 5380 / 5480 / 5370, SoftLogix, VersaView IPC |
+| TIA Portal (Siemens) | 29 | S7-1200 (1211C-1217C, F), S7-1500 (1511-1518, C/F/T), ET 200SP & pro, Open Controller, Software Controller, SIMATIC IPCs, S7-300, S7-400 |
+| TwinCAT XAE (Beckhoff) | 16 | CX7000-CX2062 embedded PCs, C6015-C6950 IPCs, CP3921 panel PC |
+| Automation Builder (ABB) | 12 | AC500 V3 / V2 / eCo / XC |
+| Automation Studio (B&R) | 12 | X20 CP series, X90, Automation PC 910 / 2100 / 3100, Panel PCs |
+| Sysmac Studio (Omron) | 9 | NX1P2 / NX102 / NX502 / NX701, NJ101 / NJ301 / NJ501, NY industrial PCs |
+| GX Works3 (Mitsubishi) | 11 | MELSEC iQ-R R04-R120, safety, iQ-F FX5U / FX5UC / FX5UJ, MELIPC |
+| Control Expert (Schneider) | 12 | Modicon M580 (standard / hot standby / safety), M340, Quantum, Premium, Momentum |
+| EcoStruxure Machine Expert (Schneider) | 6 | Modicon M221 / M241 / M251 / M258 / M262, LMC058 |
+| PLCnext Engineer (Phoenix Contact) | 4 | AXC F 1152 / 2152 / 3152, EPC 1522 edge PC |
+| PAC Machine Edition (Emerson) | 6 | PACSystems RX3i CPE302 / 330 / 400, CPL410, RSTi-EP, RX7i |
+| Productivity Suite (AutomationDirect) | 7 | Productivity1000 / 2000 / 3000 |
+| Do-more Designer (AutomationDirect) | 8 | BRX DM1 / DM1E, H2-DM1E, T1H-DM1E, simulator |
+| CLICK (AutomationDirect) | 7 | C0-00DD1 through CLICK PLUS C2-01CPU |
+| XG5000 (LS Electric) | 5 | XGB, XGK, XGI, XGR |
+| KV STUDIO (Keyence) | 5 | KV-8000 / 7500 / 5500 / 3000, KV Nano |
+| ISPSoft (Delta) | 5 | AS series, AH500, DVP-ES2 / SX2 |
+| WindLDR (IDEC) | 4 | FC6A MicroSmart Plus / Plus, FC5A, FC4A |
+| FPWIN GR7 (Panasonic) | 4 | FP7, FP0R, FP-X, FP-Sigma |
+| UniLogic (Unitronics) | 4 | UniStream 5.7" / 7" / modular / 15.6" panel PC |
+| LOGO! Soft Comfort (Siemens) | 2 | LOGO! 8.3 |
+| e!COCKPIT (WAGO) | 8 | PFC100, PFC200 / G2, Edge Controller, TP600, CC100 |
+| CODESYS V3 | 8 | Control Win / RTE / Linux / ARM64, Raspberry Pi, BeagleBone, PLCnext, IOT2000 |
+
+**Legacy tools still in daily use**
+
+| Engineering tool | Models | Coverage |
+|---|---|---|
+| RSLogix 500 (Rockwell) | 10 | SLC 500 5/01-5/05, MicroLogix 1000 / 1100 / 1200 / 1400 / 1500 |
+| RSLogix 5 (Rockwell) | 5 | PLC-5/11, /20, /40, /60, /80E |
+| Connected Components Workbench | 5 | Micro810 / 820 / 830 / 850 / 870 |
+| GX Works2 (Mitsubishi) | 8 | MELSEC-Q, MELSEC-L, FX3U / FX3G / FX3S |
+| CX-Programmer (Omron) | 7 | CJ2M / CJ2H / CJ1M, CS1H, CP1H / CP1L / CP1E |
+
+These bring their own addressing dialects, which is most of what makes them feel different:
+SLC data files (`I:1/0`, `O:2/0`), PLC-5 octal (`I:0100/00`), Micro800 reserved variables
+(`_IO_EM_DI_00`), Omron CIO channel.bit (`0.00`, `100.00`), MELSEC hex (`X0`..`XF`),
+Emerson references (`%I00001`), LS Electric (`%IX0.1.0`), Keyence relays (`R000` / `DM0`),
+Delta and Panasonic octal (`X0` / `Y0`), IDEC (`I0` / `Q0`), Unitronics (`I 0`) and LOGO!
+terminals numbered from 1 (`I1`). Ladder mnemonics follow the tool too: `XIC/OTE`,
+`LD/LDI/OUT`, `STR/OUT`, `LOD/LODN/OUT`, `ST//OT`, `LD/LD NOT` with `DIFU`/`DIFD`.
 
 Each profile carries its addressing dialect, a performance class (fixed per-scan overhead plus
 a per-element cost), a logic-memory budget and a default I/O rack with real catalogue numbers.
-The spread is wide on purpose: a CLICK C0-00DD1 has 8 KB of memory and a 900 us scan overhead,
-a C6950 IPC has 128 MB and 25 us - the same program feels completely different on each.
+The spread is wide on purpose: a MicroLogix 1000 has 1 KB of memory and a 900 us scan
+overhead, a C6950 IPC has 128 MB and 25 us - the same program feels completely different on
+each. Memory is charged per element at a rate that suits the era: a word-oriented legacy PLC
+stores a rung element in a word or two, a modern tag-based controller carries far more
+metadata per instruction.
 
 Switching the device offers either a fresh demo project for that controller or keeping your
 current logic against the new rack.

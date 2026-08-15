@@ -24,14 +24,18 @@
 // -------------------------------------------------------------- perf classes --
 // overheadUs   : fixed per-scan housekeeping (I/O scan, comms, HK)
 // usPerElement : execution cost charged per evaluated element / statement
+// memPerElement / memPerTag: how much logic memory one element costs. Modern
+// tag-based controllers carry a lot of metadata per instruction; a word-oriented
+// legacy PLC stores a rung element in a word or two, which is why a 1 KB
+// MicroLogix 1000 really can hold a useful program.
 const PERF = {
-  ipc:    { overheadUs: 25,  usPerElement: 0.12 },  // x86 IPC, isolated core
-  fast:   { overheadUs: 60,  usPerElement: 0.28 },  // top-end embedded PC / large CPU
-  quick:  { overheadUs: 110, usPerElement: 0.5 },   // mid-large PLC
-  mid:    { overheadUs: 190, usPerElement: 0.9 },   // ordinary rack PLC
-  modest: { overheadUs: 300, usPerElement: 1.8 },   // compact PLC
-  slow:   { overheadUs: 480, usPerElement: 3.0 },   // micro PLC
-  crawl:  { overheadUs: 900, usPerElement: 6.0 },   // nano / relay-replacement
+  ipc:    { overheadUs: 25,  usPerElement: 0.12, memPerElement: 96, memPerTag: 40 },
+  fast:   { overheadUs: 60,  usPerElement: 0.28, memPerElement: 96, memPerTag: 40 },
+  quick:  { overheadUs: 110, usPerElement: 0.5,  memPerElement: 96, memPerTag: 40 },
+  mid:    { overheadUs: 190, usPerElement: 0.9,  memPerElement: 64, memPerTag: 32 },
+  modest: { overheadUs: 300, usPerElement: 1.8,  memPerElement: 32, memPerTag: 16 },
+  slow:   { overheadUs: 480, usPerElement: 3.0,  memPerElement: 12, memPerTag: 6 },
+  crawl:  { overheadUs: 900, usPerElement: 6.0,  memPerElement: 8,  memPerTag: 4 },
 };
 
 const KB = 1024;
@@ -245,6 +249,87 @@ const RACKS = {
     m(3, '750-459', 'AI', 8, { base: 0, min: 0, max: 32767 }),
     m(4, '750-559', 'AO', 4, { base: 0, min: 0, max: 32767 }),
   ],
+  // ---- Rockwell legacy (RSLogix 500 / RSLogix 5) ----
+  slc: [
+    m(1, '1746-IB16', 'DI', 16), m(2, '1746-OB16', 'DO', 16),
+    m(3, '1746-NI4', 'AI', 4, { min: 0, max: 31208 }), m(4, '1746-NO4I', 'AO', 4, { min: 0, max: 31208 }),
+  ],
+  slcSmall: [
+    m(1, '1746-IB8', 'DI', 8), m(2, '1746-OB8', 'DO', 8),
+  ],
+  micrologix: [
+    m(0, 'embedded DC in', 'DI', 10, { base: 0 }), m(0, 'embedded relay out', 'DO', 6, { base: 0 }),
+    m(1, '1762-IF4', 'AI', 4, { base: 0, min: 0, max: 32767 }),
+  ],
+  micrologixSmall: [
+    m(0, 'embedded DC in', 'DI', 6, { base: 0 }), m(0, 'embedded relay out', 'DO', 4, { base: 0 }),
+  ],
+  plc5: [
+    m(1, '1771-IBD', 'DI', 16), m(2, '1771-OBD', 'DO', 16),
+    m(3, '1771-IFE', 'AI', 8, { min: 0, max: 4095 }), m(4, '1771-OFE', 'AO', 4, { min: 0, max: 4095 }),
+  ],
+  // ---- Micro800 (CCW) ----
+  micro800: [
+    m(0, 'embedded DI', 'DI', 12, { base: 0 }), m(0, 'embedded DO', 'DO', 8, { base: 0 }),
+    m(1, 'embedded AI', 'AI', 4, { base: 0, min: 0, max: 65535 }),
+  ],
+  micro800Small: [
+    m(0, 'embedded DI', 'DI', 6, { base: 0 }), m(0, 'embedded DO', 'DO', 4, { base: 0 }),
+  ],
+  // ---- Omron CX-Programmer ----
+  omronCj: [
+    m(1, 'CJ1W-ID211', 'DI', 16, { base: 0 }), m(2, 'CJ1W-OD211', 'DO', 16, { base: 0 }),
+    m(3, 'CJ1W-AD081', 'AI', 8, { base: 0, min: 0, max: 4000 }),
+    m(4, 'CJ1W-DA041', 'AO', 4, { base: 0, min: 0, max: 4000 }),
+  ],
+  omronCp: [
+    m(0, 'built-in DI', 'DI', 12, { base: 0 }), m(0, 'built-in DO', 'DO', 8, { base: 0 }),
+    m(1, 'CP1W-AD041', 'AI', 4, { base: 0, min: 0, max: 6000 }),
+  ],
+  // ---- Emerson PACSystems ----
+  pac: [
+    m(1, 'IC694MDL660', 'DI', 32, { base: 0 }), m(2, 'IC694MDL940', 'DO', 16, { base: 0 }),
+    m(3, 'IC694ALG223', 'AI', 8, { base: 0, min: 0, max: 32767 }),
+    m(4, 'IC694ALG392', 'AO', 8, { base: 0, min: 0, max: 32767 }),
+  ],
+  // ---- LS Electric ----
+  lsxgb: [
+    m(1, 'XBE-DC08A', 'DI', 16, { base: 0 }), m(2, 'XBE-TN08A', 'DO', 16, { base: 0 }),
+    m(3, 'XBF-AD04A', 'AI', 4, { base: 0, min: 0, max: 16000 }),
+  ],
+  // ---- Keyence ----
+  kv: [
+    m(0, 'KV-8000 built-in', 'DI', 16, { base: 0 }), m(0, 'KV-8000 built-in', 'DO', 16, { base: 500 }),
+    m(1, 'KV-AD4V', 'AI', 4, { base: 0, min: 0, max: 4095 }),
+  ],
+  // ---- Delta ----
+  delta: [
+    m(0, 'built-in DI', 'DI', 16, { base: 0 }), m(0, 'built-in DO', 'DO', 16, { base: 0 }),
+    m(1, 'AS04AD-A', 'AI', 4, { base: 0, min: 0, max: 32000 }),
+  ],
+  deltaSmall: [
+    m(0, 'built-in DI', 'DI', 8, { base: 0 }), m(0, 'built-in DO', 'DO', 6, { base: 0 }),
+  ],
+  // ---- IDEC ----
+  idec: [
+    m(0, 'FC6A built-in in', 'DI', 16, { base: 0 }), m(0, 'FC6A built-in out', 'DO', 12, { base: 0 }),
+    m(1, 'FC6A-J4A1', 'AI', 4, { base: 0, min: 0, max: 4095 }),
+  ],
+  // ---- Panasonic ----
+  fp: [
+    m(0, 'FP built-in in', 'DI', 16, { base: 0 }), m(0, 'FP built-in out', 'DO', 12, { base: 0 }),
+    m(1, 'FP0R-A21', 'AI', 2, { base: 2, min: 0, max: 4000 }),
+  ],
+  // ---- Unitronics ----
+  unistream: [
+    m(0, 'UIS-WCB1 DI', 'DI', 16, { base: 0 }), m(0, 'UIS-WCB1 DO', 'DO', 16, { base: 0 }),
+    m(1, 'UIA-0402N', 'AI', 4, { base: 0, min: 0, max: 16383 }),
+  ],
+  // ---- Siemens LOGO! ----
+  logo: [
+    m(0, 'LOGO! inputs', 'DI', 8, { base: 0 }), m(0, 'LOGO! outputs', 'DO', 4, { base: 0 }),
+    m(1, 'LOGO! AI', 'AI', 4, { base: 0, min: 0, max: 1000 }),
+  ],
   // ---- generic / virtual ----
   virtual: [
     m(0, 'Virtual DI', 'DI', 16, { base: 0 }), m(0, 'Virtual DO', 'DO', 16, { base: 0 }),
@@ -437,6 +522,116 @@ const CATALOG = [
   ['wagotp600', 'Touch Panel 600 (762-4305, CODESYS)', 'IPC', 'ecockpit', 'codesys', 'modest', 2 * MB, 20, 'wago'],
   ['wagocc100', 'Compact Controller 100 (751-9301)', 'PLC', 'ecockpit', 'codesys', 'modest', 256 * KB, 20, 'wago'],
 
+  // ================================================ RSLogix 500 (Rockwell)
+  ['slc501', 'SLC 500 (1747-L511, 5/01)', 'PLC', 'rslogix500', 'ab_slc', 'crawl', 4 * KB, 50, 'slcSmall'],
+  ['slc502', 'SLC 500 (1747-L524, 5/02)', 'PLC', 'rslogix500', 'ab_slc', 'crawl', 8 * KB, 50, 'slcSmall'],
+  ['slc503', 'SLC 500 (1747-L532, 5/03)', 'PLC', 'rslogix500', 'ab_slc', 'slow', 12 * KB, 30, 'slc'],
+  ['slc504', 'SLC 500 (1747-L542, 5/04)', 'PLC', 'rslogix500', 'ab_slc', 'slow', 32 * KB, 30, 'slc'],
+  ['slc505', 'SLC 500 (1747-L553, 5/05 Ethernet)', 'PLC', 'rslogix500', 'ab_slc', 'modest', 64 * KB, 20, 'slc'],
+  ['ml1000', 'MicroLogix 1000 (1761-L16BWA)', 'PLC', 'rslogix500', 'ab_slc', 'crawl', 1 * KB, 50, 'micrologixSmall'],
+  ['ml1100', 'MicroLogix 1100 (1763-L16BWA)', 'PLC', 'rslogix500', 'ab_slc', 'slow', 8 * KB, 30, 'micrologix'],
+  ['ml1200', 'MicroLogix 1200 (1762-L40BWA)', 'PLC', 'rslogix500', 'ab_slc', 'slow', 6 * KB, 30, 'micrologix'],
+  ['ml1400', 'MicroLogix 1400 (1766-L32BWA)', 'PLC', 'rslogix500', 'ab_slc', 'modest', 20 * KB, 20, 'micrologix'],
+  ['ml1500', 'MicroLogix 1500 (1764-LRP)', 'PLC', 'rslogix500', 'ab_slc', 'slow', 14 * KB, 30, 'micrologix'],
+
+  // =================================================== RSLogix 5 (Rockwell)
+  ['plc5_11', 'PLC-5/11 (1785-L11B)', 'PLC', 'rslogix5', 'ab_plc5', 'slow', 6 * KB, 30, 'plc5'],
+  ['plc5_20', 'PLC-5/20 (1785-L20B)', 'PLC', 'rslogix5', 'ab_plc5', 'slow', 16 * KB, 30, 'plc5'],
+  ['plc5_40', 'PLC-5/40 (1785-L40B)', 'PLC', 'rslogix5', 'ab_plc5', 'modest', 48 * KB, 20, 'plc5'],
+  ['plc5_60', 'PLC-5/60 (1785-L60B)', 'PLC', 'rslogix5', 'ab_plc5', 'modest', 64 * KB, 20, 'plc5'],
+  ['plc5_80e', 'PLC-5/80E (1785-L80E)', 'PLC', 'rslogix5', 'ab_plc5', 'mid', 100 * KB, 20, 'plc5'],
+
+  // ========================== Connected Components Workbench (Micro800)
+  ['micro810', 'Micro810 (2080-LC10-12QWB)', 'PLC', 'ccw', 'micro800', 'crawl', 4 * KB, 50, 'micro800Small'],
+  ['micro820', 'Micro820 (2080-LC20-20QWB)', 'PLC', 'ccw', 'micro800', 'slow', 20 * KB, 30, 'micro800'],
+  ['micro830', 'Micro830 (2080-LC30-24QWB)', 'PLC', 'ccw', 'micro800', 'slow', 20 * KB, 30, 'micro800'],
+  ['micro850', 'Micro850 (2080-LC50-48QWB)', 'PLC', 'ccw', 'micro800', 'modest', 40 * KB, 20, 'micro800'],
+  ['micro870', 'Micro870 (2080-LC70-24QWB)', 'PLC', 'ccw', 'micro800', 'modest', 280 * KB, 20, 'micro800'],
+
+  // ================================================ GX Works2 (Mitsubishi)
+  ['q03udv', 'MELSEC-Q Q03UDVCPU', 'PLC', 'gxworks2', 'mitsubishi', 'mid', 120 * KB, 10, 'melsecQ'],
+  ['q06udv2', 'MELSEC-Q Q06UDVCPU (GX Works2)', 'PLC', 'gxworks2', 'mitsubishi', 'mid', 240 * KB, 10, 'melsecQ'],
+  ['q26udeh', 'MELSEC-Q Q26UDEHCPU', 'PLC', 'gxworks2', 'mitsubishi', 'quick', 1040 * KB, 10, 'melsecQ'],
+  ['l02cpu', 'MELSEC-L L02CPU', 'PLC', 'gxworks2', 'mitsubishi', 'modest', 80 * KB, 20, 'melsecQ'],
+  ['l26cpu', 'MELSEC-L L26CPU-BT', 'PLC', 'gxworks2', 'mitsubishi', 'mid', 260 * KB, 10, 'melsecQ'],
+  ['fx3u', 'MELSEC FX3U-32MT', 'PLC', 'gxworks2', 'mitsubishi', 'modest', 64 * KB, 20, 'melsecF'],
+  ['fx3g', 'MELSEC FX3G-24MT', 'PLC', 'gxworks2', 'mitsubishi', 'slow', 32 * KB, 30, 'melsecF'],
+  ['fx3s', 'MELSEC FX3S-20MT', 'PLC', 'gxworks2', 'mitsubishi', 'slow', 4 * KB, 30, 'melsecF'],
+
+  // ================================================ CX-Programmer (Omron)
+  ['cj2m', 'SYSMAC CJ2M-CPU31', 'PLC', 'cxprogrammer', 'omron_cio', 'modest', 20 * KB, 20, 'omronCj'],
+  ['cj2h', 'SYSMAC CJ2H-CPU68-EIP', 'PLC', 'cxprogrammer', 'omron_cio', 'mid', 250 * KB, 10, 'omronCj'],
+  ['cj1m', 'SYSMAC CJ1M-CPU13', 'PLC', 'cxprogrammer', 'omron_cio', 'slow', 10 * KB, 30, 'omronCj'],
+  ['cs1h', 'SYSMAC CS1H-CPU67H', 'PLC', 'cxprogrammer', 'omron_cio', 'mid', 250 * KB, 10, 'omronCj'],
+  ['cp1h', 'SYSMAC CP1H-X40DT-D', 'PLC', 'cxprogrammer', 'omron_cio', 'slow', 20 * KB, 30, 'omronCp'],
+  ['cp1l', 'SYSMAC CP1L-M40DT-D', 'PLC', 'cxprogrammer', 'omron_cio', 'slow', 10 * KB, 30, 'omronCp'],
+  ['cp1e', 'SYSMAC CP1E-N40DT-D', 'PLC', 'cxprogrammer', 'omron_cio', 'crawl', 8 * KB, 50, 'omronCp'],
+
+  // ============================= EcoStruxure Machine Expert (Schneider)
+  ['m221', 'Modicon M221 (TM221CE40R)', 'PLC', 'machineexpert', 'codesys', 'slow', 256 * KB, 30, 'abbEco'],
+  ['m241', 'Modicon M241 (TM241CE40R)', 'PLC', 'machineexpert', 'codesys', 'modest', 8 * MB, 20, 'wago'],
+  ['m251', 'Modicon M251 (TM251MESE)', 'PLC', 'machineexpert', 'codesys', 'modest', 8 * MB, 20, 'wago'],
+  ['m258', 'Modicon M258 (TM258LF42DT)', 'PLC', 'machineexpert', 'codesys', 'quick', 16 * MB, 10, 'wagoBig'],
+  ['m262', 'Modicon M262 (TM262M25MESS8T)', 'PLC', 'machineexpert', 'codesys', 'fast', 32 * MB, 4, 'wagoBig'],
+  ['lmc058', 'Modicon LMC058 motion controller', 'PLC', 'machineexpert', 'codesys', 'quick', 16 * MB, 10, 'wagoBig'],
+
+  // ============================== PLCnext Engineer (Phoenix Contact)
+  ['axcf1152', 'AXC F 1152 (PLCnext)', 'PLC', 'plcnext', 'codesys', 'modest', 4 * MB, 20, 'wago'],
+  ['axcf2152', 'AXC F 2152 (PLCnext)', 'PLC', 'plcnext', 'codesys', 'quick', 8 * MB, 10, 'wago'],
+  ['axcf3152', 'AXC F 3152 (PLCnext)', 'PLC', 'plcnext', 'codesys', 'fast', 16 * MB, 5, 'wagoBig'],
+  ['epc1522', 'EPC 1522 Edge PC (PLCnext)', 'IPC', 'plcnext', 'codesys', 'ipc', 32 * MB, 2, 'virtual'],
+
+  // ================================= PAC Machine Edition (Emerson / GE)
+  ['rx3icpe302', 'PACSystems RX3i CPE302', 'PLC', 'pacme', 'ge', 'modest', 10 * MB, 20, 'pac'],
+  ['rx3icpe330', 'PACSystems RX3i CPE330', 'PLC', 'pacme', 'ge', 'quick', 64 * MB, 10, 'pac'],
+  ['rx3icpe400', 'PACSystems RX3i CPE400 (headless IPC)', 'IPC', 'pacme', 'ge', 'fast', 64 * MB, 5, 'pac'],
+  ['cpl410', 'PACSystems CPL410 (Linux edge controller)', 'IPC', 'pacme', 'ge', 'fast', 64 * MB, 5, 'pac'],
+  ['rsti', 'PACSystems RSTi-EP CPE100', 'PLC', 'pacme', 'ge', 'modest', 10 * MB, 20, 'pac'],
+  ['rx7i', 'PACSystems RX7i CPU100', 'PLC', 'pacme', 'ge', 'mid', 64 * MB, 10, 'pac'],
+
+  // ============================================== XG5000 (LS Electric)
+  ['xgb', 'XGB XBC-DR32H', 'PLC', 'xg5000', 'lsis', 'slow', 16 * KB, 30, 'lsxgb'],
+  ['xgbdn', 'XGB XBM-DN32S', 'PLC', 'xg5000', 'lsis', 'slow', 16 * KB, 30, 'lsxgb'],
+  ['xgk', 'XGK-CPUH (XGK series)', 'PLC', 'xg5000', 'lsis', 'modest', 128 * KB, 20, 'lsxgb'],
+  ['xgi', 'XGI-CPUU (IEC programming)', 'PLC', 'xg5000', 'lsis', 'mid', 256 * KB, 10, 'lsxgb'],
+  ['xgr', 'XGR-CPUH/F (redundant)', 'PLC', 'xg5000', 'lsis', 'mid', 512 * KB, 10, 'lsxgb'],
+
+  // ================================================ KV STUDIO (Keyence)
+  ['kv8000', 'KV-8000', 'PLC', 'kvstudio', 'keyence', 'fast', 1024 * KB, 2, 'kv'],
+  ['kv7500', 'KV-7500', 'PLC', 'kvstudio', 'keyence', 'quick', 512 * KB, 5, 'kv'],
+  ['kv5500', 'KV-5500', 'PLC', 'kvstudio', 'keyence', 'quick', 256 * KB, 10, 'kv'],
+  ['kv3000', 'KV-3000', 'PLC', 'kvstudio', 'keyence', 'modest', 64 * KB, 20, 'kv'],
+  ['kvn60', 'KV Nano N60', 'PLC', 'kvstudio', 'keyence', 'slow', 16 * KB, 30, 'kv'],
+
+  // ================================================= ISPSoft (Delta)
+  ['as332t', 'AS332T-A (AS series)', 'PLC', 'ispsoft', 'delta', 'modest', 128 * KB, 20, 'delta'],
+  ['as228t', 'AS228T-A (AS series)', 'PLC', 'ispsoft', 'delta', 'modest', 64 * KB, 20, 'delta'],
+  ['ah500', 'AHCPU530-EN (AH500 series)', 'PLC', 'ispsoft', 'delta', 'mid', 512 * KB, 10, 'delta'],
+  ['dvpes2', 'DVP-ES2 (DVP series)', 'PLC', 'ispsoft', 'delta', 'crawl', 16 * KB, 50, 'deltaSmall'],
+  ['dvpsx2', 'DVP-SX2 (DVP series)', 'PLC', 'ispsoft', 'delta', 'slow', 16 * KB, 30, 'deltaSmall'],
+
+  // ==================================================== WindLDR (IDEC)
+  ['fc6a', 'FC6A MicroSmart Plus (FC6A-C40R1AE)', 'PLC', 'windldr', 'idec', 'modest', 64 * KB, 20, 'idec'],
+  ['fc6aplus', 'FC6A Plus (FC6A-D32K3CEE)', 'PLC', 'windldr', 'idec', 'modest', 128 * KB, 20, 'idec'],
+  ['fc5a', 'FC5A MicroSmart Pentra', 'PLC', 'windldr', 'idec', 'slow', 32 * KB, 30, 'idec'],
+  ['fc4a', 'FC4A MicroSmart', 'PLC', 'windldr', 'idec', 'crawl', 8 * KB, 50, 'idec'],
+
+  // ================================================ FPWIN GR7 (Panasonic)
+  ['fp7', 'FP7 (AFP7CPS41)', 'PLC', 'fpwin', 'panasonic', 'quick', 256 * KB, 10, 'fp'],
+  ['fp0r', 'FP0R-C32T', 'PLC', 'fpwin', 'panasonic', 'slow', 32 * KB, 30, 'fp'],
+  ['fpx', 'FP-X C60T', 'PLC', 'fpwin', 'panasonic', 'slow', 32 * KB, 30, 'fp'],
+  ['fpsigma', 'FP-Sigma FPG-C32T', 'PLC', 'fpwin', 'panasonic', 'slow', 32 * KB, 30, 'fp'],
+
+  // ================================================ UniLogic (Unitronics)
+  ['us5b10', 'UniStream 5.7" (US5-B10-TR22)', 'PLC', 'unilogic', 'unitronics', 'modest', 2 * MB, 20, 'unistream'],
+  ['us7b10', 'UniStream 7" (US7-B10-TR22)', 'PLC', 'unilogic', 'unitronics', 'modest', 4 * MB, 20, 'unistream'],
+  ['usc', 'UniStream Modular (USC-B10-T24)', 'PLC', 'unilogic', 'unitronics', 'modest', 4 * MB, 20, 'unistream'],
+  ['usp156', 'UniStream 15.6" Panel PC', 'IPC', 'unilogic', 'unitronics', 'quick', 8 * MB, 10, 'unistream'],
+
+  // ========================================= LOGO! Soft Comfort (Siemens)
+  ['logo8', 'LOGO! 8.3 (6ED1052-1MD08)', 'PLC', 'logosoft', 'logo', 'crawl', 2 * KB, 50, 'logo'],
+  ['logo8dc', 'LOGO! 8.3 12/24RCE', 'PLC', 'logosoft', 'logo', 'crawl', 2 * KB, 50, 'logo'],
+
   // ========================================================= CODESYS V3
   ['codesyswin', 'CODESYS Control Win V3 (SoftPLC)', 'IPC', 'codesys', 'codesys', 'fast', 64 * MB, 4, 'virtual'],
   ['codesysrte', 'CODESYS Control RTE V3 (real-time kernel)', 'IPC', 'codesys', 'codesys', 'ipc', 64 * MB, 1, 'virtual'],
@@ -465,6 +660,21 @@ const IDE_VENDOR = {
   controlexpert: 'Schneider Electric',
   ecockpit: 'WAGO',
   codesys: 'CODESYS Group',
+  rslogix500: 'Rockwell Automation',
+  rslogix5: 'Rockwell Automation',
+  ccw: 'Rockwell Automation',
+  gxworks2: 'Mitsubishi Electric',
+  cxprogrammer: 'Omron',
+  machineexpert: 'Schneider Electric',
+  plcnext: 'Phoenix Contact',
+  pacme: 'Emerson',
+  xg5000: 'LS Electric',
+  kvstudio: 'Keyence',
+  ispsoft: 'Delta Electronics',
+  windldr: 'IDEC',
+  fpwin: 'Panasonic',
+  unilogic: 'Unitronics',
+  logosoft: 'Siemens',
 };
 
 export const DEVICES = CATALOG.map(
@@ -508,6 +718,75 @@ export function devicesByIde() {
 export function pointAddress(dev, mod, i) {
   const base = mod.base || 0;
 
+  if (dev.addressing === 'ab_slc') {
+    // SLC 500 / MicroLogix data files: I:slot/bit, O:slot/bit, analog word I:slot.word
+    if (mod.type === 'DI') return `I:${mod.slot}/${i}`;
+    if (mod.type === 'DO') return `O:${mod.slot}/${i}`;
+    return mod.type === 'AI' ? `I:${mod.slot}.${i}` : `O:${mod.slot}.${i}`;
+  }
+  if (dev.addressing === 'ab_plc5') {
+    // PLC-5 is octal, and the rack/group/bit is baked into the address
+    const oct = (n) => n.toString(8).padStart(2, '0');
+    const word = oct(mod.slot);
+    if (mod.type === 'DI') return `I:${word}${oct(Math.floor(i / 16))}/${oct(i % 16)}`;
+    if (mod.type === 'DO') return `O:${word}${oct(Math.floor(i / 16))}/${oct(i % 16)}`;
+    return `N${mod.type === 'AI' ? 7 : 9}:${i}`; // block-transferred into an integer file
+  }
+  if (dev.addressing === 'micro800') {
+    // Connected Components Workbench exposes embedded I/O as reserved variables
+    const k = { DI: 'DI', DO: 'DO', AI: 'AI', AO: 'AO' }[mod.type];
+    return `_IO_EM_${k}_${String(i).padStart(2, '0')}`;
+  }
+  if (dev.addressing === 'omron_cio') {
+    // CX-Programmer: CIO word.bit, inputs from word 0, outputs from word 100
+    if (mod.type === 'DI') return `${base + Math.floor(i / 16)}.${String(i % 16).padStart(2, '0')}`;
+    if (mod.type === 'DO') return `${base + 100 + Math.floor(i / 16)}.${String(i % 16).padStart(2, '0')}`;
+    return `D${base + i}`;
+  }
+  if (dev.addressing === 'ge') {
+    // Emerson / GE PACSystems reference addresses are 1-based and zero-padded
+    const n = String(base + i + 1).padStart(5, '0');
+    if (mod.type === 'DI') return `%I${n}`;
+    if (mod.type === 'DO') return `%Q${n}`;
+    return `%A${mod.type === 'AI' ? 'I' : 'Q'}${String(base + i + 1).padStart(4, '0')}`;
+  }
+  if (dev.addressing === 'lsis') {
+    // LS Electric XGI: %IX base.slot.bit
+    if (mod.type === 'DI') return `%IX0.${mod.slot}.${i}`;
+    if (mod.type === 'DO') return `%QX0.${mod.slot}.${i}`;
+    return mod.type === 'AI' ? `%IW0.${mod.slot}.${i}` : `%QW0.${mod.slot}.${i}`;
+  }
+  if (dev.addressing === 'keyence') {
+    // KV relays are decimal channel+bit; analog lives in DM
+    if (mod.type === 'DI') return `R${String(base + i).padStart(3, '0')}`;
+    if (mod.type === 'DO') return `R${String(base + 500 + i).padStart(3, '0')}`;
+    return `DM${base + i}`;
+  }
+  if (dev.addressing === 'delta') {
+    const oct = (n) => n.toString(8);
+    if (mod.type === 'DI') return `X${oct(base + i)}`;
+    if (mod.type === 'DO') return `Y${oct(base + i)}`;
+    return `D${base + i}`;
+  }
+  if (dev.addressing === 'idec') {
+    if (mod.type === 'DI') return `I${base + i}`;
+    if (mod.type === 'DO') return `Q${base + i}`;
+    return `D${base + i}`;
+  }
+  if (dev.addressing === 'panasonic') {
+    if (mod.type === 'DI') return `X${base + i}`;
+    if (mod.type === 'DO') return `Y${base + i}`;
+    return mod.type === 'AI' ? `WX${base + i}` : `WY${base + i}`;
+  }
+  if (dev.addressing === 'unitronics') {
+    const k = { DI: 'I', DO: 'O', AI: 'AI', AO: 'AO' }[mod.type];
+    return `${k} ${base + i}`;
+  }
+  if (dev.addressing === 'logo') {
+    // LOGO! terminals are numbered from 1
+    const k = { DI: 'I', DO: 'Q', AI: 'AI', AO: 'AQ' }[mod.type];
+    return `${k}${base + i + 1}`;
+  }
   if (dev.addressing === 'codesys') {
     // CODESYS-derived tools address the process image byte.bit / word
     if (mod.type === 'DI') return `%IX${base + Math.floor(i / 8)}.${i % 8}`;

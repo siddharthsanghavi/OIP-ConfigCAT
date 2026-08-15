@@ -85,11 +85,17 @@ export class Controller {
       : project.routines[0]?.name;
     if (!compiled.main) errors.push({ routine: '-', msg: 'project contains no routines' });
 
-    const hard = errors.filter((e) => !e.warn);
-    this.memUsed = elements * 96 + project.tags.list().length * 40;
-    if (this.memUsed > project.device.memBytes) {
-      hard.push({ routine: '-', msg: `logic memory exceeded: ${fmtBytes(this.memUsed)} of ${fmtBytes(project.device.memBytes)}` });
+    const dev = project.device;
+    this.memUsed = elements * (dev.memPerElement ?? 96)
+      + project.tags.list().length * (dev.memPerTag ?? 40);
+    if (this.memUsed > dev.memBytes) {
+      // must go into `errors` — it is what the UI reports
+      errors.push({
+        routine: '-',
+        msg: `logic memory exceeded: ${fmtBytes(this.memUsed)} of ${fmtBytes(dev.memBytes)} on ${dev.name}`,
+      });
     }
+    const hard = errors.filter((e) => !e.warn);
 
     if (hard.length) {
       this.compiled = null;
