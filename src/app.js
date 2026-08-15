@@ -7,7 +7,7 @@ import { INSTRUCTIONS, paletteGroups, requiredFbType } from './instructions.js';
 import { makeElement, makeBranch, makeRung, locate, removeNode, seedIds, insertAt } from './ladder.js';
 import { renderRung } from './render.js';
 import { Controller, MODE, fmtBytes } from './runtime.js';
-import { IDE_LIST, getIde, term, mnemonic } from './ides.js';
+import { IDE_LIST, getIde, term, mnemonic, applyTheme, getTheme } from './ides.js';
 import {
   FBD_BLOCKS, makeBlock, deleteBlock, connect, insOf, addInput, seedFbdIds,
 } from './fbd.js';
@@ -262,7 +262,7 @@ function renderAll() {
 /** Re-skin the shell for the active engineering tool. */
 function applyIde() {
   ide = getIde(ideOverride || project.device.family);
-  document.documentElement.style.setProperty('--acc', ide.accent);
+  applyTheme(ide);
   $('#btnDownload').textContent = term(ide, 'download');
   $('#btnRun').textContent = term(ide, 'run');
   $('#btnStop').textContent = term(ide, 'stop');
@@ -624,10 +624,18 @@ function renderLadder() {
     const head = document.createElement('div');
     head.className = 'rung-head';
     const num = document.createElement('span');
-    num.className = 'num'; num.textContent = String(idx).padStart(3, '0');
+    num.className = 'num';
+    // Vendors number and title their rungs differently, and it is the first
+    // thing you notice when you open somebody else's program.
+    const rungStyle = getTheme(ide).rung;
+    num.textContent = rungStyle === 'network'
+      ? `${term(ide, 'rung')} ${idx + 1}:`
+      : rungStyle === 'melsec'
+        ? `${term(ide, 'rung')} ${idx}`
+        : String(idx).padStart(3, '0');
     const cmt = document.createElement('input');
     cmt.value = rung.comment || '';
-    cmt.placeholder = 'rung comment…';
+    cmt.placeholder = `${term(ide, 'rung').toLowerCase()} comment…`;
     cmt.addEventListener('change', () => { rung.comment = cmt.value; });
     const acts = document.createElement('div');
     acts.className = 'rung-actions';

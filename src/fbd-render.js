@@ -31,7 +31,7 @@ export function renderFbd(routine, ctx, width = 900, height = 560) {
   // grid
   const defs = el('defs');
   const pat = el('pattern', { id: 'grid', width: 20, height: 20, patternUnits: 'userSpaceOnUse' });
-  pat.appendChild(el('path', { d: 'M 20 0 L 0 0 0 20', fill: 'none', stroke: '#242a34', 'stroke-width': 1 }));
+  pat.appendChild(el('path', { d: 'M 20 0 L 0 0 0 20', fill: 'none', stroke: 'var(--grid)', 'stroke-width': 1 }));
   defs.appendChild(pat);
   svg.appendChild(defs);
   svg.appendChild(el('rect', { x: 0, y: 0, width: w, height: h, fill: 'url(#grid)' }));

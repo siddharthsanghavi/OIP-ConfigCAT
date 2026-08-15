@@ -47,16 +47,30 @@ current logic against the new rack.
 ## IDE emulation modes
 
 The **IDE mode** selector follows the chosen controller by default, or can be pinned to any
-tool. The execution engine never changes - only the presentation, which is exactly the part
-that trips people up when moving between ecosystems:
+tool. It repaints the entire application - this is a skin of the engineering tool, not just a
+relabelling. The execution engine never changes; only the presentation does, which is exactly
+the part that trips people up when moving between ecosystems.
 
-* **button and panel vocabulary** - *Download* / *Load to device* / *Activate Configuration* /
-  *Write to PLC* / *Transfer Project to CPU*; *Controller Organizer* vs *Project tree* vs
-  *Solution Explorer* vs *Navigation*; *Routine* vs *Block* vs *POU* vs *Program Block*
+What a mode changes:
+
+* **colour scheme** - the light grey Windows sheet of Studio 5000, the white-and-teal of TIA
+  Portal, the Visual Studio dark of TwinCAT XAE, the dark orange shell of Automation Studio,
+  the red-accented MELSEC sheet of GX Works3
+* **window chrome** - `win` (gradient toolbar, square controls, classic engineering tool),
+  `flat` (pill buttons, accent rule under the toolbar), `vs` (transparent toolbar, top-lit
+  document tabs)
+* **panel layout** - TwinCAT mirrors the workspace, docking the Solution Explorer on the
+  right the way Visual Studio does
+* **rung presentation** - Rockwell's numbered `000` rungs, Siemens/CODESYS `Network 1:` title
+  bands, Mitsubishi's flush `Ladder Block 0` with an accent gutter
+* **vocabulary** - *Download* / *Load to device* / *Activate Configuration* / *Write to PLC* /
+  *Transfer Project to CPU*; *Controller Organizer* vs *Project tree* vs *Solution Explorer*
+  vs *Navigation*; *Routine* vs *Block* vs *POU* vs *Program Block*
 * **mode names** - PROGRAM vs STOP vs CONFIG vs SERVICE
 * **ladder mnemonics** - Rockwell `XIC / XIO / OTE`, IEC `NO / NC / COIL`,
   Mitsubishi `LD / LDI / OUT`, Do-more `STR / STRN / OUT`
-* **vendor accent colour** through the whole shell
+
+Twelve tool profiles ship, plus **PLCSIM (neutral dark)** for a vendor-agnostic dark theme.
 
 ## Ladder Diagram editor
 
@@ -173,7 +187,7 @@ hysteresis. Good starting point for practising, and a working reference for each
 | `src/fbd-render.js` | FBD canvas: blocks, pins, wires, drag and wiring interactions |
 | `src/sfc.js` | SFC model, action qualifiers, token engine, verification |
 | `src/sfc-render.js` | SFC chart layout: steps, action blocks, transitions, jumps |
-| `src/ides.js` | IDE emulation profiles - vocabulary, mnemonics, accents |
+| `src/ides.js` | IDE emulation profiles - themes, chrome, vocabulary, mnemonics |
 | `src/st.js` | Structured Text tokenizer, parser, interpreter and expression compiler |
 | `src/runtime.js` | scan cycle, modes, I/O image, execution-time model, faults |
 | `src/app.js` | UI shell and the demo project |
@@ -183,6 +197,7 @@ hysteresis. Good starting point for practising, and a working reference for each
 Single cyclic task (no multi-task priorities or event tasks); no IL editor; SFC supports
 alternative branches but not simultaneous (parallel) divergence, and holds a single token; no
 user-defined function blocks or UDTs; no arrays or `STRUCT` members beyond function-block
-instances. IDE emulation covers vocabulary, mnemonics and theming - not any vendor's actual
-project file format or editor keybindings. The execution-time model is a plausible approximation, not a cycle-accurate
+instances. IDE emulation covers theming, chrome, layout, vocabulary and mnemonics - it is a
+faithful-feeling skin, not a reimplementation of any vendor's project file format, editor
+keybindings, or menu structure. The execution-time model is a plausible approximation, not a cycle-accurate
 emulation of any vendor's firmware.
