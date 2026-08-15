@@ -295,6 +295,40 @@ export const DEVICES = [
       { slot: 4, catalog: 'BMXAMO0210', type: 'AO', points: 2, base: 4, min: 0, max: 10000 },
     ],
   },
+  // -------------------------------------------------------------- CODESYS ---
+  // Vendor-neutral runtimes: the reference implementation that ABB, WAGO, B&R,
+  // Omron, Schneider and many others OEM into their own toolchains.
+  {
+    id: 'codesyswin',
+    vendor: 'CODESYS',
+    name: 'CODESYS Control Win V3 (SoftPLC)',
+    family: 'codesys',
+    addressing: 'codesys',
+    kind: 'IPC',
+    overheadUs: 70, usPerElement: 0.3, memBytes: 64 * 1024 * 1024,
+    defaultPeriodMs: 4,
+    modules: [
+      { slot: 0, catalog: 'Virtual DI', type: 'DI', points: 16, base: 0 },
+      { slot: 0, catalog: 'Virtual DO', type: 'DO', points: 16, base: 0 },
+      { slot: 1, catalog: 'Virtual AI', type: 'AI', points: 8, base: 0, min: 0, max: 32767 },
+      { slot: 2, catalog: 'Virtual AO', type: 'AO', points: 8, base: 0, min: 0, max: 32767 },
+    ],
+  },
+  {
+    id: 'codesyspi',
+    vendor: 'CODESYS',
+    name: 'CODESYS Control for Raspberry Pi SL',
+    family: 'codesys',
+    addressing: 'codesys',
+    kind: 'IPC',
+    overheadUs: 420, usPerElement: 2.8, memBytes: 8 * 1024 * 1024,
+    defaultPeriodMs: 20,
+    modules: [
+      { slot: 0, catalog: 'GPIO in',  type: 'DI', points: 12, base: 0 },
+      { slot: 0, catalog: 'GPIO out', type: 'DO', points: 12, base: 0 },
+      { slot: 1, catalog: 'MCP3008',  type: 'AI', points: 8, base: 0, min: 0, max: 1023 },
+    ],
+  },
   // ----------------------------------------------------------------- WAGO ---
   {
     id: 'pfc200',

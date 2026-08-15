@@ -40,6 +40,8 @@ so the same logic behaves differently across ecosystems.
 | MELSEC iQ-R R08CPU | GX Works3 (Mitsubishi) | `X0`..`XF` hex, `D100` | LD/LDI/OUT mnemonics |
 | Modicon M580 BMEP582040 | Control Expert (Schneider) | `%I0.1.0` | topological addressing |
 | PFC200 750-8212 | e!COCKPIT (WAGO) | `%IX0.0` | IPC, 750-series terminals |
+| CODESYS Control Win V3 | CODESYS V3 | `%IX0.0` | vendor-neutral SoftPLC, 4 ms task |
+| CODESYS Control for Raspberry Pi SL | CODESYS V3 | `%IX0.0` | modest CPU, 10-bit analog |
 
 Switching the device offers either a fresh demo project for that controller or keeping your
 current logic against the new rack.
@@ -70,7 +72,9 @@ What a mode changes:
 * **ladder mnemonics** - Rockwell `XIC / XIO / OTE`, IEC `NO / NC / COIL`,
   Mitsubishi `LD / LDI / OUT`, Do-more `STR / STRN / OUT`
 
-Twelve tool profiles ship, plus **PLCSIM (neutral dark)** for a vendor-agnostic dark theme.
+Thirteen tool profiles ship - including **CODESYS Development System V3** itself, the
+reference implementation that ABB, WAGO, B&R, Omron, Schneider and many others OEM into their
+own toolchains - plus **PLCSIM (neutral dark)** for a vendor-agnostic dark theme.
 
 ## Ladder Diagram editor
 
@@ -146,6 +150,12 @@ value, charts with no (or more than one) initial step, unparseable transition co
 the memory budget. Errors appear in the message bar under the editor. **Run** starts the cyclic task,
 **Scan Once** executes exactly one scan for step-by-step study, **Stop** returns to PROGRAM
 and de-energises the outputs — and also resets a fault.
+
+Scan pacing note: the cyclic task is driven by a browser timer, which clamps to roughly 4 ms
+and is throttled hard while the tab is in the background. Timers and counters are credited
+with the *actual* elapsed time each scan, so a `T#2s` TON still takes two real seconds
+whatever the browser does to the tick rate - but the scan counter will climb more slowly than
+the configured period suggests unless the tab is in the foreground.
 
 The status bar shows mode, simulated scan time, task load and memory. Scan time is modelled
 from the device profile (fixed overhead + per-element cost), so the same program that runs at

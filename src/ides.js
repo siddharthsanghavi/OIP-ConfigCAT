@@ -336,6 +336,22 @@ export const IDES = {
       verify: 'Compile', monitor: 'Watch',
     },
   },
+  codesys: {
+    theme: 'codesys',
+    name: 'CODESYS Development System V3',
+    vendor: 'CODESYS Group',
+    accent: '#e2001a',
+    mnemonics: 'iec',
+    modeNames: { PROGRAM: 'STOP', RUN: 'RUN', FAULT: 'EXCEPTION' },
+    t: {
+      download: 'Login + Download', run: 'Start', stop: 'Stop',
+      organizer: 'Devices', program: 'Application',
+      routine: 'POU', routines: 'POUs',
+      tag: 'Variable', tags: 'GVL (Global Variable List)',
+      rung: 'Network', task: 'Task Configuration · MainTask', io: 'I/O Mapping',
+      verify: 'Build', monitor: 'Watch',
+    },
+  },
   ecockpit: {
     theme: 'codesys',
     name: 'e!COCKPIT',
