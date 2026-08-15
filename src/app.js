@@ -1,7 +1,7 @@
 // UI shell: project organiser, palette drag & drop, the LD / FBD / SFC / ST
 // editors, tag database, I/O simulator, IDE skinning and online monitoring.
 
-import { getDevice, ioPoints, devicesByVendor } from './devices.js';
+import { getDevice, ioPoints, devicesByIde } from './devices.js';
 import { TagDB, ELEMENTARY, FB_TYPES, isFbType, formatTime } from './types.js';
 import { INSTRUCTIONS, paletteGroups, requiredFbType } from './instructions.js';
 import { makeElement, makeBranch, makeRung, locate, removeNode, seedIds, insertAt } from './ladder.js';
@@ -40,7 +40,11 @@ function sampleProject(deviceId = 'l83e') {
   link('Motor_Run', 'BOOL', dq[0], 'Conveyor motor contactor');
   link('Run_Lamp', 'BOOL', dq[1], 'Running indicator');
   link('Fault_Lamp', 'BOOL', dq[2], 'Fault indicator');
+  // Nano controllers (CLICK C0-00DD1, BRX DM1-10ER) have no analog module at
+  // all, so the level transmitter falls back to a memory tag — the ST routine
+  // references it either way and must still compile and run.
   if (ai[0]) link('Tank_Level_Raw', 'INT', ai[0], 'Level transmitter, raw counts');
+  else tags.add('Tank_Level_Raw', 'INT', { comment: 'Level transmitter (no analog input on this controller)' });
 
   tags.add('Running', 'BOOL', { comment: 'Seal-in / latch bit' });
   tags.add('Start_Delay', 'TON', { comment: 'Warning horn delay before motion' });
@@ -179,10 +183,12 @@ let ide = getIde(project.device.family);
 
 // ------------------------------------------------------------------- init --
 function boot() {
+  // Grouped by the tool that programs them, which is how you actually pick one.
   const sel = $('#deviceSelect');
-  for (const [vendor, list] of devicesByVendor()) {
+  for (const [family, list] of devicesByIde()) {
+    const tool = getIde(family);
     const grp = document.createElement('optgroup');
-    grp.label = vendor;
+    grp.label = `${tool.name} — ${tool.vendor}  (${list.length})`;
     for (const d of list) {
       const o = document.createElement('option');
       o.value = d.id;

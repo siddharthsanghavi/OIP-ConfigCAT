@@ -3,7 +3,7 @@
 A browser-based PLC/IPC simulator for practising IEC 61131-3 programming. Four languages -
 **Ladder Diagram**, **Function Block Diagram**, **Sequential Function Chart** and
 **Structured Text** - over a tag database, a simulated I/O rack, and a scan-cycle engine with
-online monitoring. Eighteen controller profiles across twelve engineering tools, plus an
+online monitoring. 161 controller profiles across thirteen engineering tools, plus an
 **IDE emulation mode** that re-skins the shell with each vendor's vocabulary and mnemonics.
 
 No build step and no dependencies — it is plain ES modules.
@@ -17,31 +17,31 @@ filesystem will not work: ES modules require `http://`.)
 
 ## Simulated controllers
 
-Each profile changes addressing dialect, scan performance, memory budget and the I/O rack,
-so the same logic behaves differently across ecosystems.
+161 profiles covering the controller families each emulated tool actually supports, at model
+granularity where models differ in a way a programmer notices - memory, scan speed, I/O
+layout - rather than every catalogue variant of connector or coating. The device menu is
+grouped by the tool that programs them.
 
-| Controller | Engineering tool | Addressing | Notes |
-|---|---|---|---|
-| ControlLogix 5580 (1756-L83E) | Studio 5000 | `Local:1:I.Data.0` | fast, large memory, 1756 modules |
-| CompactLogix 5380 (5069-L306ER) | Studio 5000 | `Local:1:I.Data.0` | slower per element, 600 KB |
-| S7-1200 (CPU 1214C) | TIA Portal | `%I0.0` / `%IW64` | smallest budget, easiest to overrun |
-| S7-1500 (CPU 1516-3 PN/DP) | TIA Portal | `%I0.0` / `%QW64` | high-speed, 32-point cards |
-| ET 200SP Open Controller (1515SP PC2) | TIA Portal | `%I0.0` | IPC, 5 ms default task |
-| CX5140 Embedded PC | TwinCAT XAE | `%IX1.0` / `%QW3.0` | EtherCAT terminals, 2 ms task |
-| C6930 Control Cabinet IPC | TwinCAT XAE | `%IX1.0` | isolated core, 1 ms task |
-| AC500 PM5670-2ETH | Automation Builder (ABB) | `%IX0.0` | CODESYS-style process image |
-| AC500-eCo PM5032 | Automation Builder (ABB) | `%IX0.0` | 128 KB, onboard I/O |
-| X20 CP1586 | Automation Studio (B&R) | `%IX0.0` | X20 modules |
-| Automation PC 910 | Automation Studio (B&R) | `%IX0.0` | IPC, 1 ms task |
-| Productivity2000 P2-550 | Productivity Suite | `DI-1.01` | symbolic-only addressing |
-| BRX DM1E-10ED13 | Do-more Designer | `X0` / `Y0` / `WX0` | STR/OUT mnemonics |
-| CLICK PLUS C0-12DRE | CLICK Programming | `X001` / `Y001` | slowest profile, 16 KB |
-| NX102-9000 | Sysmac Studio (Omron) | `%IX0.0` | 4 ms task |
-| MELSEC iQ-R R08CPU | GX Works3 (Mitsubishi) | `X0`..`XF` hex, `D100` | LD/LDI/OUT mnemonics |
-| Modicon M580 BMEP582040 | Control Expert (Schneider) | `%I0.1.0` | topological addressing |
-| PFC200 750-8212 | e!COCKPIT (WAGO) | `%IX0.0` | IPC, 750-series terminals |
-| CODESYS Control Win V3 | CODESYS V3 | `%IX0.0` | vendor-neutral SoftPLC, 4 ms task |
-| CODESYS Control for Raspberry Pi SL | CODESYS V3 | `%IX0.0` | modest CPU, 10-bit analog |
+| Engineering tool | Models | Coverage |
+|---|---|---|
+| Studio 5000 (Rockwell) | 22 | ControlLogix 5580 / 5570, GuardLogix 5580, CompactLogix 5380 / 5480 / 5370, Compact GuardLogix, SoftLogix 5800, VersaView IPC |
+| TIA Portal (Siemens) | 29 | S7-1200 (1211C-1217C, F), S7-1500 (1511-1518, C / F / T), ET 200SP & ET 200pro CPUs, Open Controller, S7-1500 Software Controller, SIMATIC IPC427E/677E/847E, S7-300, S7-400 |
+| TwinCAT XAE (Beckhoff) | 16 | CX7000 / CX8190 / CX9020, CX5120-5140, CX2020-2062, C6015 / C6017 / C6030 / C6032, C6930 / C6950, CP3921 panel PC |
+| Automation Builder (ABB) | 12 | AC500 V3 PM5630-PM5675, AC500 V2 PM573-PM590, AC500-eCo PM5012-PM5072, AC500-XC |
+| Automation Studio (B&R) | 12 | X20 CP0484-CP3586, X90 mobile controller, Automation PC 910 / 2100 / 3100, Panel PC 900 / 2100 |
+| Productivity Suite (AutomationDirect) | 7 | Productivity1000 P1-540/550, Productivity2000 P2-550/622, Productivity3000 P3-530/550E/622 |
+| Do-more Designer (AutomationDirect) | 8 | BRX DM1 / DM1E family, H2-DM1E (DL205), T1H-DM1E (Terminator), Do-more Simulator |
+| CLICK (AutomationDirect) | 7 | C0-00DD1 through C0-12DRE, CLICK PLUS C2-01CPU |
+| Sysmac Studio (Omron) | 9 | NX1P2, NX102, NX502, NX701, NJ101 / NJ301 / NJ501, NY512 / NY532 industrial PCs |
+| GX Works3 (Mitsubishi) | 11 | MELSEC iQ-R R04-R120, R08SF safety, iQ-F FX5U / FX5UC / FX5UJ, MELSEC-Q, MELIPC |
+| Control Expert (Schneider) | 12 | Modicon M580 (standard, hot standby, safety), M340, Quantum, Premium, Momentum, Harmony IPC |
+| e!COCKPIT (WAGO) | 8 | PFC100, PFC200 / G2, Edge Controller, Touch Panel 600, Compact Controller 100 |
+| CODESYS V3 | 8 | Control Win / RTE / Linux / Linux ARM64, Raspberry Pi, BeagleBone, PLCnext, IOT2000 |
+
+Each profile carries its addressing dialect, a performance class (fixed per-scan overhead plus
+a per-element cost), a logic-memory budget and a default I/O rack with real catalogue numbers.
+The spread is wide on purpose: a CLICK C0-00DD1 has 8 KB of memory and a 900 us scan overhead,
+a C6950 IPC has 128 MB and 25 us - the same program feels completely different on each.
 
 Switching the device offers either a fresh demo project for that controller or keeping your
 current logic against the new rack.
@@ -188,7 +188,7 @@ hysteresis. Good starting point for practising, and a working reference for each
 
 | File | Purpose |
 |---|---|
-| `src/devices.js` | controller/IPC catalogue, addressing dialects, I/O racks |
+| `src/devices.js` | controller/IPC catalogue (perf classes, rack templates, dialects) |
 | `src/types.js` | IEC data types, `TIME` literals, tag database |
 | `src/instructions.js` | ladder instruction set and its evaluation semantics |
 | `src/ladder.js` | rung model, editing operations, evaluator, static verification |
