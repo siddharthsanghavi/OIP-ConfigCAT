@@ -9,7 +9,8 @@
 // ecosystems: how tags are addressed, how fast a scan is, how much logic memory
 // exists, and what the default I/O configuration looks like.
 //
-//   addressing: 'symbolic'     -> Rockwell (Local:1:I.Data.0)
+//   addressing: 'ecat'         -> %IX3.2 from the real process-image offset
+//               'symbolic'     -> Rockwell (Local:1:I.Data.0)
 //               'siemens'      -> %I0.0 / %Q0.0 / %IW64
 //               'twincat'      -> %IX1.0 / %QW3.0 (EtherCAT terminal slots)
 //               'codesys'      -> %IX0.0 / %QX0.0 / %IW0   (ABB, WAGO, B&R, Omron)
@@ -20,6 +21,8 @@
 //               'schneider'    -> %I0.1.0 topological      (Control Expert)
 //
 // `family` selects the IDE emulation skin in ides.js.
+
+import { pdoAddress, variableName } from './ecat/model.js';
 
 // -------------------------------------------------------------- perf classes --
 // overheadUs   : fixed per-scan housekeeping (I/O scan, comms, HK)
@@ -718,6 +721,12 @@ export function devicesByIde() {
 export function pointAddress(dev, mod, i) {
   const base = mod.base || 0;
 
+  if (dev.addressing === 'ecat') {
+    // Offsets are computed by the process-image packer, not by slot arithmetic
+    const v = mod.vars?.[i];
+    return v ? pdoAddress(v) : '%IX0.0';
+  }
+
   if (dev.addressing === 'ab_slc') {
     // SLC 500 / MicroLogix data files: I:slot/bit, O:slot/bit, analog word I:slot.word
     if (mod.type === 'DI') return `I:${mod.slot}/${i}`;
@@ -840,6 +849,7 @@ export function pointAddress(dev, mod, i) {
 
 /** Suggested symbolic tag name for a point (what you'd alias the address to). */
 export function pointTagName(dev, mod, i) {
+  if (dev.addressing === 'ecat' && mod.vars?.[i]) return variableName(mod.vars[i]);
   const p = { DI: 'DI', DO: 'DO', AI: 'AI', AO: 'AO' }[mod.type];
   return `${p}_${mod.slot}_${i}`;
 }

@@ -23,7 +23,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 
 // ---------------------------------------------------------------- project --
 function sampleProject(deviceId = 'l83e') {
-  const device = getDevice(deviceId);
+  const device = typeof deviceId === 'object' && deviceId ? deviceId : getDevice(deviceId);
   const tags = new TagDB();
   const pts = ioPoints(device);
   const di = pts.filter((p) => p.mod.type === 'DI');
@@ -1406,6 +1406,29 @@ async function loadProject(e) {
 }
 
 // ------------------------------------------------------------------ toast --
+// --------------------------------------------------------------------------
+// Public API — used by the EtherCAT edition (src/ecat/app.js), which drives the
+// same shell with a project whose device is synthesised from a bus scan.
+// --------------------------------------------------------------------------
+export function buildSampleProject(deviceOrId) { return sampleProject(deviceOrId); }
+export function getProject() { return project; }
+export function getController() { return ctrl; }
+export function refreshAll() { renderAll(); }
+
+export function installProject(next, { ide: ideId } = {}) {
+  project = next;
+  ctrl = new Controller(project, onCtrlEvent);
+  currentRoutine = project.routines[0]?.name;
+  clearSelection();
+  if (ideId !== undefined) ideOverride = ideId;
+  $('#taskPeriod').value = project.taskPeriodMs;
+  applyIde();
+  renderAll();
+  return { project, ctrl };
+}
+
+export { toast };
+
 function toast(msg, kind = '') {
   const d = document.createElement('div');
   d.className = `toast ${kind}`;

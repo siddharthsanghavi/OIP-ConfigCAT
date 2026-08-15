@@ -22,6 +22,13 @@ reload. `tools/serve.py` is the same static server with caching turned off:
 python tools/serve.py 8811
 ```
 
+Two editions ship, cross-linked in the toolbar:
+
+| Page | What it is |
+|---|---|
+| `index.html` | the standard simulator — 241 controllers, fixed I/O racks |
+| `ethercat.html` | the **EtherCAT edition** — the same engine over a real process image built from a bus configuration |
+
 ## Simulated controllers
 
 241 profiles covering the controller families each emulated tool actually supports, at model
@@ -224,6 +231,44 @@ hysteresis. Good starting point for practising, and a working reference for each
 
 **Save** writes a `.plcsim.json` project file; **Load** restores it.
 
+## EtherCAT edition
+
+`ethercat.html` swaps the fixed I/O rack for an EtherCAT bus. Everything else — the tag
+database, all four editors, the scan engine, the IDE skins — is the same code.
+
+* **Topology** in ring order with live activity, and a **PDO mapping table** per slave:
+  object index, name, bit width, type and the process-image address it lands on.
+* **Process image laid out the way a master lays it out** — bit packing in PDO order, each
+  slave byte-aligned, wide entries byte-aligned. Insert a terminal in the middle of a station
+  and every downstream address shifts, which is the single most common way to break a working
+  EtherCAT program and now something you can try safely.
+* **Master state machine** — INIT / PREOP / SAFEOP / OP, offering only legal transitions.
+  Outputs are driven **only in OP**; SAFEOP exchanges inputs and holds outputs in their safe
+  state; INIT and PREOP exchange no process data at all. The program keeps running either
+  way, so you can watch it compute the right answer while the outputs stay dark.
+* **Bus statistics** — process-image size, frame size and time on the wire, bus load at the
+  configured cycle, expected working counter, DC propagation delay to the last slave.
+
+### Importing a configuration
+
+**Sid's EtherCAT Configurator** project files import directly — press *Import
+configuration…* and pick the file you saved from the configurator. Rails become the EtherCAT
+ring in order, an embedded PC on the rail becomes the master rather than a slave, couplers and
+end caps stay in the topology as passive slaves, and each terminal's channel count and
+direction become its PDOs.
+
+Because configurator projects reference parts by `catId` alone, channel counts come from a
+catalogue map generated from the configurator's own sources:
+
+```bash
+python tools/import-configcat-catalog.py ../ConfigCAT
+```
+
+Any other exporter can feed it too: there is a canonical schema, and the reader also accepts a
+range of common key spellings and shapes. Every import prints a report of what it understood
+and what it skipped. See **[docs/ethercat-import.md](docs/ethercat-import.md)** for the schema,
+the alias table, how to plug in an adapter, and the exact layout rules.
+
 ## Layout
 
 | File | Purpose |
@@ -241,6 +286,11 @@ hysteresis. Good starting point for practising, and a working reference for each
 | `src/st.js` | Structured Text tokenizer, parser, interpreter and expression compiler |
 | `src/runtime.js` | scan cycle, modes, I/O image, execution-time model, faults |
 | `src/app.js` | UI shell and the demo project |
+| `src/ecat/model.js` | EtherCAT network model, process-image packing, ESM, bus statistics |
+| `src/ecat/import.js` | configuration import: configurator adapter + tolerant normaliser |
+| `src/ecat/app.js` | EtherCAT edition shell (drives `src/app.js` through its API) |
+| `tools/serve.py` | no-cache static server for development |
+| `tools/import-configcat-catalog.py` | regenerates the configurator catalogue map |
 
 ## Known limits
 

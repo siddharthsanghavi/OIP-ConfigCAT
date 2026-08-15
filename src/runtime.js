@@ -31,6 +31,10 @@ export class Controller {
     this.lastTick = 0;
     this.overruns = 0;
     this.io = { inputs: new Map(), outputs: new Map() }; // address -> value
+    // An EtherCAT master only drives outputs in OP; SAFEOP still reads inputs;
+    // INIT/PREOP exchange no process data at all.
+    this.outputsEnabled = true;
+    this.inputsEnabled = true;
     this.initIo();
   }
 
@@ -235,6 +239,7 @@ export class Controller {
 
   // ------------------------------------------------------------------ I/O --
   readInputs(db) {
+    if (!this.inputsEnabled) return;
     for (const t of db.list()) {
       if (t.dir === 'in' && t.address && this.io.inputs.has(t.address)) {
         db.write(t.name, this.io.inputs.get(t.address));
@@ -243,6 +248,7 @@ export class Controller {
   }
 
   writeOutputs(db) {
+    if (!this.outputsEnabled) return;
     for (const t of db.list()) {
       if (t.dir === 'out' && t.address && this.io.outputs.has(t.address)) {
         this.io.outputs.set(t.address, t.value);
