@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PLCSIM — IEC 61131-3 Practice Environment</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header id="toolbar">
+  <div class="brand">PLC<span>SIM</span></div>
+
+  <div class="tb-group">
+    <label>Device</label>
+    <select id="deviceSelect"></select>
+  </div>
+
+  <div class="tb-group">
+    <button id="btnDownload" class="primary" title="Compile + download project to the controller">Download</button>
+    <button id="btnRun" title="Put controller in RUN">Run</button>
+    <button id="btnStop">Stop</button>
+    <button id="btnScanOnce" title="Execute exactly one scan">Scan Once</button>
+  </div>
+
+  <div class="tb-group">
+    <label>Task period</label>
+    <input id="taskPeriod" type="number" min="1" max="1000" step="1" value="10" /> ms
+  </div>
+
+  <div class="tb-group right">
+    <button id="btnNewRoutine">+ Routine</button>
+    <button id="btnSave">Save</button>
+    <button id="btnLoad">Load</button>
+    <input type="file" id="fileInput" accept=".json" hidden />
+  </div>
+</header>
+
+<div id="statusbar">
+  <span class="mode" id="ctrlMode">PROGRAM</span>
+  <span id="ctrlDevice">—</span>
+  <span id="ctrlScan">scan: — ms</span>
+  <span id="ctrlLoad">load: —</span>
+  <span id="ctrlMem">mem: —</span>
+  <span id="ctrlFault" class="fault hidden"></span>
+</div>
+
+<main id="layout">
+  <!-- LEFT: project tree + palette -->
+  <aside id="left">
+    <section class="pane">
+      <h2>Controller Organizer</h2>
+      <div id="projectTree"></div>
+    </section>
+    <section class="pane grow">
+      <h2>Instruction Palette</h2>
+      <div id="paletteFilter"><input id="palSearch" placeholder="filter instructions…" /></div>
+      <div id="palette"></div>
+    </section>
+  </aside>
+
+  <!-- CENTER: editor -->
+  <section id="center">
+    <div id="editorTabs"></div>
+    <div id="editorHost">
+      <div id="ladderHost" class="editor-surface"></div>
+      <div id="stHost" class="editor-surface hidden">
+        <textarea id="stCode" spellcheck="false"></textarea>
+        <div id="stErrors"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: tags + IO + watch -->
+  <aside id="right">
+    <section class="pane">
+      <h2>I/O Simulator</h2>
+      <div id="ioPanel"></div>
+    </section>
+    <section class="pane grow">
+      <h2>Tag Database <button id="btnAddTag" class="mini">+</button></h2>
+      <div id="tagTable"></div>
+    </section>
+    <section class="pane">
+      <h2>Element Properties</h2>
+      <div id="props"><p class="hint">Select a ladder element.</p></div>
+    </section>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
