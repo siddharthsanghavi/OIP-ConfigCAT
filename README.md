@@ -3,8 +3,9 @@
 A browser-based PLC/IPC simulator for practising IEC 61131-3 programming. Four languages -
 **Ladder Diagram**, **Function Block Diagram**, **Sequential Function Chart** and
 **Structured Text** - over a tag database, a simulated I/O rack, and a scan-cycle engine with
-online monitoring. 241 controller profiles across 28 engineering tools, plus an
-**IDE emulation mode** that re-skins the shell with each vendor's vocabulary and mnemonics.
+online monitoring. It targets **EtherCAT masters**: 43 PLC and IPC profiles from Beckhoff,
+Omron, CODESYS, ABB and Keyence, plus an **IDE emulation mode** that re-skins the shell with
+each vendor's vocabulary and mnemonics.
 
 No build step and no dependencies — it is plain ES modules.
 
@@ -26,72 +27,32 @@ Two editions ship, cross-linked in the toolbar:
 
 | Page | What it is |
 |---|---|
-| `index.html` | the standard simulator — 241 controllers, fixed I/O racks |
+| `index.html` | the standard simulator — 43 EtherCAT masters, each with a default local I/O layout |
 | `ethercat.html` | the **EtherCAT edition** — the same engine over a real process image built from a bus configuration |
 
 ## Simulated controllers
 
-241 profiles covering the controller families each emulated tool actually supports, at model
-granularity where models differ in a way a programmer notices - memory, scan speed, I/O
-layout - rather than every catalogue variant of connector or coating. The device menu is
-grouped by the tool that programs them.
+PLCSIM covers **EtherCAT masters only**: 43 PLCs and IPCs that can run an EtherCAT master,
+either natively or with their standard EtherCAT option. The device menu is grouped by the
+tool that programs them.
 
-**Current-generation tools**
-
-| Engineering tool | Models | Coverage |
-|---|---|---|
-| Studio 5000 (Rockwell) | 22 | ControlLogix 5580 / 5570, GuardLogix, CompactLogix 5380 / 5480 / 5370, SoftLogix, VersaView IPC |
-| TIA Portal (Siemens) | 29 | S7-1200 (1211C-1217C, F), S7-1500 (1511-1518, C/F/T), ET 200SP & pro, Open Controller, Software Controller, SIMATIC IPCs, S7-300, S7-400 |
-| TwinCAT XAE (Beckhoff) | 16 | CX7000-CX2062 embedded PCs, C6015-C6950 IPCs, CP3921 panel PC |
-| Automation Builder (ABB) | 12 | AC500 V3 / V2 / eCo / XC |
-| Automation Studio (B&R) | 12 | X20 CP series, X90, Automation PC 910 / 2100 / 3100, Panel PCs |
-| Sysmac Studio (Omron) | 9 | NX1P2 / NX102 / NX502 / NX701, NJ101 / NJ301 / NJ501, NY industrial PCs |
-| GX Works3 (Mitsubishi) | 11 | MELSEC iQ-R R04-R120, safety, iQ-F FX5U / FX5UC / FX5UJ, MELIPC |
-| Control Expert (Schneider) | 12 | Modicon M580 (standard / hot standby / safety), M340, Quantum, Premium, Momentum |
-| EcoStruxure Machine Expert (Schneider) | 6 | Modicon M221 / M241 / M251 / M258 / M262, LMC058 |
-| PLCnext Engineer (Phoenix Contact) | 4 | AXC F 1152 / 2152 / 3152, EPC 1522 edge PC |
-| PAC Machine Edition (Emerson) | 6 | PACSystems RX3i CPE302 / 330 / 400, CPL410, RSTi-EP, RX7i |
-| Productivity Suite (AutomationDirect) | 7 | Productivity1000 / 2000 / 3000 |
-| Do-more Designer (AutomationDirect) | 8 | BRX DM1 / DM1E, H2-DM1E, T1H-DM1E, simulator |
-| CLICK (AutomationDirect) | 7 | C0-00DD1 through CLICK PLUS C2-01CPU |
-| XG5000 (LS Electric) | 5 | XGB, XGK, XGI, XGR |
-| KV STUDIO (Keyence) | 5 | KV-8000 / 7500 / 5500 / 3000, KV Nano |
-| ISPSoft (Delta) | 5 | AS series, AH500, DVP-ES2 / SX2 |
-| WindLDR (IDEC) | 4 | FC6A MicroSmart Plus / Plus, FC5A, FC4A |
-| FPWIN GR7 (Panasonic) | 4 | FP7, FP0R, FP-X, FP-Sigma |
-| UniLogic (Unitronics) | 4 | UniStream 5.7" / 7" / modular / 15.6" panel PC |
-| LOGO! Soft Comfort (Siemens) | 2 | LOGO! 8.3 |
-| e!COCKPIT (WAGO) | 8 | PFC100, PFC200 / G2, Edge Controller, TP600, CC100 |
-| CODESYS V3 | 8 | Control Win / RTE / Linux / ARM64, Raspberry Pi, BeagleBone, PLCnext, IOT2000 |
-
-**Legacy tools still in daily use**
-
-| Engineering tool | Models | Coverage |
-|---|---|---|
-| RSLogix 500 (Rockwell) | 10 | SLC 500 5/01-5/05, MicroLogix 1000 / 1100 / 1200 / 1400 / 1500 |
-| RSLogix 5 (Rockwell) | 5 | PLC-5/11, /20, /40, /60, /80E |
-| Connected Components Workbench | 5 | Micro810 / 820 / 830 / 850 / 870 |
-| GX Works2 (Mitsubishi) | 8 | MELSEC-Q, MELSEC-L, FX3U / FX3G / FX3S |
-| CX-Programmer (Omron) | 7 | CJ2M / CJ2H / CJ1M, CS1H, CP1H / CP1L / CP1E |
-
-These bring their own addressing dialects, which is most of what makes them feel different:
-SLC data files (`I:1/0`, `O:2/0`), PLC-5 octal (`I:0100/00`), Micro800 reserved variables
-(`_IO_EM_DI_00`), Omron CIO channel.bit (`0.00`, `100.00`), MELSEC hex (`X0`..`XF`),
-Emerson references (`%I00001`), LS Electric (`%IX0.1.0`), Keyence relays (`R000` / `DM0`),
-Delta and Panasonic octal (`X0` / `Y0`), IDEC (`I0` / `Q0`), Unitronics (`I 0`) and LOGO!
-terminals numbered from 1 (`I1`). Ladder mnemonics follow the tool too: `XIC/OTE`,
-`LD/LDI/OUT`, `STR/OUT`, `LOD/LODN/OUT`, `ST//OT`, `LD/LD NOT` with `DIFU`/`DIFD`.
+| Engineering tool | Models | Coverage | EtherCAT master |
+|---|---|---|---|
+| TwinCAT XAE (Beckhoff) | 16 | CX7000-CX2062 embedded PCs, C6015-C6950 IPCs, CP3921 panel PC | native |
+| Sysmac Studio (Omron) | 9 | NX1P2 / NX102 / NX502 / NX701, NJ101 / NJ301 / NJ501, NY industrial PCs | native |
+| CODESYS V3 | 8 | Control Win / RTE / Linux / ARM64, Raspberry Pi, BeagleBone, PLCnext, IOT2000 | CODESYS EtherCAT stack |
+| Automation Builder (ABB) | 8 | AC500 V3 PM56xx, V2 PM573 / 583 / 590, XC | CM579-ETHCAT module |
+| KV STUDIO (Keyence) | 2 | KV-8000, KV-7500 | KV-XH16EC unit |
 
 Each profile carries its addressing dialect, a performance class (fixed per-scan overhead plus
-a per-element cost), a logic-memory budget and a default I/O rack with real catalogue numbers.
-The spread is wide on purpose: a MicroLogix 1000 has 1 KB of memory and a 900 us scan
-overhead, a C6950 IPC has 128 MB and 25 us - the same program feels completely different on
-each. Memory is charged per element at a rate that suits the era: a word-oriented legacy PLC
-stores a rung element in a word or two, a modern tag-based controller carries far more
-metadata per instruction.
+a per-element cost), a logic-memory budget and a default I/O layout. The spread is still wide:
+a CX7000 and a C6950 IPC run the same program very differently.
+
+Projects saved with a controller that is no longer listed open on the first device in the
+menu (CX7000); the logic is kept.
 
 Switching the device offers either a fresh demo project for that controller or keeping your
-current logic against the new rack.
+current logic against the new I/O.
 
 ## IDE emulation modes
 
@@ -102,26 +63,21 @@ the part that trips people up when moving between ecosystems.
 
 What a mode changes:
 
-* **colour scheme** - the light grey Windows sheet of Studio 5000, the white-and-teal of TIA
-  Portal, the Visual Studio dark of TwinCAT XAE, the dark orange shell of Automation Studio,
-  the red-accented MELSEC sheet of GX Works3
-* **window chrome** - `win` (gradient toolbar, square controls, classic engineering tool),
-  `flat` (pill buttons, accent rule under the toolbar), `vs` (transparent toolbar, top-lit
-  document tabs)
+* **colour scheme** - the Visual Studio dark of TwinCAT XAE, the CODESYS-style sheet shared
+  by CODESYS, Sysmac Studio and Automation Builder (each with its own accent), the classic
+  Windows sheet of KV STUDIO
+* **window chrome** - `vs` (transparent toolbar, top-lit document tabs), `flat` (pill
+  buttons, accent rule under the toolbar), `win` (gradient toolbar, square controls)
 * **panel layout** - TwinCAT mirrors the workspace, docking the Solution Explorer on the
   right the way Visual Studio does
-* **rung presentation** - Rockwell's numbered `000` rungs, Siemens/CODESYS `Network 1:` title
-  bands, Mitsubishi's flush `Ladder Block 0` with an accent gutter
-* **vocabulary** - *Download* / *Load to device* / *Activate Configuration* / *Write to PLC* /
-  *Transfer Project to CPU*; *Controller Organizer* vs *Project tree* vs *Solution Explorer*
-  vs *Navigation*; *Routine* vs *Block* vs *POU* vs *Program Block*
-* **mode names** - PROGRAM vs STOP vs CONFIG vs SERVICE
-* **ladder mnemonics** - Rockwell `XIC / XIO / OTE`, IEC `NO / NC / COIL`,
-  Mitsubishi `LD / LDI / OUT`, Do-more `STR / STRN / OUT`
+* **rung presentation** - IEC `Network 1:` title bands, or numbered `000` rungs in KV STUDIO
+* **vocabulary** - *Activate Configuration* / *Login + Download* / *Transfer to Controller* / *Transfer to PLC*;
+  *Solution Explorer* vs *Devices* vs *Multiview Explorer* vs *Project Tree*; *POU* vs *Program*
+* **mode names** - CONFIG / RUN vs STOP / RUN vs PROGRAM / RUN
+* **ladder mnemonics** - IEC `NO / NC / COIL`, Keyence `LD / LDB / OUT`
 
-Thirteen tool profiles ship - including **CODESYS Development System V3** itself, the
-reference implementation that ABB, WAGO, B&R, Omron, Schneider and many others OEM into their
-own toolchains - plus **PLCSIM (neutral dark)** for a vendor-agnostic dark theme.
+Five tool profiles are offered - TwinCAT XAE, Sysmac Studio, CODESYS V3, Automation Builder
+and KV STUDIO - plus **PLCSIM (neutral dark)** for a vendor-agnostic dark theme.
 
 ## Ladder Diagram editor
 
@@ -311,3 +267,16 @@ instances. IDE emulation covers theming, chrome, layout, vocabulary and mnemonic
 faithful-feeling skin, not a reimplementation of any vendor's project file format, editor
 keybindings, or menu structure. The execution-time model is a plausible approximation, not a cycle-accurate
 emulation of any vendor's firmware.
+
+## Licence and disclaimer
+
+Source code is released under the [MIT License](LICENSE). [NOTICE](NOTICE) lists what
+that does not cover: third-party trademarks, and the catalogue data taken from Sid's
+EtherCAT Configurator.
+
+PLCSIM is an independent hobby project. It is not affiliated with, authorized, endorsed
+or sponsored by Beckhoff, the EtherCAT Technology Group, Omron, ABB, Keyence, CODESYS
+Group or any other company named in it. Product names are trademarks of their owners,
+used for identification only; EtherCAT® is a registered trademark and patented
+technology licensed by Beckhoff Automation GmbH. It is a practice tool: do not use it to
+validate a real machine.

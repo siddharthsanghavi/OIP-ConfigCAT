@@ -708,7 +708,7 @@ const MNEMONICS = {
   },
 };
 
-export const getIde = (id) => IDES[id] || IDES.studio5000;
+export const getIde = (id) => IDES[id] || IDES.twincat;
 
 /** Theme (CSS variables + chrome/rung switches) for an IDE profile. */
 export const getTheme = (ide) => THEMES[ide.theme] || THEMES.plcsim;
@@ -737,4 +737,6 @@ export function term(ide, key) {
   return ide.t[key] ?? IDES.studio5000.t[key] ?? key;
 }
 
-export const IDE_LIST = Object.entries(IDES).map(([id, i]) => ({ id, ...i }));
+// Only the tools that program an EtherCAT master are offered.
+const ECAT_IDES = ['twincat', 'sysmac', 'codesys', 'automationbuilder', 'kvstudio', 'plcsim'];
+export const IDE_LIST = ECAT_IDES.map((id) => ({ id, ...IDES[id] }));

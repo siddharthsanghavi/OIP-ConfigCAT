@@ -22,7 +22,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 // ---------------------------------------------------------------- project --
-function sampleProject(deviceId = 'l83e') {
+function sampleProject(deviceId = 'cx5140') {
   const device = typeof deviceId === 'object' && deviceId ? deviceId : getDevice(deviceId);
   const tags = new TagDB();
   const pts = ioPoints(device);
