@@ -1,0 +1,31 @@
+PLCSIM
+Copyright (c) 2026 Siddharth Sanghavi
+
+The MIT License in LICENSE applies to the original source code in this
+repository. It does NOT grant any rights in the following.
+
+1. Third-party trademarks, company names, product names and part numbers.
+   Beckhoff, TwinCAT, EtherCAT, Omron, Sysmac, ABB, Automation Builder,
+   AC500, Keyence, KV STUDIO, CODESYS and every other company or product
+   name in this application are trademarks or registered trademarks of
+   their respective owners, used for identification and interoperability
+   reference only. EtherCAT(R) is a registered trademark and patented
+   technology licensed by Beckhoff Automation GmbH.
+
+2. Sid's EtherCAT Configurator data.
+   src/ecat/configcat-catalog.json is derived from the part catalogue of
+   Sid's EtherCAT Configurator (ConfigCAT), Copyright (c) 2026 Siddharth
+   Sanghavi, MIT License. Only part numbers, names, I/O direction, channel
+   count and function class are taken. It contains no EtherCAT Technology
+   Group product-guide data.
+
+This project is independent and is not affiliated with, authorized, endorsed
+or sponsored by Beckhoff Automation, the EtherCAT Technology Group, Omron,
+ABB, Keyence, CODESYS Group or any other company named in it.
+
+IDE emulation modes imitate the general look and vocabulary of engineering
+tools for practice. They are not those products, contain none of their code,
+and do not read or write their project files.
+
+This is a training simulator. It does not model real controller firmware
+timing or safety behaviour and must not be used to validate a real machine.

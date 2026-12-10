@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build output (the committed standalone HTML at repo root is the artifact)
+dist/
+
+# logs / caches
+*.log
+npm-debug.log*
+.vite/
+.cache/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# local env
+.env
+.env.local
+
+# ETG product-guide export: source data for scripts/gen-etg.py. Not ours to
+# redistribute (see NOTICE) -- keep your own copy here, never commit it.
+scripts/ethercat_products.csv

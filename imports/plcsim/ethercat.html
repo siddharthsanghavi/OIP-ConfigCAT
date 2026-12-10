@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PLCSIM EtherCAT — IEC 61131-3 on a real process image</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/ethercat.css" />
+</head>
+<body data-edition="ethercat">
+<header id="toolbar">
+  <div class="brand">PLC<span>SIM</span> <em>EtherCAT</em></div>
+  <a class="edition-link" href="index.html" title="Back to the standard edition">← standard edition</a>
+
+  <div class="tb-group hidden">
+    <label>Device</label>
+    <select id="deviceSelect"></select>
+  </div>
+
+  <div class="tb-group">
+    <label>IDE mode</label>
+    <select id="ideSelect" title="Emulate a vendor engineering tool"></select>
+  </div>
+
+  <div class="tb-group">
+    <button id="btnDownload" class="primary">Download</button>
+    <button id="btnRun">Run</button>
+    <button id="btnStop">Stop</button>
+    <button id="btnScanOnce" title="Execute exactly one cycle">Scan Once</button>
+  </div>
+
+  <div class="tb-group">
+    <label>Cycle</label>
+    <input id="taskPeriod" type="number" min="1" max="1000" step="1" value="1" /> ms
+  </div>
+
+  <div class="tb-group right">
+    <button id="btnNewRoutine">+ Routine</button>
+    <button id="btnSave">Save</button>
+    <button id="btnLoad">Load</button>
+    <input type="file" id="fileInput" accept=".json" hidden />
+  </div>
+</header>
+
+<div id="statusbar">
+  <span class="mode" id="ctrlMode">PROGRAM</span>
+  <span id="ctrlDevice">—</span>
+  <span id="ctrlScan">scan: — ms</span>
+  <span id="ctrlLoad">load: —</span>
+  <span id="ctrlMem">mem: —</span>
+  <span id="ctrlFault" class="fault hidden"></span>
+</div>
+
+<!-- EtherCAT bus bar -->
+<section id="ecatBar">
+  <div class="ecat-row">
+    <div class="ecat-title">EtherCAT bus</div>
+    <div id="esmButtons" class="esm-buttons"></div>
+    <span id="esmState" class="esm init">INIT</span>
+    <span id="esmHint" class="dim"></span>
+    <span id="ecatLive" class="dim right">idle</span>
+  </div>
+  <div id="ecatStats" class="ecat-stats"></div>
+  <div id="ecatTopology" class="ecat-topology"></div>
+  <div class="ecat-row">
+    <button id="ecatImport">Import configuration…</button>
+    <button id="ecatExample">Load example network</button>
+    <button id="ecatExportSchema">Download example JSON</button>
+    <button id="ecatCatalog" title="Read the part catalogue out of the configurator's built HTML file">Load catalogue…</button>
+    <span id="ecatCatalogState" class="dim"></span>
+    <input type="file" id="ecatFile" accept=".json,application/json" hidden />
+    <input type="file" id="ecatCatalogFile" accept=".html,text/html" hidden />
+    <span id="ecatReport" class="ecat-report"></span>
+  </div>
+</section>
+
+<main id="layout">
+  <aside id="left">
+    <section class="pane">
+      <h2 id="hOrganizer">Solution Explorer</h2>
+      <div id="projectTree"></div>
+    </section>
+    <section class="pane grow">
+      <h2 id="hPalette">Instruction Palette</h2>
+      <div id="paletteFilter"><input id="palSearch" placeholder="filter instructions…" /></div>
+      <div id="palette"></div>
+    </section>
+  </aside>
+
+  <section id="center">
+    <div id="editorTabs"></div>
+    <div id="editorHost">
+      <div id="ladderHost" class="editor-surface"></div>
+      <div id="fbdHost" class="editor-surface hidden"></div>
+      <div id="sfcHost" class="editor-surface hidden"></div>
+      <div id="stHost" class="editor-surface hidden">
+        <textarea id="stCode" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div id="stErrors"></div>
+  </section>
+
+  <aside id="right">
+    <section class="pane">
+      <h2>Process Image</h2>
+      <div id="ioPanel"></div>
+    </section>
+    <section class="pane">
+      <h2>Slave / PDO Mapping</h2>
+      <div id="ecatSlave"></div>
+    </section>
+    <section class="pane grow">
+      <h2><span id="hTags">Variables</span> <button id="btnAddTag" class="mini">+</button></h2>
+      <div id="tagTable"></div>
+    </section>
+    <section class="pane">
+      <h2 id="hProps">Properties</h2>
+      <div id="props"><p class="hint">Select an element.</p></div>
+    </section>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<script type="module" src="src/ecat/app.js"></script>
+</body>
+</html>
