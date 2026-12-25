@@ -1,0 +1,3 @@
+# Cloudflare Pages routing. Status 200 is a rewrite: every address under /app/ serves the editor.
+# The target is /app/, not /app/index.html, which Pages would not serve under that name.
+/app/*  /app/  200

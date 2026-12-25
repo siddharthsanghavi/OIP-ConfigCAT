@@ -12,6 +12,7 @@
 // The seam is narrow (list / read / write / delete + a current-document pointer), so a folder-backed
 // implementation can sit behind the same calls later. This one needs no picker and works in every browser.
 
+import { EDITION } from '../../core/edition'
 import { clearEntryParams } from './entryParams'
 import { validateProject } from '../../core/project/project'
 import type { ProjectJSON } from '../../core/project/project'
@@ -218,7 +219,7 @@ export async function fileOutgoingDocument(outgoing: ProjectJSON | null): Promis
   if (refused !== null) return refused
   if (!outgoing || !supportsDocumentLibrary()) return null
   return (await syncCurrentDocument(outgoing)) === null
-    ? 'The project you have open could not be filed in this browser, so nothing was replaced. Export it (.oip) to keep a copy.'
+    ? `The project you have open could not be filed in this browser, so nothing was replaced. Export it (${EDITION.projectExt}) to keep a copy.`
     : null
 }
 

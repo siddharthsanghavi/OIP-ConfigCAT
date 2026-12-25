@@ -1,3 +1,4 @@
+import { EDITION } from '../../../core/edition'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { collabServerPref, defaultCollabUrl, isCollabServerUrl, setCollabServerPref } from '../../../collab/collabServer'
@@ -11,7 +12,8 @@ const M = defineMessages('settings', {
   yourName: 'Your name',
   yourNameHint: 'shown to others in a shared project; empty shows an animal',
   collabServer: 'Collaboration server',
-  collabServerHint: "where the rooms you start are kept, as ws:// or wss://; empty uses the Open Industry Project's server. Links you share name it.",
+  collabServerHint: "where the rooms you start are kept, as ws:// or wss://; empty uses {name}'s server. Links you share name it.",
+  collabServerNoneHint: 'where the rooms you start are kept, as ws:// or wss://; sharing is off until one is set. Links you share name it.',
   collabServerBad: 'not a ws:// or wss:// address, so the default server stays',
   namePlaceholder: 'shown to collaborators',
   allowedPrograms: 'Compiled programs allowed in shared projects',
@@ -49,7 +51,7 @@ export function LiveEditingGroup(): ReactElement {
           onKeyDown={keepKeys}
         />
       </Row>
-      <Row label={t(M.collabServer)} hint={serverBad ? t(M.collabServerBad) : t(M.collabServerHint)}>
+      <Row label={t(M.collabServer)} hint={serverBad ? t(M.collabServerBad) : EDITION.collabServer === null ? t(M.collabServerNoneHint) : t(M.collabServerHint, { name: EDITION.name })}>
         <input
           className="setting-input"
           data-testid="setting-collab-server"

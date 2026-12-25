@@ -1,3 +1,4 @@
+import { EDITION, PART_EXTENSIONS } from '../../core/edition'
 import { partCreditText } from '../parts/partCredit'
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, MouseEvent as ReactMouseEvent } from 'react'
@@ -61,7 +62,7 @@ const M = defineMessages('catalog', {
   // i18n-ok: {arg} and {value} are a xacro argument's name and value, as the file spells them
   whichArg: '{arg}: {value}',
   importFiles: 'Part files…',
-  importFilesTitle: 'Import shared part files (.oippart or .part.json) into this project',
+  importFilesTitle: `Import shared part files (${EDITION.partExt} or .part.json) into this project`,
   importFolder: 'A folder of parts…',
   importFolderTitle: "Import every part in a folder, such as another project's parts folder, into this project",
   importPart: 'Import part',
@@ -535,7 +536,7 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
         >
           {t(M.getParts)}
         </button>
-        <input ref={importRef} type="file" accept={`.oippart,.json,application/json,${MODEL_ACCEPT},.urdf,.xacro,.zip`} multiple hidden onChange={onImportFile} />
+        <input ref={importRef} type="file" accept={`${PART_EXTENSIONS.join(',')},.json,application/json,${MODEL_ACCEPT},.urdf,.xacro,.zip`} multiple hidden onChange={onImportFile} />
         <input ref={importModelRef} type="file" accept={MODEL_ACCEPT} hidden onChange={onImportFile} data-testid="catalog-import-model-input" />
         <input ref={importProductRef} type="file" accept=".glb,model/gltf-binary" hidden onChange={onPickProduct} data-testid="catalog-import-product-input" />
         <input ref={importRobotFileRef} type="file" accept=".zip,.urdf,.xacro" multiple hidden onChange={onImportFile} data-testid="catalog-import-robot-file-input" />

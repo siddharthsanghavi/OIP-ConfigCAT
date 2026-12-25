@@ -25,6 +25,7 @@ PLCs) built in TypeScript / three.js / Jolt-physics. It also ships a native surf
 | Lint | `npm run lint` (`eslint src`) |
 | All PR checks | `npm run check` (every no-browser check CI runs; `-- --quick` skips the build and the collab server) |
 | Prod build | `npm run build` (checks models → tsc → vite build → optimize-assets) |
+| Unbranded build | `npm run build:unbranded` (→ `dist-unbranded/`, ends with `npm run check-brand`) · `OIP_EDITION=unbranded npm run dev` ([docs/editions.md](docs/editions.md)) |
 | Prod preview | `npm run preview:prod` (dist + the real host config) · `npm run preview:slow` (same, throttled) |
 | E2E gates | `npm run build && npm run gates` (curated must-pass list) · `npm run gates -- --all` (triage the whole fleet) |
 | Live smoke | `npm run smoke-prod` (the deployed site's headers + brotli wasm; runs in deploy-pages.yml) |
@@ -146,6 +147,9 @@ eslint enforces both.
   grants, network consent), `ladder.md`, `motion-control.md`, `plc-typed-storage.md`, `three-coupling.md` (every
   three.js internals patch; read before bumping three, update when you add or retire a patch), `cdn-runbook.md`
   (hosting measurements and texture-residency numbers; read before spending effort on load performance).
+- **Editions: [src/core/edition.ts](src/core/edition.ts)**. The repository builds two versions, the full one and one with no
+  product or vendor name. Never write the product's name, or an address it runs a service on, where it is used: read it
+  from `EDITION`. Code for one PLC vendor's protocol goes behind `VENDOR_LINKS`. [docs/editions.md](docs/editions.md).
 - **`apps/desktop/`** - the native (Electron) shell wrapping the same TS core.
 - **The agent door: [src/editor/agent/tools.ts](src/editor/agent/tools.ts)**, what an AI agent may do to the open
   editor, served by the desktop app over MCP at `http://127.0.0.1:5189/mcp`

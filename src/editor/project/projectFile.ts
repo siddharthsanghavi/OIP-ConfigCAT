@@ -6,6 +6,7 @@
 // and a browser that only has those is migrated into a project the first time it boots. Pure of any React/DOM-ref
 // state, mirroring sceneFile.ts.
 
+import { EDITION } from '../../core/edition'
 import { keepDefinitionsOnce, PROJECT_VERSION, projectToScene, serializeProject, trimForExport, unusedLibraryParts, validateProject } from '../../core/project/project'
 import { warmShippedAssets } from '../parts/shippedAssetCache'
 import { loadLocalAssets, localAssetReviver, storeLocalAssets, withLocalAssets } from './localAssets'
@@ -548,12 +549,12 @@ function isQuotaError(e: unknown): boolean {
 }
 
 /** Why a switch, an import or a folder open stopped: the incoming project's row did not commit. */
-export const WORKING_COPY_UNSTORED = 'This browser would not store the project, so nothing was replaced. Export the one you have open (.oip) to keep a copy.'
+export const WORKING_COPY_UNSTORED = `This browser would not store the project, so nothing was replaced. Export the one you have open (${EDITION.projectExt}) to keep a copy.`
 
 const UNSAVED: SaveResult = {
   ok: false,
   quota: false,
-  message: 'This browser would not store this project, so it could not be autosaved. Export the project to a .oip file to keep your work.',
+  message: `This browser would not store this project, so it could not be autosaved. Export the project to a ${EDITION.projectExt} file to keep your work.`,
 }
 
 // the library working copy's writes: the latest waiting, the one in flight, and the last one's failure until one succeeds
@@ -677,7 +678,7 @@ export function saveStoredProject(project: ProjectJSON, opts?: { doc?: string })
       ok: false,
       quota,
       message: quota
-        ? 'The browser ran out of local storage, so this project could not be autosaved. Large imported models are the usual cause - export the project to a .oip file to keep your work.'
+        ? `The browser ran out of local storage, so this project could not be autosaved. Large imported models are the usual cause - export the project to a ${EDITION.projectExt} file to keep your work.`
         : `This project could not be autosaved: ${e instanceof Error ? e.message : String(e)}`,
     }
   }
@@ -799,7 +800,7 @@ export async function downloadProject(store: EditorStore, leaveOut: ExportLeaveO
   // first if this session has not needed them yet (shippedAssetCache.ts)
   await warmShippedAssets(project.packages ?? [])
   const bytes = await projectToOipBytes(project, FOLDER_OPTIONS)
-  saveBlob(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileStem(project.name)}.oip`)
+  saveBlob(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileStem(project.name)}${EDITION.projectExt}`)
   // in a room, say what of it this file left out
   noticeLeftOutOfExport(store, project)
 }
@@ -819,7 +820,7 @@ export function exportChoicesFor(project: ProjectJSON): { unusedParts: string[];
 export async function downloadProjectDocument(project: ProjectJSON): Promise<void> {
   await warmShippedAssets(project.packages ?? [])
   const bytes = await projectToOipBytes(project, FOLDER_OPTIONS)
-  saveBlob(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileStem(project.name)}.oip`)
+  saveBlob(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileStem(project.name)}${EDITION.projectExt}`)
 }
 
 function fileStem(name: string | null): string {
@@ -931,7 +932,7 @@ export async function importProjectText(_store: EditorStore, text: string): Prom
 }
 
 const FOLDER_MANIFEST_PICKED =
-  "This is the project.json of a project folder: it only lists the folder's scene and test files, so it can't be loaded on its own. In the browser, load the project as a .oip file. In the desktop app, use Open Project Folder."
+  `This is the project.json of a project folder: it only lists the folder's scene and test files, so it can't be loaded on its own. In the browser, load the project as a ${EDITION.projectExt} file. In the desktop app, use Open Project Folder.`
 
 /** A project folder's index (core/project/projectFolder.ts) names its scene and tests by file path, where a one-file
  *  document holds them inline. Picked on its own it would fail validation path by path ("tests[0]: test must be a

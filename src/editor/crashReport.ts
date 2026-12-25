@@ -1,3 +1,5 @@
+import { EDITION } from '../core/edition'
+
 /**
  * The handover text a crashed session produces: what threw, where, and enough about the build and
  * the page to reproduce it.
@@ -41,7 +43,7 @@ export function crashSummary(error: unknown): string {
 
 /** The full pasteable report. Stable field order so two reports diff cleanly. */
 export function crashReportText(error: unknown, ctx: CrashContext = {}): string {
-  const out: string[] = ['OIP Web crash report', `error: ${crashSummary(error)}`]
+  const out: string[] = [`${EDITION.shortName} Web crash report`, `error: ${crashSummary(error)}`]
   if (error instanceof Error && error.name && error.name !== 'Error') out.push(`type: ${error.name}`)
   if (ctx.build) out.push(`build: ${ctx.build}`)
   if (ctx.url) out.push(`url: ${ctx.url}`)

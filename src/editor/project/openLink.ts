@@ -6,6 +6,7 @@
 // project none is opened where the part sandbox is off. The file's host has to allow the download (CORS): a host that
 // does not is said so, and the file can still be downloaded and imported by hand.
 
+import { EDITION } from '../../core/edition'
 import { partSandboxActive } from '../../core/parts/partSandbox'
 import type { EditorStore } from '../store/store'
 import { supportsDocumentLibrary } from './documentStore'
@@ -49,7 +50,7 @@ export function linkedProjectName(url: URL): string {
   } catch {
     // a stray % in the path: the name as written
   }
-  return name === '' ? 'project.oip' : name
+  return name === '' ? `project${EDITION.projectExt}` : name
 }
 
 /** Take the address bar's `?open=` away, so a reload is an ordinary one and not a second download. */

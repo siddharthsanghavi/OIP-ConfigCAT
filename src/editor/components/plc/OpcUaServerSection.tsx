@@ -4,6 +4,7 @@
 // rather than for one run. Each other controller the simulator runs has a server of its own, set with the same fields
 // in its row (NamedPlcsSection.tsx), as each PLC on a line has its own, so each sits under the controller it serves.
 
+import { EDITION } from '../../../core/edition'
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { EditorController } from '../../controller'
@@ -36,7 +37,7 @@ const M = defineMessages('opcUaServer', {
 export const WHY_NOT = M.whyNot
 /** The step-by-step guide for this section (guides/opcua/index.html). Absolute, so the desktop shell opens it in the
  *  OS browser instead of under oip://app/. */
-const OPCUA_GUIDE = 'https://www.openindustryproject.org/guides/opcua/'
+const OPCUA_GUIDE = EDITION.guidesUrl && `${EDITION.guidesUrl}opcua/`
 
 /** A server's state, read again whenever the links report a change and every second, for the values going live. */
 export function useServerStatus<S extends object = OpcUaServerStatus>(controller: EditorController, read: () => Readonly<S>): S {
@@ -100,7 +101,7 @@ export function UaServerFields({
         <input type="checkbox" checked={on} disabled={!available || locked} onChange={(e) => update({ uaServer: e.target.checked })} data-testid={`${tid}-enabled`} />
         {t(M.publish)} <span className="ctl-dim">{t(M.publishNote)}</span>
       </label>
-      {guide && (
+      {guide && OPCUA_GUIDE && (
         <div className="ctl-dim ctl-ext-indent" data-testid={`${tid}-guide`}>
           <a href={OPCUA_GUIDE} target="_blank" rel="noopener noreferrer">
             {t(M.guide)}

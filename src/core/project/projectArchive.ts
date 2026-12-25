@@ -11,6 +11,7 @@
 // export/import actually happens. A fixed entry mtime makes encoding reproducible: the same project
 // yields byte-identical archives (zip carries per-entry DOS timestamps; "now" would break that).
 
+import { EDITION } from '../edition'
 import type { Zippable } from 'fflate'
 import type { ProjectJSON, ProjectValidationResult } from './project'
 import { folderFilesToProject, isBinaryProjectFile, projectToFolderFiles } from './projectFolder'
@@ -46,7 +47,7 @@ export async function oipBytesToProject(bytes: Uint8Array, opts?: { bakePart?: P
   try {
     entries = unzipSync(bytes)
   } catch {
-    return { ok: false, errors: ['not a valid .oip archive (corrupt or not a zip)'] }
+    return { ok: false, errors: [`not a valid ${EDITION.projectExt} archive (corrupt or not a zip)`] }
   }
   const files: ProjectFolderFile[] = []
   for (const [path, data] of Object.entries(entries)) {

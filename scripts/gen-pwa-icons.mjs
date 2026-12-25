@@ -14,7 +14,8 @@
 //   public/favicon-32.png, favicon-16.png
 //
 // This is a one-off authoring tool (like gen-thumbnails.mjs) - the outputs are committed to
-// public/. Re-run with `npm run pwa-icons` if the mark changes.
+// public/. Re-run with `npm run pwa-icons` if the mark changes. For the unbranded version (docs/editions.md):
+//   npm run pwa-icons -- editions/unbranded/public/app-icon.svg editions/unbranded/public
 
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -24,7 +25,7 @@ import { writeFile } from 'node:fs/promises'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = process.argv[2] || join(ROOT, 'public', 'oip-icon.svg')
-const PUB = join(ROOT, 'public')
+const PUB = process.argv[3] ? join(ROOT, process.argv[3]) : join(ROOT, 'public')
 const ICONS = join(PUB, 'icons')
 
 // the app background (--bg / the manifest's background_color) - this is the icon's field to

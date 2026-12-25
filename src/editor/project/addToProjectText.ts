@@ -5,6 +5,7 @@
 //
 // Fetched with the dialog: nothing the first frame waits for imports this module.
 
+import { EDITION } from '../../core/edition'
 import { defineMessages, t } from '../../core/i18n'
 import { validateTestSpec, type TestSpec } from '../../core/project/projectTest'
 import { isReadableTutorial, TUTORIAL_FORMAT, validateTutorial, type ProjectTutorial } from '../../core/project/projectTutorial'
@@ -145,7 +146,7 @@ function projectFacts(store: EditorStore): string[] {
 }
 
 const PROMPT_HEAD = [
-  'This is for a project in Open Industry Project, a simulator of conveyor lines. Its PLC program is IEC 61131-3 Structured Text.',
+  `This is for a project in ${EDITION.name}, a simulator of conveyor lines. Its PLC program is IEC 61131-3 Structured Text.`,
   'You have no connection to the app. Answer with one JSON object in a code block and nothing else: the person pastes your answer into the app, which checks it and says what it got wrong.',
 ]
 

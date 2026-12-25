@@ -32,9 +32,9 @@ export function distIsBuilt() {
   return builtAt(DIST)
 }
 
-/** Start the emulator on `port` (0 = any free port). Resolves { url, port, close }. */
-export function serveDist(port = 0, host = '127.0.0.1') {
-  const host_ = pagesHost(DIST)
+/** Start the emulator on `port` (0 = any free port), over dist/ or another build's folder. Resolves { url, port, close }. */
+export function serveDist(port = 0, host = '127.0.0.1', dist = DIST) {
+  const host_ = pagesHost(dist)
 
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)

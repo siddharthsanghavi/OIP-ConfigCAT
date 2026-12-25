@@ -8,10 +8,18 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { computeAssetVersions } from './scripts/lib/asset-versions.mjs'
 import { bundledLicenses } from './scripts/lib/bundled-licenses.mjs'
+import { unbrandedEdition } from './scripts/lib/edition-plugin.mjs'
 import { monacoDompurify } from './scripts/lib/monaco-dompurify.mjs'
 import { sitemapXml } from './scripts/lib/sitemap.mjs'
+import { FULL_EDITION, UNBRANDED_EDITION } from './src/core/edition.ts'
 
 const entry = (p: string): string => fileURLToPath(new URL(p, import.meta.url))
+
+// OIP_EDITION=unbranded builds (or serves) the version with no product or vendor name, into dist-unbranded/:
+// docs/editions.md, src/core/edition.ts.
+if (process.env.OIP_EDITION && !['full', 'unbranded'].includes(process.env.OIP_EDITION)) throw new Error(`OIP_EDITION is '${process.env.OIP_EDITION}': full or unbranded`)
+const UNBRANDED = process.env.OIP_EDITION === 'unbranded'
+const EDITION = UNBRANDED ? UNBRANDED_EDITION : FULL_EDITION
 
 /** writes dist/sitemap.xml from the build's html inputs (scripts/lib/sitemap.mjs) */
 function sitemapPlugin(): Plugin {
@@ -218,11 +226,11 @@ function buildTime(): number {
 }
 
 export default defineConfig({
-  define: { __BUILD_ID__: JSON.stringify(buildId()), __BUILD_TIME__: JSON.stringify(buildTime()) },
+  define: { __BUILD_ID__: JSON.stringify(buildId()), __BUILD_TIME__: JSON.stringify(buildTime()), __EDITION__: JSON.stringify(UNBRANDED ? 'unbranded' : 'full') },
   plugins: [
     react(),
     renderFullReload,
-    sitemapPlugin(),
+    ...(UNBRANDED ? [unbrandedEdition({ root: entry('./'), full: FULL_EDITION, edition: EDITION })] : [sitemapPlugin()]),
     assetVersions,
     coiHeadersOn304,
     devProdAssets,
@@ -230,7 +238,7 @@ export default defineConfig({
     // monaco's vendored DOMPurify -> the npm package package.json pins (scripts/lib/monaco-dompurify.mjs)
     monacoDompurify(),
     // dist/THIRD_PARTY_LICENSES.txt: the license text of every package in the output (scripts/lib/bundled-licenses.mjs)
-    bundledLicenses({ emit: true }),
+    bundledLicenses({ emit: true, name: EDITION.name }),
     VitePWA({
       // 'prompt' (not autoUpdate): we never silently reload out from under an in-progress
       // edit / collab session. A new deploy surfaces a "Reload" toast (UpdatePrompt) the user
@@ -241,8 +249,8 @@ export default defineConfig({
       // copied verbatim into dist so the manifest/index can reference them
       includeAssets: ['favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Open Industry Project',
-        short_name: 'OIP',
+        name: EDITION.name,
+        short_name: EDITION.shortName,
         description: 'Browser-based industrial conveyor and material-handling simulator.',
         // the toolbar's colour, not the app background: this tints the status bar, and the
         // toolbar is what sits under it. background_color below stays --bg (it is the splash).
@@ -338,7 +346,7 @@ export default defineConfig({
   // can hold a cold server's first /app/ response for ~40 s. dist/ is already ignored by vite as the outDir.
   server: {
     headers: coiHeaders,
-    watch: { ignored: ['**/.oracle*/**', '**/.types/**', '**/.eager-census/**', '**/.census-*/**', '**/e2e/out/**', '**/e2e/shots/**', '**/e2e/__shots/**'] },
+    watch: { ignored: ['**/.oracle*/**', '**/.types/**', '**/.eager-census/**', '**/.census-*/**', '**/e2e/out/**', '**/dist-unbranded/**', '**/e2e/shots/**', '**/e2e/__shots/**'] },
   },
   preview: { headers: coiHeaders },
   // one three.js for everything: @iwer/devui (the ?xremu WebXR emulator) nests its own
@@ -349,6 +357,7 @@ export default defineConfig({
   // the worker builds only collect for the licenses file: the page build, which they finish before, writes it
   worker: { format: 'es', plugins: () => [bundledLicenses()] },
   build: {
+    outDir: UNBRANDED ? 'dist-unbranded' : 'dist',
     target: 'es2022',
     // The browsers with a native CSS light-dark() (src/editor/appearance.ts). Below them Lightning CSS
     // "lowers" it to a pair of --lightningcss-light/-dark flags, and that is not the same thing: a token
@@ -364,25 +373,28 @@ export default defineConfig({
       // PLC language page at /plc/ (written by `npm run capabilities -- --write`, which is
       // also what keeps it in sync with the engine; see scripts/capabilities.mjs), and the
       // hand-written guides under /guides/, and the part libraries' privacy page at /privacy/.
-      input: {
-        main: entry('./index.html'),
-        app: entry('./app/index.html'),
-        plc: entry('./plc/index.html'),
-        guideModbus: entry('./guides/modbus/index.html'),
-        guideOpcua: entry('./guides/opcua/index.html'),
-        guideMqtt: entry('./guides/mqtt/index.html'),
-        guidePlcServer: entry('./guides/plc-server/index.html'),
-        guideS7: entry('./guides/s7/index.html'),
-        guideSlmp: entry('./guides/slmp/index.html'),
-        guideAds: entry('./guides/ads/index.html'),
-        guideReference: entry('./guides/reference/index.html'),
-        guidePartModel: entry('./guides/part-model/index.html'),
-        guidePartMotion: entry('./guides/part-motion/index.html'),
-        guidePartFeedback: entry('./guides/part-feedback/index.html'),
-        guidePartProduct: entry('./guides/part-product/index.html'),
-        guides: entry('./guides/index.html'),
-        privacy: entry('./privacy/index.html'),
-      },
+      // The unbranded version is the editor alone: the other pages are the project's own site.
+      input: UNBRANDED
+        ? { app: entry('./app/index.html') }
+        : {
+            main: entry('./index.html'),
+            app: entry('./app/index.html'),
+            plc: entry('./plc/index.html'),
+            guideModbus: entry('./guides/modbus/index.html'),
+            guideOpcua: entry('./guides/opcua/index.html'),
+            guideMqtt: entry('./guides/mqtt/index.html'),
+            guidePlcServer: entry('./guides/plc-server/index.html'),
+            guideS7: entry('./guides/s7/index.html'),
+            guideSlmp: entry('./guides/slmp/index.html'),
+            guideAds: entry('./guides/ads/index.html'),
+            guideReference: entry('./guides/reference/index.html'),
+            guidePartModel: entry('./guides/part-model/index.html'),
+            guidePartMotion: entry('./guides/part-motion/index.html'),
+            guidePartFeedback: entry('./guides/part-feedback/index.html'),
+            guidePartProduct: entry('./guides/part-product/index.html'),
+            guides: entry('./guides/index.html'),
+            privacy: entry('./privacy/index.html'),
+          },
     },
   },
   test: {

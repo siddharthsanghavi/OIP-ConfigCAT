@@ -12,6 +12,7 @@
 // instance owns the window, popped-out panels included (they run in this same module instance), so there is
 // nothing to disambiguate, and a menu item three components deep needs no ctx prop.
 
+import { EDITION, PUBLISHING, VENDOR_LINKS } from '../core/edition'
 import { activeBinding, type KeyActionId } from '../core/keymap'
 import { isKnownDialect } from '../core/dialect'
 import { defineMessage, t, type MessageId } from '../core/i18n'
@@ -204,7 +205,7 @@ const MSG_RECONNECT_FAILED = defineMessage('command.file.reconnectFolder.failed'
 // workflow still works, just manually.
 const MSG_NO_PICKER = defineMessage(
   'command.file.folder.noPicker',
-  'This browser cannot open a folder. Use Export Project (.oip) instead - it holds the same files.',
+  `This browser cannot open a folder. Use Export Project (${EDITION.projectExt}) instead - it holds the same files.`,
 )
 
 // Why Reload PLC Program is greyed out, one sentence per reason (see `sim.reloadProgram`).
@@ -246,10 +247,10 @@ const runsCompiled = (ctx: CommandCtx): boolean => ctx.state.plcModule !== null 
 const foreignProgram = (ctx: CommandCtx): string | null =>
   runsCompiled(ctx) ? t(MSG_RUNS_COMPILED) : readsProgram(ctx) ? null : `The program is written for the '${ctx.state.stDialect}' dialect, which this version cannot edit`
 /** Over OPC UA or EtherNet/IP a part's PLC tag is the PLC's own name for it (MAIN.Eye), so there is no address to give it. */
-const byName = (ctx: CommandCtx): boolean => ctx.state.externalPlc.mode === 'opcua' || ctx.state.externalPlc.mode === 'eip' || ctx.state.externalPlc.mode === 'ads'
+const byName = (ctx: CommandCtx): boolean => ctx.state.externalPlc.mode === 'opcua' || (VENDOR_LINKS && (ctx.state.externalPlc.mode === 'eip' || ctx.state.externalPlc.mode === 'ads'))
 const ioDisabledReason = (ctx: CommandCtx): string | null =>
   foreignProgram(ctx) ??
-  (byName(ctx) ? `Over ${ctx.state.externalPlc.mode === 'eip' ? 'EtherNet/IP' : ctx.state.externalPlc.mode === 'ads' ? 'ADS' : 'OPC UA'} a part's PLC tag is the PLC's own name for it, so nothing is given an address (Controller Properties)` : null)
+  (byName(ctx) ? `Over ${VENDOR_LINKS && ctx.state.externalPlc.mode === 'eip' ? 'EtherNet/IP' : VENDOR_LINKS && ctx.state.externalPlc.mode === 'ads' ? 'ADS' : 'OPC UA'} a part's PLC tag is the PLC's own name for it, so nothing is given an address (Controller Properties)` : null)
 // Assign I/O, Import / Export I/O List: loaded when one runs, not with the app. Imported statically it held the I/O
 // planner (plc/ioAssign.ts) in the first frame for three commands (per eager-census); enablement stays here,
 // synchronous, so a menu never waits on it
@@ -376,7 +377,7 @@ const COMMAND_DEFS: readonly Command[] = [
     // file of its own. A pure export, so it stays available while running, read-only and in a room (whose parts it
     // carries, less what is not here: noticeLeftOutOfExport).
     id: 'file.exportProject',
-    label: 'Export Project (.oip)…',
+    label: `Export Project (${EDITION.projectExt})…`,
     group: 'File',
     run: ({ store, ui }) => {
       const choices = exportChoicesFor(store.snapshotProject())
@@ -967,7 +968,7 @@ const COMMAND_DEFS: readonly Command[] = [
     id: 'sim.externalPlc',
     label: 'Controller Properties…',
     group: 'Simulation',
-    findBy: ['PLC', 'Modbus', 'OPC UA', 'MQTT', 'S7', 'ADS', 'SLMP', 'EtherNet/IP'], // i18n-ok: names
+    findBy: ['PLC', 'Modbus', 'OPC UA', 'MQTT', ...(VENDOR_LINKS ? ['S7', 'ADS', 'SLMP', 'EtherNet/IP'] : [])], // i18n-ok: names
     run: ({ ui }) => ui.showControllerProperties(),
   },
   {
@@ -1240,7 +1241,10 @@ function localizeCommand(def: Command): Command {
   }
 }
 
-export const COMMANDS: readonly Command[] = COMMAND_DEFS.map(localizeCommand)
+/** Commands for a service this version of the app does not have (core/edition.ts). */
+const NOT_IN_EDITION: ReadonlySet<string> = new Set([...(PUBLISHING ? [] : ['part.publish']), ...(EDITION.desktopScheme === null ? ['help.openInDesktop', 'help.getDesktopApp'] : [])])
+
+export const COMMANDS: readonly Command[] = COMMAND_DEFS.filter((c) => !NOT_IN_EDITION.has(c.id)).map(localizeCommand)
 
 // Section headings, shared by the palette's group chips and the desktop menubar's section titles: one
 // message each, because they name the same thing on two surfaces. 'Window' carries no commands of its
