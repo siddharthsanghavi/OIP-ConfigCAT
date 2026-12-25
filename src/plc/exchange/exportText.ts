@@ -11,12 +11,11 @@
 // layer around the rest. The program's text is emitted verbatim (see the note above renderIecText) except for
 // the punctuation `canonicalSyntax` adds. Anything needing the AST (PLCopen XML, export warnings) is in export.ts.
 
-import { EDITION } from '../../core/edition'
-
 export interface IecTextOptions {
   /** name of the generated PROGRAM POU (IEC needs one; our program body is implicit) */
   programName?: string
   projectName?: string
+  /** the app's name in the banner; export.ts passes the edition's, which this file cannot import */
   companyName?: string
   /** scan period of the generated TASK, in milliseconds */
   scanMs?: number
@@ -427,7 +426,7 @@ export function renderIecText(source: string, opts: IecTextOptions = {}): string
   const banner = opts.banner === false
     ? []
     : [
-        `(* Exported from ${opts.companyName ?? EDITION.name}${opts.projectName ? ` - project "${opts.projectName}"` : ''} *)`,
+        `(* Exported from ${opts.companyName ?? 'the simulator'}${opts.projectName ? ` - project "${opts.projectName}"` : ''} *)`,
         `(* The CONFIGURATION/RESOURCE/TASK wrapper below is GENERATED: in the simulator the *)`,
         `(* scan is driven by the sim clock and I/O binds through scene tags, so a target's  *)`,
         `(* scheduling and addressing are supplied on export rather than authored.           *)`,
@@ -502,7 +501,7 @@ function renderController({ blocks, rest }: { blocks: LibraryBlock[]; rest: stri
   const banner = opts.banner === false
     ? []
     : [
-        `(* Exported from ${opts.companyName ?? EDITION.name}${opts.projectName ? ` - project "${opts.projectName}"` : ''} *)`,
+        `(* Exported from ${opts.companyName ?? 'the simulator'}${opts.projectName ? ` - project "${opts.projectName}"` : ''} *)`,
         ...(config
           ? []
           : [
@@ -716,7 +715,7 @@ function renderControllerBody(b: ControllerBody, opts: IecTextOptions): string {
   const banner = opts.banner === false
     ? []
     : [
-        `(* Exported from ${opts.companyName ?? EDITION.name}${opts.projectName ? ` - project "${opts.projectName}"` : ''} *)`,
+        `(* Exported from ${opts.companyName ?? 'the simulator'}${opts.projectName ? ` - project "${opts.projectName}"` : ''} *)`,
         `(* The code outside every PROGRAM in the simulator is PROGRAM ${b.typeName} here, run by the CONFIGURATION. *)`,
         ``,
       ]
