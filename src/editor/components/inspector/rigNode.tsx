@@ -2,6 +2,7 @@
 // Its own module so the first frame does not carry it: it renders only once a node is selected, and the Inspector
 // loads it lazily (rigNodeChunk.ts), starting when a part is opened as a scene.
 
+import { UNBRANDED } from '../../../core/edition'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent as ReactChangeEvent } from 'react'
 import type { SdkPart } from '../../../core/types'
@@ -211,7 +212,9 @@ const M = defineMessages('inspector.rigNode', {
   detailNormal: 'normal',
   detailCoarse: 'coarse',
   upAxisTip:
-    "Which of the file's axes points up. A STEP file does not record it: it follows the CAD program the model was drawn in. SolidWorks and Inventor usually draw Y-up; CATIA, NX, Creo, Solid Edge, Onshape and FreeCAD Z-up.\n\nIf the model comes in lying on its side, import it again with the other axis.",
+    UNBRANDED
+      ? "Which of the file's axes points up. A STEP file does not record it: it follows the CAD program the model was drawn in.\n\nIf the model comes in lying on its side, import it again with the other axis."
+      : "Which of the file's axes points up. A STEP file does not record it: it follows the CAD program the model was drawn in. SolidWorks and Inventor usually draw Y-up; CATIA, NX, Creo, Solid Edge, Onshape and FreeCAD Z-up.\n\nIf the model comes in lying on its side, import it again with the other axis.",
   upAxis: 'Up axis',
   zUp: 'Z up',
   yUp: 'Y up',

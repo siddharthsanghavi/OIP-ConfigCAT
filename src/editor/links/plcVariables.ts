@@ -2,6 +2,7 @@
 // readEipTagList, readOpcUaTagList), on a connection of the window's own (BROWSE_LINK), closed after. A run's link to
 // the same PLC stays as it is beside it. The simulator's own program needs no read (program/plcConnections.ts).
 
+import { VENDOR_LINKS } from '../../core/edition'
 import type { VariableSource } from '../program/plcConnections'
 import type { AdsHost, EipHost, OpcUaHost, PlcTagList } from './externalPlcStatus'
 import { adsForLink, BROWSE_LINK, eipForLink, opcUaForLink } from './linkHosts'
@@ -37,7 +38,8 @@ async function readOnce(hosts: ListingHosts, source: Exclude<VariableSource, { k
   // the readers live with the link sessions, which load on use (controller/plcLinks.ts loadExternalPlc)
   const m = await import('./externalPlc')
   const always = (): boolean => true
-  if (source.kind === 'ads') return m.readAdsTagList(adsForLink(hosts.adsHost!, BROWSE_LINK), source.netId, source.port, always)
-  if (source.kind === 'eip') return m.readEipTagList(eipForLink(hosts.eipHost!, BROWSE_LINK), { gateway: source.gateway, path: source.path, family: source.family }, always)
+  if (VENDOR_LINKS && source.kind === 'ads') return m.readAdsTagList(adsForLink(hosts.adsHost!, BROWSE_LINK), source.netId, source.port, always)
+  if (VENDOR_LINKS && source.kind === 'eip') return m.readEipTagList(eipForLink(hosts.eipHost!, BROWSE_LINK), { gateway: source.gateway, path: source.path, family: source.family }, always)
+  if (source.kind !== 'opcua') throw new Error("this version cannot list this PLC's variables")
   return m.readOpcUaTagList(opcUaForLink(hosts.opcUaHost!, BROWSE_LINK), source.endpoint, source.from, always)
 }

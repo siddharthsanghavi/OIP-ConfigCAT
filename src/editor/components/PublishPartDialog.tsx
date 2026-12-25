@@ -10,6 +10,7 @@
 // the author's own namespace, `u.<login>.lift-table`, and renames the part in the project (store.renameUserPackage:
 // placed copies follow).
 
+import { EDITION } from '../../core/edition'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { createPortal } from 'react-dom'
@@ -206,7 +207,7 @@ export function PublishPartDialog({ store, pkg, thumbnail, onClose, onRenamed }:
         <p className="author-intro">
           {tNodes(M.intro, {
             link: (
-              <a href="https://www.openindustryproject.org/privacy/" target="_blank" rel="noreferrer">
+              <a href={EDITION.privacyUrl ?? undefined} target="_blank" rel="noreferrer">
                 {t(M.privacyLink)}
               </a>
             ),

@@ -13,6 +13,7 @@
 // Pure, like the project codec: building a package from the folder runs the behavior, which core does not do, so
 // reading stops at the folder's two texts (assets joined back into the manifest) and the host bakes them.
 
+import { EDITION } from '../edition'
 import type { Zippable } from 'fflate'
 import { isZipData } from '../project/projectArchive'
 import { isPartAssetPath, joinAssetFiles, splitAssetFiles } from './partAssets'
@@ -21,7 +22,7 @@ import { manifestOfPackage } from './partPackage'
 import type { PartPackage } from './partPackage'
 
 /** The extension of a part archive. */
-export const PART_ARCHIVE_EXTENSION = '.oippart'
+export const PART_ARCHIVE_EXTENSION = EDITION.partExt
 
 // fixed, as in projectArchive.ts, so the same part always zips to the same bytes. Built from local fields: a zip
 // entry's time is local time, so a fixed UTC instant wrote a different time on each machine's timezone, and a

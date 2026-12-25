@@ -15,12 +15,16 @@
 // Positions are required by the schema and used by the editors that draw TC6 as written (Beremiz, OpenPLC); a tool
 // that lays LD out itself ignores them. They are a plain grid: a column per element, a row per branch path.
 
+import { EDITION } from '../../core/edition'
 import type { LdBox, LdElement, LdRung, LdSection } from './ladder'
 
 /** The namespace this project's own TC6 `addData` is named under (export.ts writes it, importXml.ts reads it): each
  *  `<data>` is named `${OIP_XML}/<kind>` and holds one element in this namespace. Here because both sides already
  *  import this module, and neither should pull in the other. */
-export const OIP_XML = 'http://www.openindustryproject.org/plcopenxml'
+export const OIP_XML = EDITION.xmlNamespace
+
+/** Every namespace a file of ours may have used, whichever version of the app wrote it (core/edition.ts). */
+export const OIP_XML_READ: readonly string[] = ['http://www.openindustryproject.org/plcopenxml', 'urn:plc-simulator:plcopenxml']
 
 /**
  * Other names some tools' PLCopen files give the pins of the standard blocks, beside IEC 61131-3's: a counter's reset

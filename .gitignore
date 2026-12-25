@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-embedded/
+dist-unbranded/
 .vite/
 .types/
 *.tsbuildinfo

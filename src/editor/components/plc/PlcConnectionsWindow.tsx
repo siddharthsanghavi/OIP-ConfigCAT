@@ -6,6 +6,7 @@
 // it in its own place, from the PLC connections… button beside the controller's name, so the window is always about that
 // one controller.
 
+import { VENDOR_LINKS } from '../../../core/edition'
 import { readyModule } from '../../program/plcModule'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
@@ -25,10 +26,16 @@ import { trapTab, useModalKeys } from '../inspector/menu'
 import { CloseIcon } from '../toolbarIcons'
 import { defineMessages, t } from '../../../core/i18n'
 
+/** the messages about one vendor's protocol, left out of a build without those links */
+const V = VENDOR_LINKS
+  ? defineMessages('plcConnectionsVendor', {
+      whereAds: 'TwinCAT over ADS: {endpoint}',
+      whereEip: 'EtherNet/IP: {endpoint}',
+    })
+  : (null as never)
+
 const M = defineMessages('plcConnections', {
   title: 'PLC Connections: {name}',
-  whereAds: 'TwinCAT over ADS: {endpoint}',
-  whereEip: 'EtherNet/IP: {endpoint}',
   whereOpcUa: 'OPC UA: {endpoint}',
   whereProgram: "The simulator's program",
   close: 'Close',
@@ -66,7 +73,7 @@ const M = defineMessages('plcConnections', {
   elsewhereDefault: 'Wired to the default controller',
   elsewhere: 'Wired to {controller}',
   commsOff: 'comms off: Play connects none of its fields',
-  noController: '{name} reads addresses, not names (Modbus, S7 or SLMP), so there are no variables to list. Its machines are wired in the Inspector.',
+  noController: '{name} reads addresses, not names, so there are no variables to list. Its machines are wired in the Inspector.',
   oldShell: "This version of the desktop app cannot list a PLC's variables. Update it to use this window.",
   needsDesktop: "Reading a PLC's variables needs the desktop app: a browser tab cannot reach the PLC.",
   readOnly: 'This project is open read-only, so connections cannot be changed here.',
@@ -98,8 +105,8 @@ function dirMisfit(v: PlcVariable, dir: ConnectionField['dir']): 'input' | 'outp
 }
 
 function whereText(source: VariableSource): string {
-  if (source.kind === 'ads') return t(M.whereAds, { endpoint: adsEndpoint(source.netId, source.port) })
-  if (source.kind === 'eip') return t(M.whereEip, { endpoint: eipEndpoint(source) })
+  if (VENDOR_LINKS && source.kind === 'ads') return t(V.whereAds, { endpoint: adsEndpoint(source.netId, source.port) })
+  if (VENDOR_LINKS && source.kind === 'eip') return t(V.whereEip, { endpoint: eipEndpoint(source) })
   if (source.kind === 'opcua') return t(M.whereOpcUa, { endpoint: source.endpoint })
   return t(M.whereProgram)
 }

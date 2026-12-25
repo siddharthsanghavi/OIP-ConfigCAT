@@ -8,6 +8,7 @@
 // document on the collab server, the link names that document, and the desktop imports it as a new project of its
 // own. From then on the two are separate copies.
 
+import { EDITION } from '../../core/edition'
 import { collabUrl, onOtherCollabServer } from '../../collab/collabServer'
 import { mintEditSecret } from '../../collab/rooms'
 import { projectToOipBytes } from '../../core/project/projectArchive'
@@ -15,7 +16,7 @@ import type { EditorStore } from '../store/store'
 import { warmShippedAssets } from '../parts/shippedAssetCache'
 import { FOLDER_OPTIONS } from '../project/folderOptions'
 
-export const DESKTOP_LINK_SCHEME = 'openindustry'
+export const DESKTOP_LINK_SCHEME = EDITION.desktopScheme ?? ''
 
 /** Where to get the app: the landing page's download section. */
 export const DESKTOP_DOWNLOAD_URL = '/#desktop'

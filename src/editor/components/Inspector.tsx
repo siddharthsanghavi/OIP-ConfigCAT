@@ -1,5 +1,6 @@
 // --- Inspector shell: selection routing + the top-level panel (pieces live in ./inspector/) ---
 
+import { VENDOR_LINKS } from '../../core/edition'
 import { readyModule } from '../program/plcModule'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { versionedAssetUrl } from '../../core/assetVersions'
@@ -244,7 +245,7 @@ function useTagSources(controller: EditorController | null, state: EditorState):
   const linked = !!controller?.plcTagsAvailable && protocol !== null
   // a list read from another server, or from other start points, is not this link's
   const from = protocol === 'opcua' ? settings.opcUaBrowseFrom.join(',') : ''
-  const endpoint = protocol === 'ads' ? adsEndpoint(settings.adsNetId, settings.adsPort) : protocol === 'eip' ? eipEndpoint(eipTarget(settings)) : settings.opcUaEndpoint
+  const endpoint = VENDOR_LINKS && protocol === 'ads' ? adsEndpoint(settings.adsNetId, settings.adsPort) : VENDOR_LINKS && protocol === 'eip' ? eipEndpoint(eipTarget(settings)) : settings.opcUaEndpoint
   const plc = linked && plcList?.protocol === protocol && plcList.endpoint === endpoint && plcList.from.join(',') === from ? plcList : null
   // an empty AMS Net ID is this PC's runtime, so ADS can always be read
   const canReadPlc = linked && !state.running && (protocol === 'ads' || (protocol === 'eip' ? settings.eipGateway : settings.opcUaEndpoint).trim() !== '')

@@ -1,5 +1,6 @@
 // Import part files a person handed over (the file picker, a drop on the Parts dock or on the viewport): ask before a
 // file replaces a part already here, and list every file that failed in one alert.
+import { PART_EXTENSIONS } from '../../core/edition'
 import { defineMessages, t } from '../../core/i18n'
 import type { EditorController } from '../controller'
 
@@ -11,7 +12,7 @@ const M = defineMessages('partImport', {
 
 /** the files in a drop that can be part files (.oippart, .part.json or any JSON) */
 export function partFilesOf(files: FileList | readonly File[]): File[] {
-  return Array.from(files).filter((f) => /\.(json|oippart)$/i.test(f.name) || f.type === 'application/json')
+  return Array.from(files).filter((f) => ['.json', ...PART_EXTENSIONS].some((ext) => f.name.toLowerCase().endsWith(ext)) || f.type === 'application/json')
 }
 
 /**

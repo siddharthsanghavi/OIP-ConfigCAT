@@ -4,6 +4,7 @@
 // stays connected for as long as it is on rather than for one run. The password is the one field that is not kept:
 // it lives until the app closes.
 
+import { EDITION } from '../../../core/edition'
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { isMqttTopicPrefix, parseMqttUrl } from '../../../core/io/mqtt'
@@ -36,7 +37,7 @@ const M = defineMessages('mqttPublisher', {
 
 /** The step-by-step guide for this section (guides/mqtt/index.html). Absolute, so the desktop shell opens it in the
  *  OS browser instead of under oip://app/. */
-const MQTT_GUIDE = 'https://www.openindustryproject.org/guides/mqtt/'
+const MQTT_GUIDE = EDITION.guidesUrl && `${EDITION.guidesUrl}mqtt/`
 
 /** A password field that commits on blur, as the other fields do, and is never written anywhere but the controller. */
 function PasswordField({ value, commit, disabled, testId }: { value: string; commit: (text: string) => void; disabled: boolean; testId: string }): ReactElement {
@@ -58,11 +59,13 @@ export function MqttSection({ store, state, controller }: { store: EditorStore; 
         <input type="checkbox" checked={on} disabled={locked} onChange={(e) => store.setExternalPlc({ mqtt: e.target.checked })} data-testid="mqtt-enabled" />
         {t(M.publish)} <span className="ctl-dim">{t(M.publishNote)}</span>
       </label>
-      <div className="ctl-dim ctl-ext-indent" data-testid="mqtt-guide">
-        <a href={MQTT_GUIDE} target="_blank" rel="noopener noreferrer">
-          {t(M.guide)}
-        </a>
-      </div>
+      {MQTT_GUIDE && (
+        <div className="ctl-dim ctl-ext-indent" data-testid="mqtt-guide">
+          <a href={MQTT_GUIDE} target="_blank" rel="noopener noreferrer">
+            {t(M.guide)}
+          </a>
+        </div>
+      )}
       <div className="ctl-dim ctl-ext-indent">{t(M.keepsRunning)}</div>
       <div className="ctl-ext-row ctl-ext-indent">
         <label className="ctl-ext-field" title={t(M.brokerTitle)}>

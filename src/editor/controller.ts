@@ -1,3 +1,4 @@
+import { VENDOR_LINKS } from '../core/edition'
 import type { BoxFrame } from '../core/frame'
 import { subscribePartDiagnostics } from '../core/parts/partDiagnostics'
 import { getPackage, onPackagesChanged } from '../core/parts/partRegistry'
@@ -410,7 +411,7 @@ export class EditorController {
   /** Whether the tag picker can read the default controller's PLC's tags: the desktop app can, over OPC UA, ADS or EtherNet/IP. */
   get plcTagsAvailable(): boolean {
     const mode = this.store.getState().externalPlc.mode
-    return mode === 'opcua' ? this.opcUaHost !== null : mode === 'ads' ? !!this.adsHost?.symbols : mode === 'eip' ? !!this.eipHost?.tags : false
+    return mode === 'opcua' ? this.opcUaHost !== null : VENDOR_LINKS && mode === 'ads' ? !!this.adsHost?.symbols : VENDOR_LINKS && mode === 'eip' ? !!this.eipHost?.tags : false
   }
 
   /**

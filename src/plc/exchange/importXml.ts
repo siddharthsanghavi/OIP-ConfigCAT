@@ -15,7 +15,7 @@
 // target's `VAR_GLOBAL` hoist.
 
 import { flattenDocument } from '../document'
-import { OIP_XML, readLdBody } from '../ladder/ladderXml'
+import { OIP_XML_READ, readLdBody } from '../ladder/ladderXml'
 import type { StBlock } from '../document'
 import type { ImportResult } from './importText'
 import { SCALAR_TYPES } from '../types'
@@ -223,21 +223,21 @@ function bodyText(pou: XmlNode, notes: Notes): string | null {
 //
 // TC6 2.01 has no METHOD, INTERFACE or inheritance, so a file carries them in `addData`, under a name that says whose
 // form it is. Two forms are read:
-//   - this project's own (OIP_XML, what export.ts writes): a block's header as attributes, and each METHOD and
+//   - this project's own (OIP_XML_READ, what export.ts writes): a block's header as attributes, and each METHOD and
 //     INTERFACE as the Structured Text it was written in;
 //   - the form other toolchains' PLCopen exports use (OTHER_XML below): each member spelled out in TC6-like elements
 //     (an `<interface>` of typed variables and an ST `<body>`), access words as attributes. Read for interoperability,
 //     so such a file arrives with its object orientation instead of losing it.
 
 /** The `<data>` entries of an element's `<addData>` whose name is `stem` + `kind`, each one's content element. */
-function addDataOf(holder: XmlNode | undefined, stem: string, kind: string): XmlNode[] {
+function addDataOf(holder: XmlNode | undefined, stems: readonly string[], kind: string): XmlNode[] {
   return kids(kid(holder, 'addData'), 'data')
-    .filter((d) => d.attrs.name === `${stem}${kind}`)
+    .filter((d) => stems.some((stem) => d.attrs.name === `${stem}${kind}`))
     .flatMap((d) => d.children)
 }
 
 /** Our own addData kinds (export.ts writes them). */
-const OIP_STEM = `${OIP_XML}/`
+const OIP_STEMS = OIP_XML_READ.map((ns) => `${ns}/`)
 
 /** The namespace stem of the other form of OO addData found in PLCopen files written elsewhere. */
 const OTHER_XML = 'http://www.3s-software.com/plcopenxml/'
@@ -257,7 +257,7 @@ function oipText(node: XmlNode, word: 'METHOD' | 'INTERFACE', notes: Notes, wher
 
 /** ABSTRACT / FINAL and the access word an element's interface carries, in the other form's `<AccessModifiers>`. */
 function modifiers(iface: XmlNode | undefined): string[] {
-  const m = addDataOf(iface, OTHER_XML, 'accessmodifiers')[0]?.attrs ?? {}
+  const m = addDataOf(iface, [OTHER_XML], 'accessmodifiers')[0]?.attrs ?? {}
   const words: string[] = []
   if (m.Private === 'true') words.push('PRIVATE')
   if (m.Protected === 'true') words.push('PROTECTED')
@@ -410,11 +410,11 @@ export function importPlcopenXml(xml: string): ImportResult {
   }
 
   // ---- 2b. interfaces (kept in the project's addData), before every block that implements one ----
-  for (const i of addDataOf(project, OIP_STEM, 'interface')) {
+  for (const i of addDataOf(project, OIP_STEMS, 'interface')) {
     const text = i.name === 'interface' ? oipText(i, 'INTERFACE', notes, 'The project') : ''
     if (text) blocks.push({ kind: 'type', name: i.attrs.name ?? '', text })
   }
-  for (const i of addDataOf(project, OTHER_XML, 'interface')) {
+  for (const i of addDataOf(project, [OTHER_XML], 'interface')) {
     if (i.name === 'Interface') blocks.push({ kind: 'type', name: i.attrs.name ?? '', text: interfaceText(i, notes) })
   }
 
@@ -452,16 +452,16 @@ export function importPlcopenXml(xml: string): ImportResult {
     } else if (pou.attrs.pouType === 'functionBlock') {
       // object orientation: what it derives from and implements, ABSTRACT / FINAL, its methods, in either form
       const where = `FUNCTION_BLOCK '${name}'`
-      const ours = addDataOf(pou, OIP_STEM, 'functionblock').find((n) => n.name === 'functionBlock')?.attrs
-      const inheritance = addDataOf(iface, OTHER_XML, 'pouinheritance')[0]
+      const ours = addDataOf(pou, OIP_STEMS, 'functionblock').find((n) => n.name === 'functionBlock')?.attrs
+      const inheritance = addDataOf(iface, [OTHER_XML], 'pouinheritance')[0]
       const ext = ours?.extends?.trim() || kids(inheritance, 'Extends').map((x) => x.text.trim()).filter((x) => x !== '')[0]
       const impl = [...(ours?.implements ?? '').split(','), ...kids(inheritance, 'Implements').map((x) => x.text)].map((x) => x.trim()).filter((x) => x !== '')
       const words = [...(ours?.abstract === 'true' ? ['ABSTRACT'] : []), ...(ours?.final === 'true' ? ['FINAL'] : []), ...modifiers(iface).filter((w) => w === 'ABSTRACT' || w === 'FINAL')]
       const head = `FUNCTION_BLOCK ${[...new Set(words), name].join(' ')}${ext ? ` EXTENDS ${ext}` : ''}${impl.length ? ` IMPLEMENTS ${impl.join(', ')}` : ''}`
       const members = [
-        ...addDataOf(pou, OIP_STEM, 'method').filter((m) => m.name === 'method').map((m) => oipText(m, 'METHOD', notes, where)),
-        ...addDataOf(pou, OTHER_XML, 'method').map((m) => methodText(m, notes, where, false)),
-        ...addDataOf(pou, OTHER_XML, 'property').map((p) => propertyNote(p, notes, where)),
+        ...addDataOf(pou, OIP_STEMS, 'method').filter((m) => m.name === 'method').map((m) => oipText(m, 'METHOD', notes, where)),
+        ...addDataOf(pou, [OTHER_XML], 'method').map((m) => methodText(m, notes, where, false)),
+        ...addDataOf(pou, [OTHER_XML], 'property').map((p) => propertyNote(p, notes, where)),
       ]
       blocks.push({ kind: 'functionBlock', name, text: [head, ...sections, ...members, body, 'END_FUNCTION_BLOCK'].filter((x) => x !== '').join('\n') })
     } else {
@@ -483,7 +483,7 @@ export function importPlcopenXml(xml: string): ImportResult {
   }
 
   // (interfaces are read above, in either form; anything else there is a toolchain's own setting)
-  if (kids(kid(project, 'addData'), 'data').some((d) => d.attrs.name !== `${OIP_STEM}interface` && d.attrs.name !== `${OTHER_XML}interface`)) {
+  if (kids(kid(project, 'addData'), 'data').some((d) => ![...OIP_STEMS, OTHER_XML].some((stem) => d.attrs.name === `${stem}interface`))) {
     notes.add('The file carries vendor addData sections. Those hold toolchain-specific settings with no portable meaning, and were ignored.')
   }
 

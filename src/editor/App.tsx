@@ -1,3 +1,4 @@
+import { EDITION, PROJECT_EXTENSIONS, PUBLISHING } from '../core/edition'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { WebGLRenderer } from 'three'
@@ -143,7 +144,7 @@ const AssignControllerDialog = lazy(() => import('./components/plc/AssignControl
 // from a raise when the flow-facts and rig-gizmo work grew the first frame
 const SettingsOverlay = lazy(() => import('./components/SettingsOverlay').then((m) => ({ default: m.SettingsOverlay })))
 const GetPartsWindow = lazy(() => import('./components/GetPartsWindow').then((m) => ({ default: m.GetPartsWindow })))
-const PublishPartDialog = lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog })))
+const PublishPartDialog = PUBLISHING ? lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog }))) : (null as never)
 const TestResultsOverlay = lazy(() => import('./components/TestResultsOverlay').then((m) => ({ default: m.TestResultsOverlay })))
 // desktop only, and loaded at an agent's first call, so it stays off the first frame
 // LAZY: the watch dock is a background tab until a program is being debugged, and it brings the declaration reader
@@ -167,7 +168,7 @@ const M = defineMessages('app', {
 
 // The app half of the window title. Matches the <title> in app/index.html, which is what the tab reads
 // until the first render replaces it with the document name (see the title effect in App).
-const APP_TITLE = 'Open Industry Project'
+const APP_TITLE = EDITION.name
 
 const noSubscribe = (): (() => void) => () => {}
 /** a file the user picked that failed to import, said as the importers say their own failures */
@@ -1547,7 +1548,8 @@ export function App({ store, sim }: AppProps) {
           />
         </Suspense>
       )}
-      {publishPartId !== null &&
+      {PUBLISHING &&
+        publishPartId !== null &&
         (() => {
           const pkg = state.userPackages.find((p) => p.id === publishPartId)
           if (!pkg) return null
@@ -1663,7 +1665,7 @@ export function App({ store, sim }: AppProps) {
         ref={projectImportRef}
         data-testid="project-import"
         type="file"
-        accept=".oip,.json,application/json"
+        accept={[...PROJECT_EXTENSIONS, '.json', 'application/json'].join(',')}
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0]

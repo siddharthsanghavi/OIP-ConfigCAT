@@ -11,11 +11,12 @@
 // tags their addresses (Assign I/O, the I/O list) is the project's business, not this machine's, so it is a
 // command on the organizer's Top-level code row rather than a button here.
 
+import { EDITION, VENDOR_LINKS } from '../../../core/edition'
 import { canWatch } from '../../../core/scene/scenePlcs'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import type { EditorController } from '../../controller'
-import { plannedLink, statusHint, statusLine } from '../../links/externalPlc'
+import { modeAvailable, plannedLink, statusHint, statusLine } from '../../links/externalPlc'
 import type { ExternalPlcStatus } from '../../links/externalPlc'
 import type { EditorState, EditorStore } from '../../store/store'
 import { isAmsNetId } from '../../../core/io/ads'
@@ -29,15 +30,14 @@ import type { MessageId } from '../../../core/i18n'
 import { defineMessages, t } from '../../../core/i18n'
 
 const M = defineMessages('externalPlc', {
-  onPlay: "On Play, connect the scene's PLC tags to a real PLC over Modbus TCP, OPC UA, EtherNet/IP, S7, SLMP or ADS, instead of running the program here",
+  onPlay: VENDOR_LINKS
+    ? "On Play, connect the scene's PLC tags to a real PLC over Modbus TCP, OPC UA, EtherNet/IP, S7, SLMP or ADS, instead of running the program here"
+    : "On Play, connect the scene's PLC tags to a real PLC over Modbus TCP or OPC UA, instead of running the program here",
   here: 'Play runs the program in the PLC panel, here in the simulator',
   whyNot: 'Connecting to a PLC needs the desktop app: a browser tab cannot open a network connection.',
   guideServe: 'Step-by-step guide: connect a PLC over Modbus TCP',
   guidePoll: "Step-by-step guide: connect to a PLC's Modbus TCP server",
   guideOpcUa: "Step-by-step guide: connect to a PLC's OPC UA server",
-  guideS7: 'Step-by-step guide: connect an S7-1200 or S7-1500 over PUT/GET',
-  guideSlmp: 'Step-by-step guide: connect a MELSEC PLC over SLMP',
-  guideAds: 'Step-by-step guide: connect a TwinCAT PLC over ADS',
   sceneScopeTitle: 'Saved with the project, for everyone who opens it',
   computerScopeTitle: 'Saved on this computer, not in the project: an address belongs to the bench it sits on',
   sceneScope: 'Saved with the project',
@@ -71,18 +71,6 @@ const M = defineMessages('externalPlc', {
   opcUaTitle: "The simulator connects to the PLC's OPC UA server and reads and writes its tags by name",
   opcUa: 'OPC UA, tags by name',
   opcUaNote: '(the PLC runs an OPC UA server)',
-  eipTitle: 'The simulator connects to a Logix controller (ControlLogix, CompactLogix) or a Micro800 over EtherNet/IP and reads and writes its tags by name',
-  eip: 'EtherNet/IP, tags by name',
-  eipNote: '(a Logix or Micro800 controller)',
-  eipFamilyTitle: 'Which kind of controller answers. A Micro800 is reached at its own address and takes no path, and only its global variables can be read and written.',
-  eipFamily: 'Family',
-  s7Title: 'The simulator connects to an S7-1200 or S7-1500 CPU and reads and writes its I, Q and M memory and its data blocks over PUT/GET',
-  s7Note: '(an S7-1200 or S7-1500)',
-  slmpTitle: 'The simulator connects to a MELSEC CPU (Q, L, iQ-R, iQ-F) and reads and writes its X, Y, M and D devices over SLMP',
-  slmpNote: '(a MELSEC PLC)',
-  adsTitle: "The simulator reads and writes a TwinCAT PLC's variables by name over ADS, through the TwinCAT router on this PC",
-  ads: 'ADS, tags by name',
-  adsNote: '(a TwinCAT PLC)',
   serverTitle: "The PLC's OPC UA server, like opc.tcp://192.168.0.10:4840",
   server: 'Server',
   browseFromTitle:
@@ -90,28 +78,7 @@ const M = defineMessages('externalPlc', {
   browseFrom: 'Browse from',
   opcUaUnsecuredTitle: "No certificates and an anonymous login, so the PLC's OPC UA server has to allow the None security policy.",
   opcUaUnsecured: 'Unsecured (security policy None, anonymous login): use it on this machine or a test bench, not a plant network.',
-  eipGatewayTitle: "The controller's IP address, or its Ethernet module's (an EN2T): host, or host:port when it is not 44818",
-  eipGateway: 'Controller',
-  eipPathTitle: "The route from that module to the controller: 1,0 is the backplane, then the controller's slot (0). Empty when the address is the controller's own port, as on a CompactLogix's front port.",
-  eipPath: 'Path',
-  adsNetIdTitle: "The PLC's AMS Net ID, like 192.168.1.20.1.1. Empty: the TwinCAT runtime on this PC",
-  adsPortTitle: "The PLC's AMS port: 851 is the first PLC project, 852 the second",
   port: 'Port',
-  adsRouter: 'Goes through the TwinCAT router on this PC, so TwinCAT must be installed here, and a PLC elsewhere needs the same route TwinCAT itself uses to reach it. Leave the AMS Net ID empty for the runtime on this PC.',
-  s7HostTitle: "The CPU's IP address (192.168.0.1 is a new CPU's), or its host name",
-  s7Host: 'CPU',
-  s7PortTitle: '102, the port every S7 CPU answers on, unless something forwards it',
-  s7RackTitle: 'The rack the CPU is in: 0 on an S7-1200 or S7-1500',
-  s7Rack: 'Rack',
-  s7SlotTitle: "The CPU's slot: 1 on an S7-1200 or S7-1500 (a 1200 also answers on 0)",
-  s7Slot: 'Slot',
-  s7PutGet:
-    'The CPU must allow PUT/GET: turn on "Permit access with PUT/GET communication from remote partner" in its settings and download the hardware configuration. A part\'s address is the CPU\'s own: %IX80.4 is I80.4, %QW4 is QW4, %MD10 is MD10, and a data block address uses the S7 data-block spelling, without the %: DB10.DBW4. A data block must not use optimized block access.',
-  slmpHostTitle: "The CPU's IP address, or its host name",
-  slmpPortTitle: '5000, the port an SLMP server answers on, unless something forwards it (the GX Works3 simulator shows its own)',
-  slmpUnsecuredTitle: 'SLMP has no authentication and no encryption.',
-  slmpUnsecured: 'Unsecured (no authentication, no encryption): use it on this machine or a test bench, not a plant network.',
-  slmpDevices: "A part's PLC tag is a device address: D100 (a data register), M10 (an internal relay), X1A (an input), Y0 (an output), B1A (a link relay), W10 (a link register), TN5 (a timer's current value) or CN3 (a counter's). X, Y, B, W, SB, SW, DX and DY count in hexadecimal, the rest in decimal. A bit device carries a BOOL; a register carries INT, DINT or REAL. On a CPU with input modules, wire a part that publishes to X addresses no module occupies: the CPU's input refresh overwrites them every scan.",
   plcHostTitle: "The PLC's IP address or host name",
   plcHost: 'PLC',
   plcPortTitle: 'The port its Modbus TCP server device listens on (502 unless it was changed)',
@@ -122,15 +89,57 @@ const M = defineMessages('externalPlc', {
   networkTitle: 'Listen on every network interface, so a PLC on another machine can connect. Windows may ask to allow it through the firewall.',
   network: 'Reachable from the network',
   opcUaNames: "A part's PLC tag is the PLC's own name for it (like Main.Eye), found on the server on Play, so nothing needs an address.",
-  adsNames: "A part's PLC tag is the PLC's own name for it (MAIN.Eye, or GVL.Run for a global), asked for on Play, so nothing needs an address.",
-  eipNames: "A part's PLC tag is the controller's own tag name (Eye, or Program:MainProgram.Eye for a program tag), asked for on Play, so nothing needs an address.",
-  noTagEip: "No part has a PLC tag yet. Give each part the PLC's name for its signal, like Eye (a sensor) or Run (a motor).",
   noTagByName: "No part has a PLC tag yet. Give each part the PLC's name for its signal, like MAIN.Eye (a sensor) or MAIN.Run (a motor).",
   noAddress:
     'No part is wired to an I/O address yet. Give a part a PLC tag like %IX0.0 (a sensor) or %QX0.0 (a motor), or run Assign I/O Addresses (right-click Top-level code in the organizer) to put every top-level variable on a point.',
-  noAddressSlmp: 'No part is wired to a device address yet. Give a part a PLC tag like D100 (a register), M10 (a bit), X1A (an input) or Y0 (an output).',
   portClash: "Port {port} is also {other}'s, and two links cannot listen on one port: give one of them another.",
 })
+
+/** the messages about one vendor's protocol, left out of a build without those links */
+const V = VENDOR_LINKS
+  ? defineMessages('externalPlcVendor', {
+      guideS7: 'Step-by-step guide: connect an S7-1200 or S7-1500 over PUT/GET',
+      guideSlmp: 'Step-by-step guide: connect a MELSEC PLC over SLMP',
+      guideAds: 'Step-by-step guide: connect a TwinCAT PLC over ADS',
+      eipTitle: 'The simulator connects to a Logix controller (ControlLogix, CompactLogix) or a Micro800 over EtherNet/IP and reads and writes its tags by name',
+      eip: 'EtherNet/IP, tags by name',
+      eipNote: '(a Logix or Micro800 controller)',
+      eipFamilyTitle: 'Which kind of controller answers. A Micro800 is reached at its own address and takes no path, and only its global variables can be read and written.',
+      eipFamily: 'Family',
+      s7Title: 'The simulator connects to an S7-1200 or S7-1500 CPU and reads and writes its I, Q and M memory and its data blocks over PUT/GET',
+      s7Note: '(an S7-1200 or S7-1500)',
+      slmpTitle: 'The simulator connects to a MELSEC CPU (Q, L, iQ-R, iQ-F) and reads and writes its X, Y, M and D devices over SLMP',
+      slmpNote: '(a MELSEC PLC)',
+      adsTitle: "The simulator reads and writes a TwinCAT PLC's variables by name over ADS, through the TwinCAT router on this PC",
+      ads: 'ADS, tags by name',
+      adsNote: '(a TwinCAT PLC)',
+      eipGatewayTitle: "The controller's IP address, or its Ethernet module's (an EN2T): host, or host:port when it is not 44818",
+      eipGateway: 'Controller',
+      eipPathTitle: "The route from that module to the controller: 1,0 is the backplane, then the controller's slot (0). Empty when the address is the controller's own port, as on a CompactLogix's front port.",
+      eipPath: 'Path',
+      adsNetIdTitle: "The PLC's AMS Net ID, like 192.168.1.20.1.1. Empty: the TwinCAT runtime on this PC",
+      adsPortTitle: "The PLC's AMS port: 851 is the first PLC project, 852 the second",
+      adsRouter: 'Goes through the TwinCAT router on this PC, so TwinCAT must be installed here, and a PLC elsewhere needs the same route TwinCAT itself uses to reach it. Leave the AMS Net ID empty for the runtime on this PC.',
+      s7HostTitle: "The CPU's IP address (192.168.0.1 is a new CPU's), or its host name",
+      s7Host: 'CPU',
+      s7PortTitle: '102, the port every S7 CPU answers on, unless something forwards it',
+      s7RackTitle: 'The rack the CPU is in: 0 on an S7-1200 or S7-1500',
+      s7Rack: 'Rack',
+      s7SlotTitle: "The CPU's slot: 1 on an S7-1200 or S7-1500 (a 1200 also answers on 0)",
+      s7Slot: 'Slot',
+      s7PutGet:
+        'The CPU must allow PUT/GET: turn on "Permit access with PUT/GET communication from remote partner" in its settings and download the hardware configuration. A part\'s address is the CPU\'s own: %IX80.4 is I80.4, %QW4 is QW4, %MD10 is MD10, and a data block address uses the S7 data-block spelling, without the %: DB10.DBW4. A data block must not use optimized block access.',
+      slmpHostTitle: "The CPU's IP address, or its host name",
+      slmpPortTitle: '5000, the port an SLMP server answers on, unless something forwards it (the GX Works3 simulator shows its own)',
+      slmpUnsecuredTitle: 'SLMP has no authentication and no encryption.',
+      slmpUnsecured: 'Unsecured (no authentication, no encryption): use it on this machine or a test bench, not a plant network.',
+      slmpDevices: "A part's PLC tag is a device address: D100 (a data register), M10 (an internal relay), X1A (an input), Y0 (an output), B1A (a link relay), W10 (a link register), TN5 (a timer's current value) or CN3 (a counter's). X, Y, B, W, SB, SW, DX and DY count in hexadecimal, the rest in decimal. A bit device carries a BOOL; a register carries INT, DINT or REAL. On a CPU with input modules, wire a part that publishes to X addresses no module occupies: the CPU's input refresh overwrites them every scan.",
+      adsNames: "A part's PLC tag is the PLC's own name for it (MAIN.Eye, or GVL.Run for a global), asked for on Play, so nothing needs an address.",
+      eipNames: "A part's PLC tag is the controller's own tag name (Eye, or Program:MainProgram.Eye for a program tag), asked for on Play, so nothing needs an address.",
+      noTagEip: "No part has a PLC tag yet. Give each part the PLC's name for its signal, like Eye (a sensor) or Run (a motor).",
+      noAddressSlmp: 'No part is wired to a device address yet. Give a part a PLC tag like D100 (a register), M10 (a bit), X1A (an input) or Y0 (an output).',
+    })
+  : (null as never)
 
 /** Why the switch is greyed out, said on the switch as well as under it: a disabled control with no reason
  *  reads as broken, which is the same rule a command's `disabledReason` follows (editor/commands.ts). A message id,
@@ -138,13 +147,17 @@ const M = defineMessages('externalPlc', {
 export const WHY_NOT = M.whyNot
 /** The step-by-step guide for each way of connecting that has one (guides/<slug>/index.html). Absolute, so the desktop
  *  shell opens it in the OS browser instead of under oip://app/. */
-const GUIDES: Partial<Record<ExternalPlcSettings['mode'], { href: string; label: MessageId }>> = {
-  serve: { href: 'https://www.openindustryproject.org/guides/modbus/', label: M.guideServe },
-  poll: { href: 'https://www.openindustryproject.org/guides/plc-server/#modbus', label: M.guidePoll },
-  opcua: { href: 'https://www.openindustryproject.org/guides/plc-server/#opcua', label: M.guideOpcUa },
-  s7: { href: 'https://www.openindustryproject.org/guides/s7/', label: M.guideS7 },
-  slmp: { href: 'https://www.openindustryproject.org/guides/slmp/', label: M.guideSlmp },
-  ads: { href: 'https://www.openindustryproject.org/guides/ads/', label: M.guideAds },
+const GUIDES: Partial<Record<ExternalPlcSettings['mode'], { page: string; label: MessageId }>> = {
+  serve: { page: 'modbus/', label: M.guideServe },
+  poll: { page: 'plc-server/#modbus', label: M.guidePoll },
+  opcua: { page: 'plc-server/#opcua', label: M.guideOpcUa },
+  ...(VENDOR_LINKS
+    ? {
+        s7: { page: 's7/', label: V.guideS7 },
+        slmp: { page: 'slmp/', label: V.guideSlmp },
+        ads: { page: 'ads/', label: V.guideAds },
+      }
+    : {}),
 }
 
 /** A Controller Properties section's heading, tagged with where what it sets is saved: the scene's document, or this
@@ -346,13 +359,13 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
   const hint = statusHint(status, running)
   const poll = settings.mode === 'poll'
   const opcua = settings.mode === 'opcua'
-  const eip = settings.mode === 'eip'
-  const s7 = settings.mode === 's7'
-  const slmp = settings.mode === 'slmp'
-  const ads = settings.mode === 'ads'
+  const eip = VENDOR_LINKS && settings.mode === 'eip'
+  const s7 = VENDOR_LINKS && settings.mode === 's7'
+  const slmp = VENDOR_LINKS && settings.mode === 'slmp'
+  const ads = VENDOR_LINKS && settings.mode === 'ads'
   /** a part's PLC tag is the PLC's own name for the signal, so nothing is addressed */
   const byName = opcua || eip || ads
-  const guide = GUIDES[settings.mode]
+  const guide = EDITION.guidesUrl === null ? undefined : GUIDES[settings.mode]
 
   /** a numeric setting, refused outside its range (the field then snaps back) */
   const whole = (key: 'port' | 'plcPort' | 'inputBase' | 'outputBase' | 's7Port' | 's7Rack' | 's7Slot' | 'slmpPort' | 'adsPort', min: number, max: number) => (text: string): boolean => {
@@ -377,24 +390,28 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
           <input type="radio" name={`${tid}-mode`} checked={opcua} disabled={locked} onChange={() => update({ mode: 'opcua' })} data-testid={`${tid}-mode-opcua`} />
           {t(M.opcUa)} <span className="ctl-dim">{t(M.opcUaNote)}</span>
         </label>
-        <label className="ctl-ext-field" title={t(M.eipTitle)}>
-          <input type="radio" name={`${tid}-mode`} checked={eip} disabled={locked} onChange={() => update({ mode: 'eip' })} data-testid={`${tid}-mode-eip`} />
-          {t(M.eip)} <span className="ctl-dim">{t(M.eipNote)}</span>
-        </label>
-        <label className="ctl-ext-field" title={t(M.s7Title)}>
-          <input type="radio" name={`${tid}-mode`} checked={s7} disabled={locked} onChange={() => update({ mode: 's7' })} data-testid={`${tid}-mode-s7`} />
-          {/* i18n-ok: protocol name */}
-          S7 PUT/GET <span className="ctl-dim">{t(M.s7Note)}</span>
-        </label>
-        <label className="ctl-ext-field" title={t(M.slmpTitle)}>
-          <input type="radio" name={`${tid}-mode`} checked={slmp} disabled={locked} onChange={() => update({ mode: 'slmp' })} data-testid={`${tid}-mode-slmp`} />
-          {/* i18n-ok: protocol name */}
-          SLMP <span className="ctl-dim">{t(M.slmpNote)}</span>
-        </label>
-        <label className="ctl-ext-field" title={t(M.adsTitle)}>
-          <input type="radio" name={`${tid}-mode`} checked={ads} disabled={locked} onChange={() => update({ mode: 'ads' })} data-testid={`${tid}-mode-ads`} />
-          {t(M.ads)} <span className="ctl-dim">{t(M.adsNote)}</span>
-        </label>
+        {VENDOR_LINKS && (
+          <>
+            <label className="ctl-ext-field" title={t(V.eipTitle)}>
+              <input type="radio" name={`${tid}-mode`} checked={eip} disabled={locked} onChange={() => update({ mode: 'eip' })} data-testid={`${tid}-mode-eip`} />
+              {t(V.eip)} <span className="ctl-dim">{t(V.eipNote)}</span>
+            </label>
+            <label className="ctl-ext-field" title={t(V.s7Title)}>
+              <input type="radio" name={`${tid}-mode`} checked={s7} disabled={locked} onChange={() => update({ mode: 's7' })} data-testid={`${tid}-mode-s7`} />
+              {/* i18n-ok: protocol name */}
+              S7 PUT/GET <span className="ctl-dim">{t(V.s7Note)}</span>
+            </label>
+            <label className="ctl-ext-field" title={t(V.slmpTitle)}>
+              <input type="radio" name={`${tid}-mode`} checked={slmp} disabled={locked} onChange={() => update({ mode: 'slmp' })} data-testid={`${tid}-mode-slmp`} />
+              {/* i18n-ok: protocol name */}
+              SLMP <span className="ctl-dim">{t(V.slmpNote)}</span>
+            </label>
+            <label className="ctl-ext-field" title={t(V.adsTitle)}>
+              <input type="radio" name={`${tid}-mode`} checked={ads} disabled={locked} onChange={() => update({ mode: 'ads' })} data-testid={`${tid}-mode-ads`} />
+              {t(V.ads)} <span className="ctl-dim">{t(V.adsNote)}</span>
+            </label>
+          </>
+        )}
       </div>
       <label className="ctl-ext-field" title={t(M.watchTitle)}>
         <input
@@ -408,7 +425,7 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
       </label>
       {guide && (
         <div className="ctl-dim" data-testid={`${tid}-guide`}>
-          <a href={guide.href} target="_blank" rel="noopener noreferrer">
+          <a href={`${EDITION.guidesUrl}${guide.page}`} target="_blank" rel="noopener noreferrer">
             {t(guide.label)}
           </a>
         </div>
@@ -420,12 +437,12 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
       )}
       {ads && (
         <div className="ctl-dim" data-testid={`${tid}-ads-names`}>
-          {t(M.adsNames)}
+          {t(V.adsNames)}
         </div>
       )}
       {eip && (
         <div className="ctl-dim" data-testid={`${tid}-eip-names`}>
-          {t(M.eipNames)}
+          {t(V.eipNames)}
         </div>
       )}
       {opcua && (
@@ -472,8 +489,8 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
       )}
       {eip && (
         <div className="ctl-ext-row">
-          <label className="ctl-ext-field" title={t(M.eipFamilyTitle)}>
-            {t(M.eipFamily)}
+          <label className="ctl-ext-field" title={t(V.eipFamilyTitle)}>
+            {t(V.eipFamily)}
             <select value={settings.eipFamily} disabled={locked} onChange={(e) => update({ eipFamily: e.target.value === 'micro800' ? 'micro800' : 'logix' })} data-testid={`${tid}-eip-family`}>
               {/* i18n-ok: product family names */}
               <option value="logix">ControlLogix / CompactLogix</option>
@@ -481,8 +498,8 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
               <option value="micro800">Micro800</option>
             </select>
           </label>
-          <label className="ctl-ext-field" title={t(M.eipGatewayTitle)}>
-            {t(M.eipGateway)}
+          <label className="ctl-ext-field" title={t(V.eipGatewayTitle)}>
+            {t(V.eipGateway)}
             <CommitField
               value={settings.eipGateway}
               wide
@@ -496,8 +513,8 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
             />
           </label>
           {settings.eipFamily !== 'micro800' && (
-            <label className="ctl-ext-field" title={t(M.eipPathTitle)}>
-              {t(M.eipPath)}
+            <label className="ctl-ext-field" title={t(V.eipPathTitle)}>
+              {t(V.eipPath)}
               <CommitField
                 value={settings.eipPath}
                 disabled={locked}
@@ -515,7 +532,7 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
       {ads && (
         <>
           <div className="ctl-ext-row">
-            <label className="ctl-ext-field" title={t(M.adsNetIdTitle)}>
+            <label className="ctl-ext-field" title={t(V.adsNetIdTitle)}>
               {/* i18n-ok: the ADS protocol's name for the field */}
               AMS Net ID
               <CommitField
@@ -530,21 +547,21 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
                 testId={`${tid}-ads-netid`}
               />
             </label>
-            <label className="ctl-ext-field" title={t(M.adsPortTitle)}>
+            <label className="ctl-ext-field" title={t(V.adsPortTitle)}>
               {t(M.port)}
               <CommitField value={String(settings.adsPort)} numeric disabled={locked} commit={whole('adsPort', 1, 65535)} testId={`${tid}-ads-port`} />
             </label>
           </div>
           <div className="ctl-dim" data-testid={`${tid}-ads-router`}>
-            {t(M.adsRouter)}
+            {t(V.adsRouter)}
           </div>
         </>
       )}
       {s7 && (
         <>
           <div className="ctl-ext-row">
-            <label className="ctl-ext-field" title={t(M.s7HostTitle)}>
-              {t(M.s7Host)}
+            <label className="ctl-ext-field" title={t(V.s7HostTitle)}>
+              {t(V.s7Host)}
               <CommitField
                 value={settings.s7Host}
                 wide
@@ -557,30 +574,30 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
                 testId={`${tid}-s7-host`}
               />
             </label>
-            <label className="ctl-ext-field" title={t(M.s7PortTitle)}>
+            <label className="ctl-ext-field" title={t(V.s7PortTitle)}>
               {t(M.port)}
               <CommitField value={String(settings.s7Port)} numeric disabled={locked} commit={whole('s7Port', 1, 65535)} testId={`${tid}-s7-port`} />
             </label>
           </div>
           <div className="ctl-ext-row">
-            <label className="ctl-ext-field" title={t(M.s7RackTitle)}>
-              {t(M.s7Rack)}
+            <label className="ctl-ext-field" title={t(V.s7RackTitle)}>
+              {t(V.s7Rack)}
               <CommitField value={String(settings.s7Rack)} numeric disabled={locked} commit={whole('s7Rack', 0, 7)} testId={`${tid}-s7-rack`} />
             </label>
-            <label className="ctl-ext-field" title={t(M.s7SlotTitle)}>
-              {t(M.s7Slot)}
+            <label className="ctl-ext-field" title={t(V.s7SlotTitle)}>
+              {t(V.s7Slot)}
               <CommitField value={String(settings.s7Slot)} numeric disabled={locked} commit={whole('s7Slot', 0, 31)} testId={`${tid}-s7-slot`} />
             </label>
           </div>
           <div className="ctl-dim" data-testid={`${tid}-s7-putget`}>
-            {t(M.s7PutGet)}
+            {t(V.s7PutGet)}
           </div>
         </>
       )}
       {slmp && (
         <>
           <div className="ctl-ext-row">
-            <label className="ctl-ext-field" title={t(M.slmpHostTitle)}>
+            <label className="ctl-ext-field" title={t(V.slmpHostTitle)}>
               {t(M.plcHost)}
               <CommitField
                 value={settings.slmpHost}
@@ -594,20 +611,21 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
                 testId={`${tid}-slmp-host`}
               />
             </label>
-            <label className="ctl-ext-field" title={t(M.slmpPortTitle)}>
+            <label className="ctl-ext-field" title={t(V.slmpPortTitle)}>
               {t(M.port)}
               <CommitField value={String(settings.slmpPort)} numeric disabled={locked} commit={whole('slmpPort', 1, 65535)} testId={`${tid}-slmp-port`} />
             </label>
           </div>
-          <div className="ctl-warn" data-testid={`${tid}-slmp-unsecured`} title={t(M.slmpUnsecuredTitle)}>
-            {t(M.slmpUnsecured)}
+          <div className="ctl-warn" data-testid={`${tid}-slmp-unsecured`} title={t(V.slmpUnsecuredTitle)}>
+            {t(V.slmpUnsecured)}
           </div>
           <div className="ctl-dim" data-testid={`${tid}-slmp-devices`}>
-            {t(M.slmpDevices)}
+            {t(V.slmpDevices)}
           </div>
         </>
       )}
-      {!byName &&
+      {modeAvailable(settings.mode) &&
+        !byName &&
         !s7 &&
         !slmp &&
         (poll ? (
@@ -666,7 +684,7 @@ export function PlcLinkFields({ tid, settings, update, status, parts, running, l
       <div className="ctl-ext-points" data-testid={`${tid}-points`}>
         {points.length === 0 ? (
           <span className="ctl-dim">
-            {t(byName ? (eip ? M.noTagEip : M.noTagByName) : slmp ? M.noAddressSlmp : M.noAddress)}
+            {t(byName ? (eip ? V.noTagEip : M.noTagByName) : slmp ? V.noAddressSlmp : M.noAddress)}
           </span>
         ) : (
           points.map((line) => (

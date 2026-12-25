@@ -5,6 +5,7 @@
 // its own beyond the items it owns outright (roles, parts folder, quit, help links).
 // On the web (no window.oipMenu) getOipMenuApi() returns null and none of it is wired.
 
+import { EDITION } from '../../core/edition'
 
 /** A text edit the shell can do to the focused field: a webContents method of the same name. */
 export type TextEdit = 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'delete' | 'selectAll'
@@ -70,10 +71,10 @@ export const DESKTOP_MAC = getOipMenuApi()?.platform === 'darwin'
  * downloads and offers a restart (apps/desktop/updater.cjs). The site is the fallback for a shell too old to
  * have one.
  */
-export const DESKTOP_UPDATE_URL = 'https://www.openindustryproject.org/'
+export const DESKTOP_UPDATE_URL = EDITION.updateUrl
 
 export function getDesktopUpdate(): void {
   const check = getOipMenuApi()?.checkForUpdates
   if (check) void check()
-  else window.open(DESKTOP_UPDATE_URL, '_blank')
+  else if (DESKTOP_UPDATE_URL) window.open(DESKTOP_UPDATE_URL, '_blank')
 }

@@ -14,6 +14,8 @@
 //   allows deeper hierarchies (`%IX1.2.3`); this engine's rule is the two-level bit form (the one OpenPLC and
 //   MATIEC use), and the others are refused by name.
 
+import { VENDOR_LINKS } from '../edition'
+
 export type IoArea = 'I' | 'Q' | 'M'
 export type IoSize = 'X' | 'B' | 'W' | 'D' | 'L'
 
@@ -45,7 +47,7 @@ export function parseDirectAddress(raw: string): DirectAddress | { error: string
   }
   const m = SHAPE.exec(s)
   // An S7 data block address is often shown with a % in front; here a % tag is an IEC address, so a DB's is written without (core/io/s7Io.ts)
-  if (!m && /^%DB\d+\.DB/i.test(s)) return { error: `'${s}' is a data block address, which is written without the %: ${s.slice(1)} (an S7 link carries it)` }
+  if (VENDOR_LINKS && !m && /^%DB\d+\.DB/i.test(s)) return { error: `'${s}' is a data block address, which is written without the %: ${s.slice(1)} (an S7 link carries it)` }
   if (!m) return { error: `'${s}' is not a direct address; one reads like %IX0.0 (input bit), %QX0.0 (output bit) or %IW0 (input word)` }
   const area = m[1]!.toUpperCase() as IoArea
   const size = (m[2]?.toUpperCase() ?? 'X') as IoSize
