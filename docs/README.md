@@ -8,6 +8,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 
 - [Technical overview](technical-overview.md) - the scene format, physics, parts and command-line tools
 - [Architecture](architecture.md) - one engine, two shells: the portable core and its browser and desktop hosts
+- [Editions](editions.md) - the full and the unbranded version, built from one repository
 - [Part author's guide](part-authoring-guide.md) - writing a custom part against the part SDK
 - [Projects](projects.md) - what a project holds, how it is saved, and how older ones load
 - [Command-line tools](cli.md) - the headless CLIs, PLC oracles and PLC-in-the-loop runs
@@ -26,6 +27,10 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 - [Part libraries](part-libraries.md) - parts published outside the app: the index, signing and submissions
 - [Cargo bodies](cargo-bodies.md) - cargo that declares its own shape: drums that roll, totes that nest
 - [Part sandbox](part-sandbox.md) - how untrusted part code runs
+
+## Control hardware
+
+- [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
 
 ## Snapping and placement
 

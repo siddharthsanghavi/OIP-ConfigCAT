@@ -7,6 +7,7 @@
 // the controller); the attached program's state (ProgramState) is passed where a link reads or hands back
 // ownership, and the store, sim and the injected hosts come in as narrow dependencies (PlcLinkDeps).
 
+import { VENDOR_LINKS } from '../../core/edition'
 import { partsForController } from '../../core/io/controllerTag'
 import type { TagValue } from '../../plc'
 import type { PartInstance } from '../../core/types'
@@ -146,10 +147,10 @@ export function readPlcTags(l: PlcLinkState, ec: PlcLinkDeps): void {
   const { adsHost: ads, eipHost: eip, opcUaHost: ua } = ec
   let reading: PlcTagList
   let read: (m: ExternalPlcModule) => Promise<PlcTagList>
-  if (settings.mode === 'ads' && ads) {
+  if (VENDOR_LINKS && settings.mode === 'ads' && ads) {
     reading = list('ads', adsEndpoint(settings.adsNetId, settings.adsPort))
     read = (m) => m.readAdsTagList(ads, settings.adsNetId, settings.adsPort, mayClose)
-  } else if (settings.mode === 'eip' && eip) {
+  } else if (VENDOR_LINKS && settings.mode === 'eip' && eip) {
     reading = list('eip', eipEndpoint(eipTarget(settings)))
     read = (m) => m.readEipTagList(eip, eipTarget(settings), mayClose)
   } else if (settings.mode === 'opcua' && ua) {
@@ -436,15 +437,15 @@ function openLink(
 ): { session: ExternalPlcLink; points: number } | null {
   if (!ec.plcIoHost) return null
   // Watch only: nothing written to the PLC, every point read from it (externalPlc.ts watchedPoints); Modbus cannot
-  if (m.watchRefusal(settings)) return null
+  if (m.linkRefusal(settings)) return null
   const w = <P extends { dir: 'toPlc' | 'fromPlc' }>(points: P[]): P[] => (settings.watch ? m.watchedPoints(points) : points)
   const host = plcIoForLink(ec.plcIoHost, link)
-  if (settings.mode === 'ads') {
+  if (VENDOR_LINKS && settings.mode === 'ads') {
     if (!ec.adsHost) return null
     const { points, problems } = m.deriveAdsPoints(parts)
     return { session: m.adsLink(adsForLink(ec.adsHost, link), settings.adsNetId, settings.adsPort, w(points), problems, onChange), points: points.length }
   }
-  if (settings.mode === 'eip') {
+  if (VENDOR_LINKS && settings.mode === 'eip') {
     if (!ec.eipHost) return null
     const { points, problems } = m.deriveEipPoints(parts)
     return { session: new m.ExternalPlcEipSession(eipForLink(ec.eipHost, link), eipTarget(settings), w(points), problems, onChange), points: points.length }
@@ -454,11 +455,11 @@ function openLink(
     const { points, problems } = m.deriveOpcUaPoints(parts)
     return { session: new m.ExternalPlcOpcUaSession(opcUaForLink(ec.opcUaHost, link), settings.opcUaEndpoint, w(points), problems, onChange, settings.opcUaBrowseFrom), points: points.length }
   }
-  if (settings.mode === 's7') {
+  if (VENDOR_LINKS && settings.mode === 's7') {
     const { io, problems } = m.deriveS7Io(parts, settings)
     return { session: m.s7Link(host, { ...io, points: w(io.points) }, problems, onChange), points: io.points.length }
   }
-  if (settings.mode === 'slmp') {
+  if (VENDOR_LINKS && settings.mode === 'slmp') {
     const { io, problems } = m.deriveSlmpIo(parts, settings)
     return { session: m.slmpLink(host, { ...io, points: w(io.points) }, problems, onChange), points: io.points.length }
   }
@@ -509,7 +510,7 @@ function attachNamedLinks(l: PlcLinkState, p: ProgramState, ec: PlcLinkDeps, m: 
 /** The default controller's link: the PLC that runs the tags with no controller name, in place of the program here. */
 function attachMainLink(l: PlcLinkState, p: ProgramState, ec: PlcLinkDeps, m: ExternalPlcModule, onChange: () => void): void {
   const s = ec.store.getState()
-  const refused = m.watchRefusal(s.externalPlc)
+  const refused = m.linkRefusal(s.externalPlc)
   if (refused) {
     if (!p.plcAttached) setProgramStatus(p, { ...NO_PROGRAM, warnings: [refused] })
     return
@@ -526,9 +527,9 @@ function attachMainLink(l: PlcLinkState, p: ProgramState, ec: PlcLinkDeps, m: Ex
     warnings: [
       points > 0
         ? `An external PLC runs this project (Controller Properties), so the program here is not attached.`
-        : s.externalPlc.mode === 'opcua' || s.externalPlc.mode === 'eip' || s.externalPlc.mode === 'ads'
-          ? `An external PLC runs this project over ${s.externalPlc.mode === 'eip' ? 'EtherNet/IP' : s.externalPlc.mode === 'ads' ? 'ADS' : 'OPC UA'}, but no part has a PLC tag (the PLC's name for it, like ${s.externalPlc.mode === 'eip' ? 'Eye' : 'MAIN.Eye'}), so it has nothing to read or drive.`
-          : s.externalPlc.mode === 'slmp'
+        : s.externalPlc.mode === 'opcua' || (VENDOR_LINKS && (s.externalPlc.mode === 'eip' || s.externalPlc.mode === 'ads'))
+          ? `An external PLC runs this project over ${VENDOR_LINKS && s.externalPlc.mode === 'eip' ? 'EtherNet/IP' : VENDOR_LINKS && s.externalPlc.mode === 'ads' ? 'ADS' : 'OPC UA'}, but no part has a PLC tag (the PLC's name for it, like ${s.externalPlc.mode === 'eip' ? 'Eye' : 'MAIN.Eye'}), so it has nothing to read or drive.`
+          : VENDOR_LINKS && s.externalPlc.mode === 'slmp'
             ? 'An external PLC runs this project, but no part is wired to a device address (a PLC tag like D100, M10, X1A or Y0), so it has nothing to read or drive.'
             : 'An external PLC runs this project, but no part is wired to an I/O address (a PLC tag like %IX0.0), so it has nothing to read or drive.',
     ],

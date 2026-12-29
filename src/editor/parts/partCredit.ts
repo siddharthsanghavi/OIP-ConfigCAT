@@ -11,7 +11,7 @@ export function partCreditLine(pkg: Pick<PartPackage, 'id' | 'credit'> | undefin
   const c = pkg.credit
   if (c) {
     // a credit can come from any part file, so only links to where publishers live are followed
-    const url = c.url && (/^https:\/\/github\.com\/[A-Za-z0-9-]+$/.test(c.url) || c.url === PROJECT_CREDIT_URL) ? c.url : undefined
+    const url = c.url && (/^https:\/\/github\.com\/[A-Za-z0-9-]+$/.test(c.url) || (PROJECT_CREDIT_URL !== undefined && c.url === PROJECT_CREDIT_URL)) ? c.url : undefined
     return { ...(c.by ? { by: c.by } : {}), from: c.library, ...(url ? { url } : {}) }
   }
   return null

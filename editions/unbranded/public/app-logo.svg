@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 296.98">
+  <g transform="translate(40 52) scale(2)">
+    <path fill="#8fb3d9" d="M48 8 84 28 48 48 12 28Z" />
+    <path fill="#5b84b1" d="M12 28 48 48 48 88 12 68Z" />
+    <path fill="#3d618a" d="M84 28 48 48 48 88 84 68Z" />
+  </g>
+  <text x="262" y="180" font-family="system-ui, 'Segoe UI', Roboto, sans-serif" font-size="104" font-weight="600" fill="#d7dde5" textLength="540" lengthAdjust="spacingAndGlyphs">Workbench</text>
+</svg>

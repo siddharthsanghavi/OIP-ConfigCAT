@@ -126,6 +126,10 @@ jobs:
         # Also where the ASSET BUDGET is enforced (scripts/optimize-assets.mjs fails the build when
         # the payload grows past it) — on the commit, rather than only at deploy time.
         run: npm run build
+      - name: Unbranded build has no product or vendor name in it
+        # The other version this repository builds (docs/editions.md), into dist-unbranded/. Ends with
+        # scripts/check-brand.mjs, which reads the built files.
+        run: npm run build:unbranded
       - name: First-load gate
         # Throttled prod-build load through the local edge server (e2e/_edge-server.mjs, which
         # replays public/_headers and public/_redirects as Cloudflare Pages serves them): asserts the building is complete when

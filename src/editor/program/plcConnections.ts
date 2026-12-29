@@ -3,6 +3,7 @@
 // in the document. It is the name in a part's tag field, the one the Inspector's Comms group shows, with the controller's
 // name in front for a named controller (`Cell2::MAIN.Extend`, core/io/controllerTag.ts).
 
+import { VENDOR_LINKS } from '../../core/edition'
 import { controllerTag, splitControllerTag } from '../../core/io/controllerTag'
 import { eipTarget } from '../../core/io/eipTarget'
 import type { EipTarget } from '../../core/io/eipTarget'
@@ -34,8 +35,8 @@ export interface ConnectableController {
 
 /** Where a PLC link's variables come from, or null for one that reads addresses, not names (Modbus, S7, SLMP). */
 export function linkSource(link: PlcLinkSettings): VariableSource | null {
-  if (link.mode === 'ads') return { kind: 'ads', netId: link.adsNetId, port: link.adsPort }
-  if (link.mode === 'eip') return { kind: 'eip', ...eipTarget(link) }
+  if (VENDOR_LINKS && link.mode === 'ads') return { kind: 'ads', netId: link.adsNetId, port: link.adsPort }
+  if (VENDOR_LINKS && link.mode === 'eip') return { kind: 'eip', ...eipTarget(link) }
   if (link.mode === 'opcua') return { kind: 'opcua', endpoint: link.opcUaEndpoint, from: link.opcUaBrowseFrom }
   return null
 }

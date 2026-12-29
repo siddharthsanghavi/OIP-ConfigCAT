@@ -1,3 +1,4 @@
+import { EDITION } from '../../core/edition'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { onModelLoadProgress, whenAssetsQuiet, whenBuildingReady } from '../../render/gltf'
 import { getLoadStage, signalCoverHidden, subscribeLoadStage, whenScenePainted } from '../../render/renderReady'
@@ -130,8 +131,7 @@ export function ViewportLoadingCover() {
       aria-live="polite"
       aria-hidden={!covered}
     >
-      {/* i18n-ok: the product's name */}
-      <img className="viewport-cover-logo" src="/oip-logo.svg" alt="Open Industry Project" />
+      <img className="viewport-cover-logo" src={EDITION.logo} alt={EDITION.name} />
       <div className="viewport-cover-status">
         {ready && swapping ? (
           t(M.scene)

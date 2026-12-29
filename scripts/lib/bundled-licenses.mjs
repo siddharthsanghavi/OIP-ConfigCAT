@@ -442,11 +442,11 @@ function workboxEntries(outDir) {
   return entries
 }
 
-/** `{ emit: true }` on the page build (writes the file), plain on `worker.plugins` (only collects). */
-export function bundledLicenses({ emit = false } = {}) {
+/** `{ emit: true, name }` on the page build (writes the file, headed with the app's name), plain on `worker.plugins` (only collects). */
+export function bundledLicenses({ emit = false, name = 'Open Industry Project' } = {}) {
   let outDir = null
   let pageEntries = null
-  const title = 'Open Industry Project - license texts of the third-party code in this build'
+  const title = `${name} - license texts of the third-party code in this build`
   return {
     name: 'oip-bundled-licenses',
     apply: 'build',

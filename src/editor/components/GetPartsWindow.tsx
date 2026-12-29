@@ -10,6 +10,7 @@
 // a part opens Publish to Part Library (components/PublishPartDialog.tsx) for the selected part, or the project's only
 // part of its own, or lets the user choose one.
 
+import { EDITION, PUBLISHING } from '../../core/edition'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { createPortal } from 'react-dom'
@@ -63,7 +64,7 @@ const M = defineMessages('getParts', {
   publisher: 'Publisher',
   moreFrom: 'More from {publisher} ({count})',
   library: 'Library',
-  signed: '{library} · signed by Open Industry Project',
+  signed: '{library} · signed by {name}',
   newerNeedsApp: 'A newer version needs a newer version of the app (Part SDK level {sdk}; this app has {app}).',
   downloadFailed: 'It could not be downloaded: {error}',
   needsNewerApp: 'Needs a newer version of the app',
@@ -368,7 +369,7 @@ export function GetPartsWindow({ store, state, onClose, onPublish }: Props): Rea
             })()}
           <dt>{t(M.library)}</dt>
           <dd title={l.url}>
-            {l.signed ? t(M.signed, { library }) : library}
+            {l.signed ? t(M.signed, { library, name: EDITION.name }) : library}
           </dd>
         </dl>
         {newer && <p className="getparts-note">{t(M.newerNeedsApp, { sdk: newer.sdk, app: PART_SDK_LEVEL })}</p>}
@@ -481,8 +482,8 @@ export function GetPartsWindow({ store, state, onClose, onPublish }: Props): Rea
                 {t(M.addLibrary)}
               </button>
             )}
-            <div className="getparts-section getparts-publish-head">{t(M.yourParts)}</div>
-            {publishButton}
+            {PUBLISHING && <div className="getparts-section getparts-publish-head">{t(M.yourParts)}</div>}
+            {PUBLISHING && publishButton}
             {picking && (
               <div className="getparts-pick" data-testid="get-parts-publish-pick">
                 {ownParts.length === 0 ? (

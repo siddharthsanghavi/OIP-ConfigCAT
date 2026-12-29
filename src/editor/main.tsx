@@ -1,6 +1,7 @@
 // First: part code (geometry, idle Use) runs in this realm, so it locks down before anything else runs
 // (core/lockdownBoot.ts, docs/part-sandbox.md)
 import '../core/lockdownBoot'
+import { EDITION } from '../core/edition'
 import { moduleKey, type ProjectModule } from '../core/project/projectModule'
 import { lazy, Suspense } from 'react'
 import { AddToProjectHost } from './components/AddToProjectHost'
@@ -388,7 +389,7 @@ async function bootRoom(resolved: ResolvedRoom, seedHere: SeedKind | null = null
   if (otherServer && otherServer !== defaultCollabUrl()) {
     store.showSaveNotice(
       'This shared project is on another server',
-      `This shared project is kept on ${new URL(otherServer).host}, not on the Open Industry Project's server. What you do in it goes there. If you did not expect that, close this tab.`,
+      `This shared project is kept on ${new URL(otherServer).host}, not on ${EDITION.name}'s server. What you do in it goes there. If you did not expect that, close this tab.`,
       undefined,
       { stay: true },
     )

@@ -8,15 +8,14 @@
 //     every deploy carries, so no request is made for the list; each can be switched off in Settings
 //   - the viewer's own libraries, added in Settings (another publisher's library, a self-hosted mirror)
 
+import { EDITION } from '../../core/edition'
+
 /**
  * The project's own libraries and the listed library of other publishers' parts (Community, built from the parts
  * repository), shown to everyone unless switched off. Structure is left out: it repeats parts the app ships, so Get
  * parts would offer what the Parts dock already has.
  */
-export const OFFICIAL_PART_LIBRARIES: readonly string[] = [
-  'https://parts.openindustryproject.org/oip.containers/index.json',
-  'https://parts.openindustryproject.org/oip.community/index.json',
-]
+export const OFFICIAL_PART_LIBRARIES: readonly string[] = EDITION.partLibraries
 
 const LIBRARIES_KEY = 'oip-web/part-libraries'
 const OFF_KEY = 'oip-web/part-libraries-off'

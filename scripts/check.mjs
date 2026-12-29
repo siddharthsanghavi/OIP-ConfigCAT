@@ -41,7 +41,7 @@ if (!quick) {
   steps.push(['collab server tests', `${serverInstall}npm test`, 'server'])
 }
 /** run after every step above has finished, one at a time */
-const lastSteps = quick ? [] : [['production build and size budgets', 'npm run build']]
+const lastSteps = quick ? [] : [['production build and size budgets', 'npm run build'], ['unbranded build has no names in it', 'npm run build:unbranded']]
 
 // piped output is not a terminal, so keep the colours a terminal would have shown
 const env = process.stdout.isTTY ? { ...process.env, FORCE_COLOR: '1' } : process.env

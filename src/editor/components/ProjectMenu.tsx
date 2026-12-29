@@ -1,3 +1,4 @@
+import { EDITION } from '../../core/edition'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ownSharedProject } from '../project/sharedProject'
@@ -73,7 +74,7 @@ const HINTS: Record<string, MessageId> = {
   'file.openDemo': M.hintDemo,
 }
 // i18n-ok: file extensions
-const HINT_PARAMS = { oip: '.oip', json: '.json' }
+const HINT_PARAMS = { oip: EDITION.projectExt, json: '.json' }
 
 // Save is the project save (editor/project/saveProject.ts). Its hint names a chord, so it is built at render from
 // the active keymap rather than typed in (keyHint.ts).

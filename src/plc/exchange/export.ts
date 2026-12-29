@@ -16,6 +16,7 @@
 // and task scheduling all differ per vendor, so nothing vendor-specific is baked into the program
 // and each target's shell is synthesised here. See docs/st-conformance.md.
 
+import { EDITION } from '../../core/edition'
 import { declaredName } from '../document'
 import { canonicalSyntax, controllerBody, declaredLibraryName, renderIecText, splitLibrary } from './exportText'
 import { expandBits } from '../bits'
@@ -57,7 +58,7 @@ export interface ExportResult {
 const DEFAULTS = {
   programName: 'Main',
   projectName: 'Untitled',
-  companyName: 'Open Industry Project',
+  companyName: EDITION.name,
   timestamp: '1970-01-01T00:00:00',
   scanMs: 100,
 }
@@ -167,7 +168,7 @@ function addDataInfoXml(kinds: ReadonlySet<OipKind>, indent: string): string[] {
   return [
     `${indent}<addDataInfo>`,
     ...[...kinds].flatMap((k) => [
-      `${indent}  <info name="${OIP_XML}/${k}" version="1.0" vendor="http://www.openindustryproject.org">`,
+      `${indent}  <info name="${OIP_XML}/${k}" version="1.0" vendor="${EDITION.xmlVendor}">`,
       `${indent}    <description><xhtml:p>${esc(OIP_KINDS[k])}</xhtml:p></description>`,
       `${indent}  </info>`,
     ]),

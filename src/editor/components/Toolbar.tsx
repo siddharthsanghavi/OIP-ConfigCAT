@@ -1,3 +1,4 @@
+import { EDITION } from '../../core/edition'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { PresenceStack } from './PresenceStack'
 import { DEMO_SCENE_NAME } from '../demo/demoScenes'
@@ -8,7 +9,7 @@ import { partSandboxActive } from '../../core/parts/partSandbox'
 import { enterRoomInPlace } from '../roomEntry'
 import { mintOwnerToken, noteSharedProject, ownSharedProject, setSpotlight, stopSharing } from '../project/sharedProject'
 import { currentDocumentId } from '../project/documentStore'
-import { collabUrl, onOtherCollabServer, SERVER_PARAM, shareableLink } from '../../collab/collabServer'
+import { collabUrl, collabAvailable, onOtherCollabServer, SERVER_PARAM, shareableLink } from '../../collab/collabServer'
 import { keymapRev, subscribeKeymap } from '../../core/keymap'
 import { commandChord, commandEnabled, getCommand, runCommand, SIM_SPEEDS } from '../commands'
 import { DESKTOP_MAC, DESKTOP_SHELL, getOipMenuApi } from '../desktop/desktopMenuBridge'
@@ -140,7 +141,7 @@ const M = defineMessages('toolbar', {
   projectTutorial: 'Tutorial: {title}',
   openDesktopRoom: 'Opens this shared project in the desktop app',
   openDesktopCopy: 'Opens a copy of this project in the desktop app; this browser keeps its own',
-  github: 'Open Industry Project on GitHub',
+  github: '{name} on GitHub',
 })
 
 /** a command's label, through the seam (commands.ts) */
@@ -163,8 +164,6 @@ function withCommandKey(label: string, id: string): string {
   const chord = cmd ? commandChord(cmd) : ''
   return chord ? t(M.withChord, { label, chord }) : label
 }
-
-const GITHUB_URL = 'https://github.com/Open-Industry-Project/Open-Industry-Project'
 
 interface ToolbarProps {
   store: EditorStore
@@ -357,9 +356,9 @@ export function Toolbar({ store, state, controller }: ToolbarProps) {
             makes every surface match. The desktop shell hid the OS title bar to win back a row, so there
             the mark doubles as the menu button, the way a Windows app with no menu bar puts its
             icon top-left; macOS keeps its screen menu bar, so it shows nothing at all. The img is
-            decorative. oip-icon.svg is the mark as true vector; the old oip-mark.svg was a TRACED 16px
+            decorative. The icon is the mark as true vector; the old oip-mark.svg was a TRACED 16px
             bitmap, so at the 24px this renders at it was an upscale of a blurry downscale. */}
-        {!DESKTOP_SHELL && <img className="toolbar-logo" src="/oip-icon.svg" alt="" aria-hidden="true" />}
+        {!DESKTOP_SHELL && <img className="toolbar-logo" src={EDITION.icon} alt="" aria-hidden="true" />}
         {/* The caret is the project menu's own: a bare mark read as branding, and people did not find the
             menu behind it. Menu names in the row were measured instead: the six take 300px
             and only fit at 1520px and up, a width most laptops never reach at their usual display scaling. */}
@@ -375,7 +374,7 @@ export function Toolbar({ store, state, controller }: ToolbarProps) {
             onMouseDown={(e) => e.preventDefault()}
             onClick={openAppMenu}
           >
-            <img className="toolbar-logo" src="/oip-icon.svg" alt="" aria-hidden="true" />
+            <img className="toolbar-logo" src={EDITION.icon} alt="" aria-hidden="true" />
             <ChevronIcon dir="down" size={12} />
           </button>
         )}
@@ -535,7 +534,7 @@ export function Toolbar({ store, state, controller }: ToolbarProps) {
             </div>
           )}
         </div>
-        {!state.readOnly && (
+        {!state.readOnly && collabAvailable() && (
           <div className="share-wrap" ref={shareRef}>
             <button
               ref={shareButtonRef}
@@ -769,7 +768,7 @@ export function Toolbar({ store, state, controller }: ToolbarProps) {
                   </button>
                 ))}
               {/* the browser's way into the installed app (desktopLink.ts); in a room it opens that room */}
-              {!DESKTOP_SHELL && (
+              {!DESKTOP_SHELL && getCommand('help.openInDesktop') && (
                 <button
                   className="help-item"
                   role="menuitem"
@@ -783,21 +782,25 @@ export function Toolbar({ store, state, controller }: ToolbarProps) {
                   <span className="help-item-label">{getCommand('help.openInDesktop')?.label}</span>
                 </button>
               )}
-              <div className="help-sep" role="separator" />
-              {/* Names a destination, not a surface: this row renders in the desktop app too, where "the
-                  desktop version" read as a link to the thing you are already running. */}
-              <a
-                className="help-item"
-                role="menuitem"
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeHelp}
-              >
-                <GitHubIcon />
-                <span className="help-item-label">{t(M.github)}</span>
-                <ExternalLinkIcon />
-              </a>
+              {EDITION.sourceUrl !== null && (
+                <>
+                  <div className="help-sep" role="separator" />
+                  {/* Names a destination, not a surface: this row renders in the desktop app too, where "the
+                      desktop version" read as a link to the thing you are already running. */}
+                  <a
+                    className="help-item"
+                    role="menuitem"
+                    href={EDITION.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeHelp}
+                  >
+                    <GitHubIcon />
+                    <span className="help-item-label">{t(M.github, { name: EDITION.name })}</span>
+                    <ExternalLinkIcon />
+                  </a>
+                </>
+              )}
             </div>
           )}
         </div>

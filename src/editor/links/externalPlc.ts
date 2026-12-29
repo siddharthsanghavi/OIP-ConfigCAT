@@ -7,11 +7,9 @@
 //   ExternalPlcSession        the simulator serves (plc/link/modbusServer.ts) and the PLC's master polls it
 //   ExternalPlcClientSession  the simulator polls the PLC's Modbus server (plc/link/modbusClient.ts)
 //   ExternalPlcOpcUaSession   tags read/written by name on the PLC's OPC UA server (core/io/opcUa.ts)
-//   ExternalPlcEipSession     a Logix controller's tags over EtherNet/IP, by name (core/io/eip.ts; libplctag)
-//   ExternalPlcS7Session      an S7-1200/1500 CPU's memory over PUT/GET, at the scene's addresses
-//                             (core/io/s7Io.ts, plc/link/s7Client.ts; editor/links/s7Link.ts, loaded on Play as a DeferredLink)
-//   ExternalPlcSlmpSession    a MELSEC CPU's devices over SLMP, at the scene's addresses
-//                             (core/io/slmpIo.ts, plc/link/slmpClient.ts; editor/links/slmpLink.ts, loaded on Play as a DeferredLink)
+//
+// The links that speak one PLC vendor's protocol (EtherNet/IP, S7, SLMP, ADS) are in vendorLinks.ts, which the unbranded
+// build leaves out (core/edition.ts).
 //
 // Each sim frame, the parts' tag writes become the PLC's inputs and what the PLC wrote goes to
 // SimClient.setTags for the parts' next step.
@@ -23,19 +21,12 @@
 // The socket is the desktop shell's (apps/desktop/plcIo.cjs); in a browser tab the host is null and the
 // mode is not offered. Tests pass their own host.
 
+import { VENDOR_LINKS } from '../../core/edition'
 import { canWatch } from '../../core/scene/scenePlcs'
 import { clientDrivenTags, externalDrivenTags, modbusClientFromTags, modbusServerFromTags, registerImagePointWhere, registerWords } from '../../core/io/externalIo'
 import type { ClientIoPoint, ExternalIo, ExternalIoPoint, ModbusClientIo, TagSignal } from '../../core/io/externalIo'
-import { bindEipPoint, cipTypeName, eipListingFailure, eipNothingAnswered, eipPointsFromTags, eipStatusMessage, eipTagNames, eipUnreachable, eipVariableGroups, fromEipValue, toEipValue } from '../../core/io/eip'
-import type { EipBinding, EipPoint, EipTarget } from '../../core/io/eip'
 import { bindOpcUaPoints, builtinName, discoveryServerMessage, fromOpcUaValue, isOpcUaNodeId, matchOpcUaTag, opcUaBrowseRoot, opcUaPointsFromTags, opcUaTagNames, opcUaVariableGroups, toOpcUaValue } from '../../core/io/opcUa'
 import type { OpcUaBinding, OpcUaBrowseRoot, OpcUaPoint, OpcUaVariable } from '../../core/io/opcUa'
-import { adsPointsFromTags, adsRouteText, adsSymbolGroups, adsTagNames } from '../../core/io/ads'
-import type { AdsBinding, AdsPoint } from '../../core/io/ads'
-import { describeS7Point, s7ClientFromTags, s7DrivenTags, s7Endpoint } from '../../core/io/s7Io'
-import type { S7ClientIo } from '../../core/io/s7Io'
-import { describeSlmpPoint, slmpClientFromTags, slmpDrivenTags, slmpEndpoint } from '../../core/io/slmpIo'
-import type { SlmpClientIo } from '../../core/io/slmpIo'
 import type { PartInstance } from '../../core/types'
 import { ModbusClientStream, ModbusPoller } from '../../plc/link/modbusClient'
 import { describeStats, ModbusServerIo } from '../../plc/link/modbusServer'
@@ -47,8 +38,10 @@ import { CLIENT_ANSWER_MS, CLIENT_POLL_MS, CLIENT_RETRY_MS, NamedLink, NOT_CONNE
 
 export { CLIENT_ANSWER_MS, CLIENT_POLL_MS, CLIENT_RETRY_MS, POLL_TIMEOUT_MS }
 export * from './externalPlcStatus'
-import { adsEndpoint, eipEndpoint, EXTERNAL_PLC_OFF } from './externalPlcStatus'
-import type { AdsHost, EipHost, ExternalPlcLink, ExternalPlcStatus, OpcUaHost, PlcIoHost, PlcTagList } from './externalPlcStatus'
+export * from './vendorLinks'
+import { plannedVendorLink } from './vendorLinks'
+import { modeAvailable } from './externalPlcStatus'
+import type { ExternalPlcLink, ExternalPlcStatus, OpcUaHost, PlcIoHost, PlcTagList } from './externalPlcStatus'
 
 export type { ExternalPlcSettings } from '../store/storePrefs'
 
@@ -80,30 +73,6 @@ export function deriveClientIo(parts: readonly PartInstance[], settings: Pick<Ex
   return { io: derived.io, problems: [...scene.problems, ...derived.problems.map((p) => `${p.tag}: ${p.message}`)] }
 }
 
-/**
- * The table a scene makes for an S7 CPU: every %I, %Q and %M address, and every data block address, at its own bytes (core/io/s7Io.ts). Each
- * tag carries how many parts write it, which is what decides an M tag's direction.
- */
-export function deriveS7Io(parts: readonly PartInstance[], settings: Pick<ExternalPlcSettings, 's7Host' | 's7Port' | 's7Rack' | 's7Slot'>): { io: S7ClientIo; problems: string[] } {
-  const wiring = checkWiring(parts as Parameters<typeof checkWiring>[0])
-  const tags = wiring.tags.map((t) => ({ name: t.name, type: t.type, writers: t.writers.length }))
-  const derived = s7ClientFromTags({ host: settings.s7Host, port: settings.s7Port, rack: settings.s7Rack, slot: settings.s7Slot }, tags)
-  const problems = wiring.problems.filter((p) => p.kind === 'address').map((p) => p.message)
-  return { io: derived.io, problems: [...problems, ...derived.problems.map((p) => `${p.tag}: ${p.message}`)] }
-}
-
-/**
- * The table a scene makes for a MELSEC CPU over SLMP: every X, Y, M and D tag at its device (core/io/slmpIo.ts).
- * Each tag carries how many parts write it, which is what decides a Y, M or D tag's direction.
- */
-export function deriveSlmpIo(parts: readonly PartInstance[], settings: Pick<ExternalPlcSettings, 'slmpHost' | 'slmpPort'>): { io: SlmpClientIo; problems: string[] } {
-  const wiring = checkWiring(parts as Parameters<typeof checkWiring>[0])
-  const tags = wiring.tags.map((t) => ({ name: t.name, type: t.type, writers: t.writers.length }))
-  const derived = slmpClientFromTags({ host: settings.slmpHost, port: settings.slmpPort }, tags)
-  const problems = wiring.problems.filter((p) => p.kind === 'address').map((p) => p.message)
-  return { io: derived.io, problems: [...problems, ...derived.problems.map((p) => `${p.tag}: ${p.message}`)] }
-}
-
 /** The tags a scene carries over OPC UA: every tag a part is wired to by name, written or read by the PLC. */
 export function deriveOpcUaPoints(parts: readonly PartInstance[]): { points: OpcUaPoint[]; problems: string[] } {
   const wiring = checkWiring(parts as Parameters<typeof checkWiring>[0])
@@ -131,30 +100,6 @@ function elementRefusal(b: OpcUaBinding, status: string, what: 'write' | 'read')
   return null
 }
 
-/** The tags a scene carries over EtherNet/IP: every tag a part is wired to by name, written or read by the controller. */
-export function deriveEipPoints(parts: readonly PartInstance[]): { points: EipPoint[]; problems: string[] } {
-  const wiring = checkWiring(parts as Parameters<typeof checkWiring>[0])
-  return eipPointsFromTags(wiring.tags)
-}
-
-/** "Eye  written to the PLC  BOOL": an EtherNet/IP point, with the controller's own type once it has answered. */
-export function describeEipPoint(p: EipPoint | EipBinding): string {
-  const type = 'cip' in p ? `${cipTypeName(p.cip)}${p.bit ? ' bit' : ''}` : p.type
-  return `${p.tag}  ${p.dir === 'toPlc' ? 'written to the PLC' : 'read from the PLC'}${type ? `  ${type}` : ''}`
-}
-
-/** The tags a scene carries over ADS: every tag a part is wired to by name, written or read by the PLC. */
-export function deriveAdsPoints(parts: readonly PartInstance[]): { points: AdsPoint[]; problems: string[] } {
-  const wiring = checkWiring(parts as Parameters<typeof checkWiring>[0])
-  return adsPointsFromTags(wiring.tags)
-}
-
-/** "MAIN.Eye  written to the PLC  BOOL": an ADS point, with the runtime's own type once it has answered. */
-export function describeAdsPoint(p: AdsPoint | AdsBinding): string {
-  const type = 'typeName' in p ? p.typeName : p.type
-  return `${p.tag}  ${p.dir === 'toPlc' ? 'written to the PLC' : 'read from the PLC'}${type ? `  ${type}` : ''}`
-}
-
 /**
  * Watch only (ScenePlc.watch): every point read from the PLC, the ones parts write included, and none written. A
  * sensor's tag is then the PLC's, so a part that shows what drives its tag (ctx.tagDriven) shows the real one.
@@ -166,33 +111,25 @@ export function watchedPoints<P extends { dir: 'toPlc' | 'fromPlc' }>(points: re
 /** Why a link cannot watch, or null when it can: over Modbus the simulator cannot read what it would write. */
 export function watchRefusal(settings: Pick<PlcLinkSettings, 'mode' | 'watch'>): string | null {
   if (!settings.watch || canWatch(settings.mode)) return null
-  return "Watch only does not work over Modbus, where the simulator cannot read the PLC's inputs, so nothing is connected. Choose OPC UA, EtherNet/IP, S7, SLMP or ADS to watch this PLC."
+  return `Watch only does not work over Modbus, where the simulator cannot read the PLC's inputs, so nothing is connected. Choose ${VENDOR_LINKS ? 'OPC UA, EtherNet/IP, S7, SLMP or ADS' : 'OPC UA'} to watch this PLC.`
+}
+
+/** Why Play cannot open a link with these settings, or null when it can. */
+export function linkRefusal(settings: Pick<PlcLinkSettings, 'mode' | 'watch'>): string | null {
+  if (!modeAvailable(settings.mode)) return 'This project reaches its PLC over a protocol this version of the app does not have, so nothing is connected. Choose Modbus TCP or OPC UA instead.'
+  return watchRefusal(settings)
 }
 
 /** What Play would carry with these settings, as the dock lists it before Play. */
 export function plannedLink(parts: readonly PartInstance[], settings: PlcLinkSettings): { points: string[]; problems: string[] } {
-  const refused = watchRefusal(settings)
+  const refused = linkRefusal(settings)
   if (refused) return { points: [], problems: [refused] }
   const w = <P extends { dir: 'toPlc' | 'fromPlc' }>(points: P[]): P[] => (settings.watch ? watchedPoints(points) : points)
-  if (settings.mode === 'ads') {
-    const { points, problems } = deriveAdsPoints(parts)
-    return { points: w(points).map(describeAdsPoint), problems }
-  }
-  if (settings.mode === 'eip') {
-    const { points, problems } = deriveEipPoints(parts)
-    return { points: w(points).map(describeEipPoint), problems }
-  }
+  const vendor = plannedVendorLink(parts, settings, w)
+  if (vendor) return vendor
   if (settings.mode === 'opcua') {
     const { points, problems } = deriveOpcUaPoints(parts)
     return { points: w(points).map(describeOpcUaPoint), problems }
-  }
-  if (settings.mode === 's7') {
-    const { io, problems } = deriveS7Io(parts, settings)
-    return { points: w(io.points).map(describeS7Point), problems }
-  }
-  if (settings.mode === 'slmp') {
-    const { io, problems } = deriveSlmpIo(parts, settings)
-    return { points: w(io.points).map(describeSlmpPoint), problems }
   }
   if (settings.mode === 'poll') {
     const { io, problems } = deriveClientIo(parts, settings)
@@ -436,43 +373,6 @@ export async function readOpcUaTagList(host: OpcUaHost, endpoint: string, from: 
   }
 }
 
-/**
- * Open, list the runtime's symbol table once and let go: the tag picker's read of a TwinCAT PLC while no run holds the
- * link. It uses the default controller's own link, so a run that starts meanwhile replaces it (the shell closes the
- * old one on open); `mayClose` is asked before closing, so this never closes the run's link.
- */
-export async function readAdsTagList(host: AdsHost, netId: string, port: number, mayClose: () => boolean): Promise<PlcTagList> {
-  const endpoint = adsEndpoint(netId, port)
-  const failed = (error: string): PlcTagList => ({ protocol: 'ads', endpoint, from: [], state: 'failed', names: [], groups: [], variables: [], truncated: false, error })
-  if (!host.symbols) return failed("this version of the desktop app cannot list a PLC's tags")
-  const opened = await host.open({ netId, port })
-  if (opened.error) return failed(opened.error)
-  try {
-    const r = await host.symbols()
-    if (r.error) return failed(r.error)
-    if (r.code) return failed(adsRouteText(r.code, opened.localNetId ?? ''))
-    return { protocol: 'ads', endpoint, from: [], state: 'ready', names: adsTagNames(r.symbols ?? []), groups: adsSymbolGroups(r.symbols ?? []), variables: [], truncated: false, error: null }
-  } finally {
-    if (mayClose()) await host.close()
-  }
-}
-
-/** The same for a Logix controller over EtherNet/IP: its tags and each program's, as libplctag lists them. */
-export async function readEipTagList(host: EipHost, target: EipTarget, mayClose: () => boolean): Promise<PlcTagList> {
-  const endpoint = eipEndpoint(target)
-  const failed = (error: string): PlcTagList => ({ protocol: 'eip', endpoint, from: [], state: 'failed', names: [], groups: [], variables: [], truncated: false, error })
-  if (!host.tags) return failed("this version of the desktop app cannot list a PLC's tags")
-  const opened = await host.open({ ...target })
-  if (opened.error) return failed(opened.error)
-  try {
-    const r = await host.tags()
-    if (r.error) return failed(r.error)
-    if (r.status !== 'ok') return failed(eipListingFailure(r.status ?? 'no status', target.path))
-    return { protocol: 'eip', endpoint, from: [], state: 'ready', names: eipTagNames(r.tags ?? []), groups: eipVariableGroups(r.tags ?? []), variables: [], truncated: false, error: null }
-  } finally {
-    if (mayClose()) await host.close()
-  }
-}
 
 
 export class ExternalPlcOpcUaSession extends NamedLink<OpcUaPoint, OpcUaBinding> {
@@ -629,227 +529,6 @@ export class ExternalPlcOpcUaSession extends NamedLink<OpcUaPoint, OpcUaBinding>
     })
     return this.reading === null || this.closed ? status : { ...status, reading: this.reading }
   }
-}
-
-/**
- * One run's link to a Logix controller over EtherNet/IP: say where it is, ask it for each scene tag once (which is
- * how it says what type it holds), then one cycle every {@link CLIENT_POLL_MS} - write what the parts publish, read
- * what the PLC drives - for as long as the run lasts. Retries, the watchdog and the status read as the other clients'.
- *
- * There is no connection to lose as such: libplctag opens the session, and reopens it, on its own. A controller that
- * stops answering shows as every request of a cycle timing out, which the link takes as the connection being gone:
- * the watchdog trips, and the tags are asked for anew a second later, since a controller that was re-downloaded may
- * hold different ones. Like OPC UA's, this watchdog cannot see a controller in Program mode: its tags still answer,
- * with whatever the program left in them.
- */
-export class ExternalPlcEipSession extends NamedLink<EipPoint, EipBinding> {
-  private opened = false
-
-  constructor(
-    private readonly host: EipHost,
-    readonly target: EipTarget,
-    points: readonly EipPoint[],
-    problems: string[],
-    onChange: () => void,
-    now: () => number = () => Date.now(),
-  ) {
-    super(points, problems, onChange, now)
-  }
-
-  private get endpoint(): string {
-    return eipEndpoint(this.target)
-  }
-
-  protected isOpen(): boolean {
-    return this.opened
-  }
-
-  protected async open(): Promise<'up' | 'retry' | 'failed'> {
-    const { error } = await this.host.open({ ...this.target })
-    if (this.closed) return 'failed'
-    if (error) {
-      // no library, an address the shell refused, a connection the user did not allow: retrying changes none of them
-      this.state = 'failed'
-      this.error = error
-      this.onChange()
-      return 'failed'
-    }
-    this.opened = true
-    return 'up'
-  }
-
-  /** Ask the controller for every tag once. False when it could not be reached (the link then retries). */
-  protected async bind(): Promise<boolean> {
-    const r = this.points.length === 0 ? { error: '', tags: [] } : await this.host.bind({ tags: this.points.map((p) => ({ name: p.tag, bit: p.bit })) })
-    if (this.closed) return false
-    if (r.error || !r.tags) {
-      // the shell holds no link for this window any more: say where the controller is again
-      if (r.error === NOT_CONNECTED) this.opened = false
-      return this.bindFailed(r.error || 'the desktop shell did not answer')
-    }
-    if (r.tags.length > 0 && r.tags.every((t) => eipUnreachable(t.status))) {
-      return this.bindFailed(`nothing answered (${r.tags[0]!.status}): check the address, the path, the controller family, and that the controller is on`)
-    }
-    // every tag refused the way a wrong path also refuses: one sentence about the path, not a missing tag per line.
-    // Retried like silence, since a controller being downloaded answers so too
-    const none = eipNothingAnswered(this.points.map((p) => p.tag), r.tags.map((t) => t.status), this.target.path)
-    if (none) return this.bindFailed(none)
-    const bindings: EipBinding[] = []
-    const problems: string[] = []
-    this.points.forEach((p, i) => {
-      const t = r.tags![i]
-      if (!t || t.status !== 'ok' || t.cip === null) {
-        problems.push(eipStatusMessage(p.tag, t?.status ?? 'no answer'))
-        return
-      }
-      const b = bindEipPoint(p, t.cip)
-      if ('error' in b) problems.push(b.error)
-      else bindings.push(b.binding)
-    })
-    this.bound(bindings, problems)
-    return true
-  }
-
-  protected async cycle(writing: EipBinding[], reading: EipBinding[]): Promise<void> {
-    const r = await this.host.exchange({
-      writes: writing.map((b) => ({ name: b.tag, value: toEipValue(b, this.sim[b.tag]) })),
-      reads: reading.map((b) => b.tag),
-    })
-    if (this.closed) return
-    if (r.error) {
-      if (r.error === NOT_CONNECTED) {
-        this.opened = false
-        this.dropped('the connection to the PLC was lost')
-      } else this.setError(r.error)
-      return
-    }
-    const statuses = [...(r.writes ?? []), ...(r.reads ?? []).map((x) => x.status)]
-    if (statuses.length > 0 && statuses.every(eipUnreachable)) {
-      this.dropped(`the controller stopped answering (${statuses[0]})`)
-      return
-    }
-    const bad = (tag: string, status: string | undefined, what: string): string | null => (status !== undefined && status !== 'ok' ? `${eipStatusMessage(tag, status)} (on ${what})` : null)
-    this.cycled(
-      [...writing.map((b, i) => [b.tag, bad(b.tag, r.writes?.[i], 'write')] as const), ...reading.map((b, i) => [b.tag, bad(b.tag, r.reads?.[i]?.status, 'read')] as const)],
-      reading.flatMap((b, i) => {
-        const got = r.reads?.[i]
-        return got && got.status === 'ok' ? [[b.tag, fromEipValue(b, got.value)] as const] : []
-      }),
-    )
-  }
-
-  /** A bit member is off as false, whatever its integer's type. */
-  protected offValue(p: EipPoint): boolean | number {
-    return p.type === 'BOOL' || p.type === null || p.bit ? false : 0
-  }
-
-  protected async shutdown(): Promise<void> {
-    await this.host.close()
-  }
-
-  status(): ExternalPlcStatus {
-    const bound = this.bindings
-    return this.namedStatus({
-      mode: 'eip',
-      endpoint: this.endpoint,
-      // libplctag holds the session open itself, so a controller that goes quiet "stopped answering" rather than closed anything
-      masters: this.opened && !this.closed ? [this.endpoint] : [],
-      points: this.points.map((p) => describeEipPoint(bound?.find((b) => b.tag === p.tag) ?? p)),
-    })
-  }
-}
-
-/**
- * A link whose code loads on Play rather than with the app: the S7 session (editor/links/s7Link.ts) and the protocol under
- * it are a lazy chunk, since most people never connect to an S7 CPU. What the controller needs at once - the
- * tags the PLC drives, and a status to show - is known from the table without it. Until the code has loaded,
- * the parts' tags are kept for the session's first write and the PLC drives nothing.
- */
-export class DeferredLink implements ExternalPlcLink {
-  private inner: ExternalPlcLink | null = null
-  private closed = false
-  private failed: string | null = null
-  private readonly latest: Record<string, TagValue> = {}
-
-  constructor(
-    readonly driven: string[],
-    private readonly load: () => Promise<ExternalPlcLink>,
-    /** the status to show while the code loads */
-    private readonly before: ExternalPlcStatus,
-  ) {}
-
-  async start(initial: Readonly<Record<string, TagValue>>): Promise<void> {
-    Object.assign(this.latest, initial)
-    let link: ExternalPlcLink
-    try {
-      link = await this.load()
-    } catch (e) {
-      this.failed = `could not load the link: ${e instanceof Error ? e.message : String(e)}`
-      return
-    }
-    if (this.closed) return
-    this.inner = link
-    await link.start(this.latest)
-  }
-
-  exchange(simTags: Readonly<Record<string, TagValue>>): Record<string, number | boolean | string> | null {
-    if (this.inner) return this.inner.exchange(simTags)
-    Object.assign(this.latest, simTags)
-    return null
-  }
-
-  async stop(): Promise<void> {
-    this.closed = true
-    await this.inner?.stop()
-  }
-
-  status(): ExternalPlcStatus {
-    if (this.inner) return this.inner.status()
-    if (this.failed) return { ...this.before, state: 'failed', error: this.failed }
-    return { ...this.before, state: this.closed ? 'off' : 'starting' }
-  }
-}
-
-/** One run's link to an S7 CPU: the S7 session, loaded when the run starts (editor/links/s7Link.ts). */
-export function s7Link(host: PlcIoHost, io: S7ClientIo, problems: string[], onChange: () => void): DeferredLink {
-  const driven = s7DrivenTags(io)
-  return new DeferredLink(driven, async () => new (await import('./s7Link')).ExternalPlcS7Session(host, io, problems, onChange), {
-    ...EXTERNAL_PLC_OFF,
-    mode: 's7',
-    state: 'starting',
-    endpoint: s7Endpoint(io),
-    driven,
-    points: io.points.map(describeS7Point),
-    problems,
-  })
-}
-
-/** One run's link to a MELSEC CPU: the SLMP session, loaded when the run starts (editor/links/slmpLink.ts). */
-export function slmpLink(host: PlcIoHost, io: SlmpClientIo, problems: string[], onChange: () => void): DeferredLink {
-  const driven = slmpDrivenTags(io)
-  return new DeferredLink(driven, async () => new (await import('./slmpLink')).ExternalPlcSlmpSession(host, io, problems, onChange), {
-    ...EXTERNAL_PLC_OFF,
-    mode: 'slmp',
-    state: 'starting',
-    endpoint: slmpEndpoint(io),
-    driven,
-    points: io.points.map(describeSlmpPoint),
-    problems,
-  })
-}
-
-/** One run's link to a TwinCAT runtime: the ADS session, loaded when the run starts (editor/links/adsLink.ts). */
-export function adsLink(host: AdsHost, netId: string, port: number, points: readonly AdsPoint[], problems: string[], onChange: () => void): DeferredLink {
-  const driven = points.filter((p) => p.dir === 'fromPlc').map((p) => p.tag)
-  return new DeferredLink(driven, async () => new (await import('./adsLink')).ExternalPlcAdsSession(host, netId, port, points, problems, onChange), {
-    ...EXTERNAL_PLC_OFF,
-    mode: 'ads',
-    state: 'starting',
-    endpoint: adsEndpoint(netId, port),
-    driven,
-    points: points.map(describeAdsPoint),
-    problems,
-  })
 }
 
 const AREA_WORD = { coil: 'coil', discreteInput: 'discrete input', holdingRegister: 'holding register', inputRegister: 'input register' } as const

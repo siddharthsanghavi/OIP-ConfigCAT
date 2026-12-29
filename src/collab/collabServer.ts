@@ -1,18 +1,18 @@
 // Which collab server a tab talks to (docs/collab.md "Self-hosting"). Kept apart from provider.ts, which loads the
 // collaboration stack, so the toolbar and Settings can read and set it without pulling that into a solo session.
 
-/** the production collab server, which every production build talks to unless VITE_COLLAB_URL says otherwise */
-const PRODUCTION_COLLAB_URL = 'wss://collab.openindustryproject.org'
+import { EDITION } from '../core/edition'
 
 /**
  * The build's collab server; dev falls back to a local server. A production build defaults to the real one rather
  * than to localhost. Only deploy-pages.yml sets VITE_COLLAB_URL, so a desktop installer would otherwise point at
- * ws://localhost:1234, where a browser's Open in Desktop App hand-over (handoff.ts) never arrives.
+ * ws://localhost:1234, where a browser's Open in Desktop App hand-over (handoff.ts) never arrives. '' in a version
+ * that has no server of its own (core/edition.ts): sharing is then off until one is chosen.
  */
 export function defaultCollabUrl(): string {
   const url = import.meta.env.VITE_COLLAB_URL as string | undefined
   if (url && url !== '') return url
-  return import.meta.env.PROD ? PRODUCTION_COLLAB_URL : 'ws://localhost:1234'
+  return import.meta.env.PROD ? (EDITION.collabServer ?? '') : 'ws://localhost:1234'
 }
 
 /** where this computer's own choice of server is kept (Settings > Live editing); unset = the build's */
@@ -71,15 +71,17 @@ export function collabUrl(): string {
   return linkCollabServer() ?? collabServerPref() ?? defaultCollabUrl()
 }
 
-/** the web app, where a link copied in the desktop app has to point: its own oip:// address opens nowhere else */
-const PUBLIC_APP_URL = 'https://www.openindustryproject.org/app/'
-
 /** `link` as someone else can open it: a page served over http(s) keeps its own address, the desktop app's goes to the web app */
 export function shareableLink(link: URL): URL {
-  if (link.protocol === 'http:' || link.protocol === 'https:') return link
-  const out = new URL(PUBLIC_APP_URL)
+  if (link.protocol === 'http:' || link.protocol === 'https:' || EDITION.appUrl === null) return link
+  const out = new URL(EDITION.appUrl)
   out.search = link.search
   return out
+}
+
+/** Whether there is a server to share a project on. */
+export function collabAvailable(): boolean {
+  return collabUrl() !== ''
 }
 
 /** true when this tab talks to a server other than the build's own, which its links must then name */

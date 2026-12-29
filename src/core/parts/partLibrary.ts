@@ -11,6 +11,7 @@
 // before it is used. An index the project publishes carries the project's signature (core/librarySignature.ts), which
 // is what makes it the project's, wherever it is served from.
 
+import { EDITION } from '../edition'
 import type { LibrarySignature } from '../librarySignature'
 import { matchesRecord, originOf, partFingerprint, withOrigin } from './partOrigin'
 import type { SourceStatus } from './partOrigin'
@@ -224,7 +225,7 @@ export function libraryUrl(indexUrl: string, path: string): string {
 }
 
 /** Where the project's own libraries are published. */
-export const FIRST_PARTY_LIBRARY_HOSTS: readonly string[] = ['parts.openindustryproject.org']
+export const FIRST_PARTY_LIBRARY_HOSTS: readonly string[] = EDITION.libraryHosts
 
 /**
  * Is this a first-party library, whose parts are the app's own built-ins moved out of the app? Its parts read as
@@ -280,7 +281,7 @@ export function checkLibraryDownload(version: LibraryVersion, partId: string, by
 }
 
 /** The site the project's own libraries credit. */
-export const PROJECT_CREDIT_URL = 'https://www.openindustryproject.org'
+export const PROJECT_CREDIT_URL = EDITION.credit?.url
 
 /** The name a listed part is published under: its namespace's name, or the GitHub account that submitted it. */
 export function publisherName(part: Pick<LibraryPart, 'publisher' | 'publishedAs'>): string | undefined {
@@ -313,7 +314,7 @@ export function libraryCredit(
     const url = publisherUrl(part, signed)
     return { by, library: index.name, ...(url ? { url } : {}) }
   }
-  if (firstParty) return { by: 'Open Industry Project', library: index.name, url: PROJECT_CREDIT_URL }
+  if (firstParty && EDITION.credit) return { by: EDITION.credit.by, library: index.name, url: EDITION.credit.url }
   return { library: index.name }
 }
 

@@ -72,7 +72,7 @@ const rotateXZRedefinition = {
 export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { ignores: ['dist/**', '.types/**', 'node_modules/**', '**/*.d.ts'] },
+  { ignores: ['dist/**', 'dist-unbranded/**', '.types/**', 'node_modules/**', '**/*.d.ts'] },
   {
     // A part script kept as a test fixture (src/sim/fixtures/<part>/behavior.js) runs in the part sandbox, which hands
     // it `definePart` as its one global (core/parts/partScript.ts). Linted as a script, with that global declared.

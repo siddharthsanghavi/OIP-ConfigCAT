@@ -1,3 +1,4 @@
+import { EDITION } from '../../core/edition'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { commandEnabled, runCommand } from '../commands'
 import { DEMO_SCENE_NAME } from '../demo/demoScenes'
@@ -242,8 +243,8 @@ export function ProjectsOverlay({ store, state, onClose }: { store: EditorStore;
             ? t(M.introDesktop)
             : supported
               ? t(M.introBrowser)
-              : // i18n-ok: file extension
-                t(M.introSingle, { ext: '.oip' })}
+              :
+                t(M.introSingle, { ext: EDITION.projectExt })}
         </p>
 
         {error !== null && <p className="projects-error">{error}</p>}

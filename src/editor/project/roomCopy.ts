@@ -14,6 +14,7 @@
 // joining. So that is what gets filed as the outgoing document, read fresh from storage, before the copy takes
 // its place.
 
+import { EDITION } from '../../core/edition'
 import { serializeProject } from '../../core/project/project'
 import type { ProjectJSON } from '../../core/project/project'
 import { createDocument, supportsDocumentLibrary } from './documentStore'
@@ -54,7 +55,7 @@ function takeOutRefusal(store: EditorStore, stoppable: boolean): string | null {
 export async function copyRoomToProjects(store: EditorStore, controller?: Pick<EditorController, 'leaveForSceneSwap'> | null): Promise<string | null> {
   const refused = takeOutRefusal(store, !!controller)
   if (refused !== null) return refused
-  if (!supportsDocumentLibrary()) return 'This browser cannot store projects. Export Project (.oip) makes a copy you can import after leaving the room.'
+  if (!supportsDocumentLibrary()) return `This browser cannot store projects. Export Project (${EDITION.projectExt}) makes a copy you can import after leaving the room.`
   // the page goes to the copy, which ends the run anyway: it is stopped once nothing else refuses, and the copy
   // taken of the project as it is with no run
   controller?.leaveForSceneSwap()

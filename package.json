@@ -68,6 +68,8 @@
     "smoke-prod": "node scripts/smoke-prod.mjs",
     "edge-bench": "node scripts/edge-bench.mjs",
     "typecheck": "tsc -b",
+    "build:unbranded": "node scripts/build-unbranded.mjs",
+    "check-brand": "node scripts/check-brand.mjs",
     "check": "node scripts/check.mjs",
     "test": "vitest run",
     "st-oracle": "node scripts/oracle-matiec.mjs",

@@ -5,6 +5,7 @@
 //   parts/<id>/description.txt                          what Get parts shows
 //   parts/<id>/thumbnail.webp                           the card picture, as the app rendered it
 
+import { EDITION } from '../../core/edition'
 import { partFolderFiles } from '../../core/parts/partArchive'
 import type { PartPackage } from '../../core/parts/partPackage'
 import { partFingerprint } from '../../core/parts/partOrigin'
@@ -47,7 +48,7 @@ export function pullRequestText(pkg: PartPackage, opts: { description: string; u
       '',
       `- [x] ${RIGHTS_LINE}`,
       '',
-      'Sent from the Open Industry Project app.',
+      `Sent from the ${EDITION.name} app.`,
     ].join('\n'),
   }
 }

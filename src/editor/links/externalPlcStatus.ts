@@ -4,6 +4,7 @@
 // warms at startup when one is), so a browser tab, which can never run a link, never parses them. That module
 // re-exports everything here, so a caller that already loads it imports from either.
 
+import { VENDOR_LINKS } from '../../core/edition'
 import type { AdsSymbol } from '../../core/io/ads'
 import type { EipListedTag } from '../../core/io/eip'
 import { eipEndpoint, eipTarget } from '../../core/io/eipTarget'
@@ -115,7 +116,7 @@ export function desktopAdsHost(): AdsHost | null {
 
 /** "this PC's TwinCAT runtime, AMS port 851" or "192.168.1.20.1.1, AMS port 851": where an ADS link goes. */
 export function adsEndpoint(netId: string, port: number): string {
-  return `${netId || "this PC's TwinCAT runtime"}, AMS port ${port}`
+  return VENDOR_LINKS ? `${netId || "this PC's TwinCAT runtime"}, AMS port ${port}` : ''
 }
 
 export { eipEndpoint, eipTarget } from '../../core/io/eipTarget'
@@ -198,19 +199,26 @@ export function flattenFrameTags(tags: Readonly<Record<string, Readonly<Record<s
   return out
 }
 
+/** The protocols one PLC vendor's controllers speak (vendorLinks.ts); a build without them still opens a project that uses one. */
+const VENDOR_MODES: readonly PlcLinkSettings['mode'][] = ['eip', 's7', 'slmp', 'ads']
+
+/** Whether this build has a mode's protocol. */
+export const modeAvailable = (mode: PlcLinkSettings['mode']): boolean => VENDOR_LINKS || !VENDOR_MODES.includes(mode)
+
 /** The link's state in a sentence: before Play, what Play will do; during it, what the link is doing. Shared with the
  *  toolbar's link status (components/plc/PlcLinkStatus.tsx) and Controller Properties (ExternalPlcSection.tsx). */
 export function statusLine(s: ExternalPlcStatus, running: boolean, settings: PlcLinkSettings, beside = false): string {
   const mode = running ? s.mode : settings.mode
+  if (!modeAvailable(settings.mode)) return 'Not connected.'
   // a named controller (`Cell2::...`) runs beside the program here, so only the main one says the program stops
   const end = beside ? '.' : '; the program here is not run while the PLC is.'
   // the client modes connect out, retry, and time out the same way
   const poll = mode === 'poll' || mode === 'opcua' || mode === 'eip' || mode === 's7' || mode === 'slmp' || mode === 'ads'
   if (!running) {
-    if (mode === 'ads') return `Press Play to connect to ${adsEndpoint(settings.adsNetId, settings.adsPort)} over ADS${end}`
-    if (mode === 's7') return `Press Play to connect to the S7 CPU at ${settings.s7Host}${settings.s7Port === 102 ? '' : `:${settings.s7Port}`} (rack ${settings.s7Rack}, slot ${settings.s7Slot}) over S7 PUT/GET${end}`
-    if (mode === 'slmp') return `Press Play to connect to the MELSEC CPU at ${settings.slmpHost}${settings.slmpPort === 5000 ? '' : `:${settings.slmpPort}`} over SLMP${end}`
-    if (mode === 'eip') return `Press Play to connect to the controller at ${eipEndpoint(eipTarget(settings))} over EtherNet/IP${end}`
+    if (VENDOR_LINKS && mode === 'ads') return `Press Play to connect to ${adsEndpoint(settings.adsNetId, settings.adsPort)} over ADS${end}`
+    if (VENDOR_LINKS && mode === 's7') return `Press Play to connect to the S7 CPU at ${settings.s7Host}${settings.s7Port === 102 ? '' : `:${settings.s7Port}`} (rack ${settings.s7Rack}, slot ${settings.s7Slot}) over S7 PUT/GET${end}`
+    if (VENDOR_LINKS && mode === 'slmp') return `Press Play to connect to the MELSEC CPU at ${settings.slmpHost}${settings.slmpPort === 5000 ? '' : `:${settings.slmpPort}`} over SLMP${end}`
+    if (VENDOR_LINKS && mode === 'eip') return `Press Play to connect to the controller at ${eipEndpoint(eipTarget(settings))} over EtherNet/IP${end}`
     if (mode === 'opcua') return `Press Play to connect to the PLC's OPC UA server at ${settings.opcUaEndpoint}${end}`
     return poll
       ? `Press Play to poll the PLC at ${settings.plcHost}:${settings.plcPort}${end}`
@@ -283,9 +291,9 @@ export function statusHint(s: ExternalPlcStatus, running: boolean): string | nul
   // the shell's errors name the address they tried (S7's endpoint leaves the standard port out)
   const n = portIn(s.error) ?? portIn(s.endpoint)
   const port = n === null ? 'its port' : `port ${n}`
-  const standard = s.mode === 's7' ? ' (S7 uses 102)' : s.mode === 'slmp' ? " (SLMP's standard port is 5000)" : s.mode === 'opcua' ? " (OPC UA's standard is 4840)" : s.mode === 'poll' ? " (Modbus TCP's standard is 502)" : ''
+  const standard = VENDOR_LINKS && s.mode === 's7' ? ' (S7 uses 102)' : VENDOR_LINKS && s.mode === 'slmp' ? " (SLMP's standard port is 5000)" : s.mode === 'opcua' ? " (OPC UA's standard is 4840)" : s.mode === 'poll' ? " (Modbus TCP's standard is 502)" : ''
   if (/^nothing is listening on /.test(s.error)) {
-    const server = s.mode === 's7' ? "and that the address is the CPU's own" : s.mode === 'slmp' ? 'and that the CPU answers SLMP on that port (its Ethernet module\'s SLMP connection, or the simulator\'s SLMP setting)' : "and that the PLC's Modbus TCP server is switched on"
+    const server = VENDOR_LINKS && s.mode === 's7' ? "and that the address is the CPU's own" : VENDOR_LINKS && s.mode === 'slmp' ? 'and that the CPU answers SLMP on that port (its Ethernet module\'s SLMP connection, or the simulator\'s SLMP setting)' : "and that the PLC's Modbus TCP server is switched on"
     return `The PLC's address answered, but refused ${port}: check the port${standard} ${server}.`
   }
   if (/^no answer from .* within \d+ s$/.test(s.error) || /^nothing answered at /.test(s.error)) {
