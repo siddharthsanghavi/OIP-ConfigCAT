@@ -1,7 +1,8 @@
 // The generic hardware catalogue: what can be put on an I/O rack, described by what it does and not by whose part it is
 // (docs/io-racks.md). A vendor's catalogue is a separate pack that adds modules of the same shape; nothing here names one.
 //
-// The electrical figures are ordinary values for 24 V DC rack I/O, to plan with. A real module's come from its data sheet.
+// The sizes and electrical figures are ordinary values for 24 V DC rack I/O, to plan with. A real module's come from its
+// data sheet.
 
 /** What a terminal carries, which decides what it may be wired to (wiring.ts). */
 export type TerminalRole = 'p24' | 'gnd' | 'pe' | 'ac' | 'di' | 'do' | 'ai' | 'ao' | 'agnd'
@@ -24,7 +25,12 @@ export interface HardwareModule {
   id: string
   name: string
   kind: ModuleKind
+  /** along the rail */
   widthMm: number
+  /** across the rail, centred on it */
+  heightMm: number
+  /** out from the rail's face */
+  depthMm: number
   /** io: what the channels are, and how many */
   signal?: Signal
   channels?: number
@@ -38,6 +44,9 @@ export interface HardwareModule {
   outputA?: number
   terminals: readonly Terminal[]
 }
+
+/** The front face and depth of a module on the rack's bus, in millimetres: one body size, so the modules line up. */
+const RACK_BODY = { heightMm: 100, depthMm: 70 } as const
 
 /** The most a rack's field power contacts carry, in amperes. */
 export const FIELD_CONTACT_A = 10
@@ -58,6 +67,7 @@ function ioModule(signal: Signal, channels: number, busMa: number, fieldA: numbe
     name: `${channels}-channel ${safety ? 'safety ' : ''}${CHANNEL_WORD[signal]}`,
     kind: 'io',
     widthMm: channels > 8 ? 24 : 12,
+    ...RACK_BODY,
     signal,
     channels,
     ...(safety ? { safety: true as const } : {}),
@@ -73,6 +83,8 @@ function supply(outputA: number, widthMm: number): HardwareModule {
     name: `24 V DC power supply, ${outputA} A`,
     kind: 'supply',
     widthMm,
+    heightMm: 125,
+    depthMm: 120,
     busMa: 0,
     fieldA: 0,
     outputA,
@@ -81,7 +93,7 @@ function supply(outputA: number, widthMm: number): HardwareModule {
 }
 
 export const GENERIC_MODULES: readonly HardwareModule[] = [
-  { id: 'head', name: 'Rack head', kind: 'head', widthMm: 45, busMa: 2000, fieldA: 0, terminals: power },
+  { id: 'head', name: 'Rack head', kind: 'head', widthMm: 45, ...RACK_BODY, busMa: 2000, fieldA: 0, terminals: power },
   ioModule('di', 4, 90, 0.1),
   ioModule('di', 8, 90, 0.1),
   ioModule('di', 16, 100, 0.2),
@@ -95,8 +107,8 @@ export const GENERIC_MODULES: readonly HardwareModule[] = [
   ioModule('ao', 4, 160, 0.2),
   ioModule('di', 4, 200, 0.2, true),
   ioModule('do', 4, 200, 2, true),
-  { id: 'power-feed', name: '24 V DC power feed', kind: 'feed', widthMm: 12, busMa: 0, fieldA: 0, terminals: power },
-  { id: 'end-cover', name: 'End cover', kind: 'end', widthMm: 8, busMa: 0, fieldA: 0, terminals: [] },
+  { id: 'power-feed', name: '24 V DC power feed', kind: 'feed', widthMm: 12, ...RACK_BODY, busMa: 0, fieldA: 0, terminals: power },
+  { id: 'end-cover', name: 'End cover', kind: 'end', widthMm: 8, ...RACK_BODY, busMa: 0, fieldA: 0, terminals: [] },
   supply(5, 40),
   supply(10, 60),
   supply(20, 90),

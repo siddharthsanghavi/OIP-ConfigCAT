@@ -13,6 +13,7 @@ import type { PartPackage } from '../core/parts/partPackage'
 import { validateController } from '../core/controller'
 import { validateScenePlcs } from '../core/scene/scenePlcs'
 import { readSavedUnits } from '../core/scene/sceneUnits'
+import { validatePanels } from '../core/hardware/panel'
 import { readDisplayList } from '../core/scene/sceneDisplay'
 import type { Controller } from '../core/controller'
 import { storedDialect } from '../core/dialect'
@@ -310,6 +311,38 @@ export function writePlcs(ydoc: Y.Doc, plcs: SceneJSON['plcs']): void {
   if (metaMap(ydoc).get(PLCS_META) === text) return
   if (text === undefined) metaMap(ydoc).delete(PLCS_META)
   else metaMap(ydoc).set(PLCS_META, text)
+}
+
+/** `meta` key holding the room's scene's control panels (SceneJSON.panels, core/hardware/panel.ts) as JSON. Part of the
+ *  scene like the controllers: an edit, undoable, read by docToScene. One value for them all, so of two people changing
+ *  panels at the same moment the later change stands. */
+export const PANELS_META = 'panels'
+
+// the last panels read from each room, by their text, as lastPlcs
+const lastPanels = new WeakMap<Y.Doc, { text: string; panels: SceneJSON['panels'] }>()
+
+/** the room scene's control panels, read like any other untrusted copy of them; absent when the room has none */
+export function readPanels(ydoc: Y.Doc): SceneJSON['panels'] {
+  const v = metaMap(ydoc).get(PANELS_META)
+  if (typeof v !== 'string') return undefined
+  const last = lastPanels.get(ydoc)
+  if (last?.text === v) return last.panels
+  let panels: SceneJSON['panels']
+  try {
+    panels = validatePanels(JSON.parse(v), [])
+  } catch {
+    panels = undefined
+  }
+  lastPanels.set(ydoc, { text: v, panels })
+  return panels
+}
+
+/** write the room scene's control panels; a no-op when unchanged. Call inside the caller's transaction. */
+export function writePanels(ydoc: Y.Doc, panels: SceneJSON['panels']): void {
+  const text = panels === undefined || panels.length === 0 ? undefined : JSON.stringify(panels)
+  if (metaMap(ydoc).get(PANELS_META) === text) return
+  if (text === undefined) metaMap(ydoc).delete(PANELS_META)
+  else metaMap(ydoc).set(PANELS_META, text)
 }
 
 /** `meta` key holding the room's scene's display list (SceneJSON.display, core/scene/sceneDisplay.ts) as JSON. Part of
@@ -770,6 +803,8 @@ export function docToScene(ydoc: Y.Doc): SceneJSON {
   if (plcs !== undefined) scene.plcs = plcs
   const display = readDisplay(ydoc)
   if (display !== undefined) scene.display = display
+  const panels = readPanels(ydoc)
+  if (panels !== undefined) scene.panels = panels
   return scene
 }
 
@@ -794,5 +829,6 @@ export function sceneToDoc(scene: SceneJSON, ydoc: Y.Doc, origin: unknown = LOCA
     writeUnits(ydoc, scene)
     writePlcs(ydoc, scene.plcs)
     writeDisplay(ydoc, scene.display)
+    writePanels(ydoc, scene.panels)
   }, origin)
 }

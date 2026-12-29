@@ -82,6 +82,8 @@ export interface CommandUi {
   runTests(): void
   /** Controller Properties: where the program runs, here or on an external PLC, and how the link reaches it */
   showControllerProperties(): void
+  /** Control Panels: enclosures laid out to scale, and the I/O addresses their racks give (components/panels/ControlPanelWindow.tsx) */
+  showControlPanels(): void
   /** Assign to Controller: which PLC the selected parts' tags go to (components/plc/AssignControllerDialog.tsx) */
   showAssignController(): void
 }
@@ -972,6 +974,15 @@ const COMMAND_DEFS: readonly Command[] = [
     run: ({ ui }) => ui.showControllerProperties(),
   },
   {
+    // a view-only link can look; the Catalog ✎ session holds a part's scene, which has no panels
+    id: 'plc.controlPanels',
+    label: 'Control Panels…',
+    group: 'Simulation',
+    findBy: ['cabinet', 'enclosure', 'I/O rack'], // i18n-ok: names
+    enabled: ({ state }) => !state.packageEdit,
+    run: ({ ui }) => ui.showControlPanels(),
+  },
+  {
     // Not folded into Run Project Tests. That command is disabled when a project carries
     // no tests, and a project with no tests is exactly where an unseated part is most likely AND least
     // likely to be noticed. This one needs no tests and no running sim - it reads geometry already in
@@ -1494,6 +1505,7 @@ export const DESKTOP_MENU: readonly MenuSection[] = [
     label: 'PLC',
     items: [
       { command: 'sim.externalPlc' },
+      { command: 'plc.controlPanels' },
       { separator: true },
       { command: 'file.importPlc' },
       { command: 'file.exportPlcSt' },

@@ -1,0 +1,373 @@
+/* Control Panels (components/panels/): devices | the drawing | the selection and the checks */
+.panel-dialog {
+  width: min(1500px, 100%);
+  height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font: 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+}
+
+.panel-dialog:focus {
+  outline: none;
+}
+
+.panel-dialog .author-head {
+  gap: 16px;
+}
+
+.panel-dialog :is(select, .panel-field input) {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.panel-dialog .props-ok {
+  margin-left: auto;
+}
+
+.panel-dialog .props-foot {
+  margin-top: 8px;
+}
+
+.panel-bar {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-bar select:first-child:not(:only-of-type) {
+  margin-right: auto;
+}
+
+.panel-locked {
+  margin: 12px 0 0;
+}
+
+.panel-none {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.panel-none p {
+  max-width: 420px;
+  margin: 0;
+}
+
+.panel-none .panel-bar {
+  flex: none;
+}
+
+.panel-columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 270px;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.panel-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-side .getparts-search {
+  flex: none;
+}
+
+.panel-list {
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.panel-list .getparts-section {
+  margin-top: 10px;
+}
+
+.panel-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+
+.panel-card:hover:not(:disabled) {
+  border-color: var(--line-soft);
+  background: var(--control-low);
+}
+
+.panel-card:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.panel-middle {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.panel-svg {
+  flex: none;
+  margin: auto;
+  user-select: none;
+}
+
+.panel-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.panel-note {
+  margin-left: auto;
+}
+
+.panel-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 0;
+  margin-bottom: 14px;
+  overflow-y: auto;
+}
+
+.panel-details h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.panel-field,
+.panel-channels {
+  width: 100%;
+}
+
+.panel-field label {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.panel-field input {
+  width: 100%;
+}
+
+.panel-channels {
+  border-collapse: collapse;
+}
+
+.panel-channels :is(th, td) {
+  padding: 2px 6px 2px 0;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: top;
+}
+
+.panel-channels th {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.panel-checks {
+  flex: 1 1 80px;
+  min-height: 60px;
+  overflow-y: auto;
+}
+
+.panel-check {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border: none;
+  border-left: 3px solid var(--warn);
+  border-radius: 2px;
+  background: var(--control-low);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-check.is-error {
+  border-left-color: var(--danger);
+}
+
+/* the drawing: line widths are in screen pixels at every zoom */
+.panel-svg :is(rect, path, circle) {
+  vector-effect: non-scaling-stroke;
+}
+
+.panel-svg text {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.panel-ruler path {
+  stroke: var(--text-dim);
+}
+
+.panel-svg .panel-ruler text {
+  fill: var(--text-dim);
+}
+
+.panel-enclosure {
+  fill: light-dark(#dfe2e6, #2a2d32);
+  stroke: light-dark(#8d949c, #5a6068);
+  stroke-width: 2;
+}
+
+.panel-plate {
+  fill: light-dark(#f7f8f9, #1d1f23);
+  stroke: light-dark(#b4bac1, #41464d);
+}
+
+:is(.panel-duct, .panel-rail, .panel-device) {
+  cursor: move;
+  outline: none;
+  touch-action: none;
+}
+
+.panel-duct rect {
+  fill: light-dark(#d3d8de, #33373d);
+  stroke: light-dark(#a2a9b2, #4c525a);
+}
+
+.panel-duct path {
+  stroke: light-dark(#a2a9b2, #4c525a);
+}
+
+.panel-rail rect {
+  fill: light-dark(#c3c8ce, #565c64);
+  stroke: light-dark(#8d949c, #757c85);
+}
+
+.panel-rail path {
+  stroke: light-dark(#8d949c, #757c85);
+}
+
+.panel-body {
+  fill: light-dark(#ffffff, #3b4047);
+  stroke: light-dark(#6d747c, #8b939c);
+}
+
+.panel-band {
+  fill: light-dark(#8d949c, #757c85);
+}
+
+.face-di .panel-band {
+  fill: light-dark(#d9a400, #e0b63a);
+}
+
+.face-do .panel-band {
+  fill: light-dark(#c8443a, #dd6a60);
+}
+
+.face-ai .panel-band {
+  fill: light-dark(#2d8a57, #4fb37e);
+}
+
+.face-ao .panel-band {
+  fill: light-dark(#2f74d0, #5f9ced);
+}
+
+.face-safety .panel-body {
+  fill: light-dark(#ffe680, #7a6410);
+}
+
+.face-supply .panel-body {
+  fill: light-dark(#e3e8ee, #474d56);
+}
+
+.face-switching .panel-body,
+.face-drives .panel-body {
+  fill: light-dark(#e9ebee, #30343a);
+}
+
+.face-terminals .panel-body {
+  fill: light-dark(#e6ddcb, #5b5341);
+}
+
+.face-unknown .panel-body {
+  fill: none;
+  stroke-dasharray: 4 3;
+}
+
+.panel-detail {
+  stroke: light-dark(#a89b80, #857a62);
+}
+
+.panel-point,
+.panel-screw {
+  fill: light-dark(#a2a9b2, #1d1f23);
+}
+
+.panel-toggle,
+.panel-screen {
+  fill: light-dark(#454b53, #14161a);
+}
+
+:is(.panel-duct, .panel-rail, .panel-device).is-warning > rect:first-of-type {
+  stroke: var(--warn);
+  stroke-width: 2;
+}
+
+:is(.panel-duct, .panel-rail, .panel-device).is-error > rect:first-of-type {
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+
+:is(.panel-duct, .panel-rail, .panel-device).is-selected > rect:first-of-type {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+@media (max-width: 900px) {
+  .panel-dialog {
+    overflow-y: auto;
+  }
+
+  .panel-columns {
+    grid-template-columns: 1fr;
+    grid-template-rows: 180px 60vh auto;
+  }
+}

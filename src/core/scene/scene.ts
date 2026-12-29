@@ -1,6 +1,7 @@
 import { sanitizeParents } from './hierarchy'
 import { canonicalAddress, looksLikeAddress } from '../io/iecAddress'
 import { controllerTag, splitControllerTag } from '../io/controllerTag'
+import { validatePanels } from '../hardware/panel'
 import { sceneSettings, validateScenePlcs } from './scenePlcs'
 import { readSavedUnits } from './sceneUnits'
 import { readDisplayList } from './sceneDisplay'
@@ -662,6 +663,8 @@ export function validateScene(data: unknown, runsAsEmbedded: ReadonlySet<string>
   const plcs = validateScenePlcs(root.plcs, repairs)
   // the values its displays show (SceneJSON.display): names only, each once
   const display = readDisplayList(root.display, repairs)
+  // its control panels (SceneJSON.panels): what cannot be read is dropped, and said
+  const panels = validatePanels(root.panels, repairs)
   // drop dangling/cyclic parent refs so a stale or hand-edited scene loads as a valid tree
   const sanitized = sanitizeParents(parts)
   sanitized.forEach((p, i) => {
@@ -676,7 +679,7 @@ export function validateScene(data: unknown, runsAsEmbedded: ReadonlySet<string>
       version: SCENE_VERSION,
       parts: sanitized,
       ...(packages.length > 0 ? { packages } : {}),
-      ...sceneSettings({ units, lengthUnit, plcs, display }),
+      ...sceneSettings({ units, lengthUnit, plcs, display, panels }),
     },
     ...(stProgram !== undefined ? { stProgram } : {}),
     ...(stScanMs !== undefined ? { stScanMs } : {}),
