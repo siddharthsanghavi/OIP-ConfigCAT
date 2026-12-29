@@ -31,6 +31,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 ## Control hardware
 
 - [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
+- [Roller drives](roller-drives.md) - the zoned roller conveyor, and which drive cards run which motor rollers
 
 ## Snapping and placement
 
