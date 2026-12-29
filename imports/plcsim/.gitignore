@@ -1,0 +1,29 @@
+# Claude Code local state (settings.local.json holds machine-specific permissions)
+.claude/settings.local.json
+.claude/worktrees/
+
+# OneDrive / Windows / macOS shell droppings
+desktop.ini
+Thumbs.db
+ehthumbs.db
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Saved projects exported from the simulator — user work, not source
+*.plcsim.json
+
+# Tooling, if any is ever added to this dependency-free project
+node_modules/
+npm-debug.log*
+yarn-error.log*
+__pycache__/
+*.py[cod]
+.venv/
+dist/

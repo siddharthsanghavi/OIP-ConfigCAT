@@ -1,0 +1,80 @@
+{
+  "app": "sids-ethercat-configurator",
+  "version": 1,
+  "name": "Line_1_Panel",
+  "savedAt": "2026-08-15T18:00:00.000Z",
+  "rails": [
+    {
+      "id": "r1",
+      "items": [
+        {
+          "uid": "n1",
+          "catId": "CX5140"
+        },
+        {
+          "uid": "n2",
+          "catId": "EK1100"
+        },
+        {
+          "uid": "n3",
+          "catId": "EL1809"
+        },
+        {
+          "uid": "n4",
+          "catId": "EL2809"
+        },
+        {
+          "uid": "n5",
+          "catId": "EL3064"
+        },
+        {
+          "uid": "n6",
+          "catId": "EL4004"
+        },
+        {
+          "uid": "n7",
+          "catId": "EL9011"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "items": [
+        {
+          "uid": "n8",
+          "catId": "EK1110"
+        },
+        {
+          "uid": "n9",
+          "catId": "EL1008"
+        },
+        {
+          "uid": "n10",
+          "catId": "EL2008"
+        },
+        {
+          "uid": "n11",
+          "catId": "NOSUCHPART"
+        }
+      ]
+    }
+  ],
+  "free": [
+    {
+      "uid": "n12",
+      "catId": "PSU-24V-10A",
+      "x": 40,
+      "y": 300
+    }
+  ],
+  "wires": [
+    {
+      "a": {
+        "uid": "n2"
+      },
+      "b": {
+        "uid": "n3"
+      }
+    }
+  ]
+}

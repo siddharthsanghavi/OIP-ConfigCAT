@@ -1,0 +1,8832 @@
+{
+"generatedFrom": "Sid's EtherCAT Configurator",
+"parts": {
+"750-1405": {
+"ch": 16,
+"fn": "w750",
+"io": "di",
+"name": "16-Ch DI 24V"
+},
+"750-1504": {
+"ch": 16,
+"fn": "w750",
+"io": "do",
+"name": "16-Ch DO 24V"
+},
+"750-354": {
+"ch": 0,
+"fn": "w750",
+"name": "EtherCAT Fieldbus Coupler"
+},
+"750-430": {
+"ch": 8,
+"fn": "w750",
+"io": "di",
+"name": "8-Ch DI 24V 3ms"
+},
+"750-455": {
+"ch": 4,
+"fn": "w750",
+"io": "ai",
+"name": "4-Ch AI 0-20mA"
+},
+"750-459": {
+"ch": 4,
+"fn": "w750",
+"io": "ai",
+"name": "4-Ch AI 0-10V"
+},
+"750-464": {
+"ch": 4,
+"fn": "w750",
+"io": "ai",
+"name": "4-Ch AI RTD"
+},
+"750-517": {
+"ch": 2,
+"fn": "w750",
+"io": "do",
+"name": "2-Ch Relay Output"
+},
+"750-530": {
+"ch": 8,
+"fn": "w750",
+"io": "do",
+"name": "8-Ch DO 24V 0.5A"
+},
+"750-559": {
+"ch": 4,
+"fn": "w750",
+"io": "ao",
+"name": "4-Ch AO 0-10V"
+},
+"750-600": {
+"ch": 0,
+"fn": "w750",
+"name": "750 End Module"
+},
+"750-602": {
+"ch": 0,
+"fn": "w750",
+"name": "Potential Feed 24V"
+},
+"ABB-ACS355": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "ACS355"
+},
+"ABB-ACS380": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "ACS380"
+},
+"ABB-ACS480": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "ACS480"
+},
+"ABB-ACS580": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "ACS580"
+},
+"ABB-ACS880": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "ACS880"
+},
+"ABB-CI511-ETHCAT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "CI511-ETHCAT EtherCAT Bus Module"
+},
+"ABB-CI512-ETHCAT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "CI512-ETHCAT EtherCAT Bus Module"
+},
+"ABB-E530-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "E530-EC"
+},
+"ABB-E550-EP": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "E550-EP"
+},
+"ABB-S500": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "S500"
+},
+"ABB-e150": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MicroFlex e150"
+},
+"ABB-e180": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MotiFlex e180"
+},
+"ABT-FR1000": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EpoCAT FR1000"
+},
+"ACDANTRIEB-AC03030A01S00": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "AC03030A01S00"
+},
+"ACDANTRIEB-AC10120A00S00": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "AC10120A00S00"
+},
+"ACDANTRIEB-ACxx050A00S05": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ACxx050A00S05 - Servo Drive and Stepper"
+},
+"ACDANTRIEB-ACxx325A00S00": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "ACxx325A00S00"
+},
+"ACDANTRIEB-FS-PLC03A00S00": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "FS-PLC03A00S00"
+},
+"ACDANTRIEB-OCP2101": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "FS-I/O OCP2101"
+},
+"ACDANTRIEB-PSAC03030A01S00": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "PSAC03030A01S00"
+},
+"ACDANTRIEB-SM200A00S00": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Wireless Safety HMI SM200A00S00"
+},
+"ACDANTRIEB-SP200-Gateway": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "SP200-Gateway SP200"
+},
+"ACDANTRIEB-SP200A00S00.00": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Wireless Safety HMI SP200A00S00.00"
+},
+"ACSMOTIONC-IDMdx": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDMdx"
+},
+"ACSMOTIONC-IDMma": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDMma"
+},
+"ACSMOTIONC-IDMsa": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDMsa"
+},
+"ACSMOTIONC-IDMsm": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDMsm"
+},
+"ACSMOTIONC-IOMnt": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "IOMnt"
+},
+"ACSMOTIONC-LCI-Laser-Control-Interface": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "LCI - Laser Control Interface"
+},
+"ACSMOTIONC-MC4Udc": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MC4Udc"
+},
+"ACSMOTIONC-MDMst": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MDMst"
+},
+"ACSMOTIONC-NPApm": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "NPApm"
+},
+"ACSMOTIONC-NPArm": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "NPArm"
+},
+"ACSMOTIONC-NPMpc": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "NPMpc"
+},
+"ACSMOTIONC-NPMpm": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "NPMpm"
+},
+"ACSMOTIONC-PDIcl": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "PDIcl"
+},
+"ACSMOTIONC-PDMnt": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "PDMnt"
+},
+"ACSMOTIONC-SPiiPlusES-High-Performance-Multi": {
+"ch": 1,
+"etg": "Drive",
+"fn": "drv",
+"name": "SPiiPlusES - High Performance Multi-Axis Controller with\u2026"
+},
+"ACSMOTIONC-UDIhp-lt": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDIhp/lt"
+},
+"ACSMOTIONC-UDMdx": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMdx"
+},
+"ACSMOTIONC-UDMhv": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMhv"
+},
+"ACSMOTIONC-UDMlc": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMlc"
+},
+"ACSMOTIONC-UDMma": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMma"
+},
+"ACSMOTIONC-UDMmc": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMmc"
+},
+"ACSMOTIONC-UDMnt": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMnt"
+},
+"ACSMOTIONC-UDMpc": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMpc"
+},
+"ACSMOTIONC-UDMpm": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMpm"
+},
+"ACSMOTIONC-UDMsa": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMsa"
+},
+"ACSMOTIONC-UDMsd": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMsd"
+},
+"ACSMOTIONC-UDMsm": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UDMsm"
+},
+"ADC-BUTTON": {
+"ch": 0,
+"fn": "fld",
+"name": "22 mm Push Button"
+},
+"ADC-DISC": {
+"ch": 3,
+"fn": "distb",
+"name": "Rotary Disconnect Switch"
+},
+"ADC-ESTOP": {
+"ch": 0,
+"fn": "fld",
+"name": "22 mm Emergency Stop"
+},
+"ADC-FUJI-CONT": {
+"ch": 3,
+"fn": "fld",
+"name": "Fuji Contactor 3P"
+},
+"ADC-FUJI-SC": {
+"ch": 3,
+"fn": "fld",
+"name": "Fuji SC Contactor"
+},
+"ADC-FUJI-TR": {
+"ch": 0,
+"fn": "fld",
+"name": "Fuji TR Thermal Overload"
+},
+"ADC-MCB": {
+"ch": 1,
+"fn": "distb",
+"name": "Miniature Circuit Breaker"
+},
+"ADC-MERCURY-DISC": {
+"ch": 3,
+"fn": "distb",
+"name": "Mercury Disconnect Switch"
+},
+"ADC-PILOT": {
+"ch": 0,
+"fn": "fld",
+"name": "22 mm Pilot Light"
+},
+"ADC-PROSENSE-FLOW": {
+"ch": 1,
+"fn": "fld",
+"name": "ProSense Flow Switch"
+},
+"ADC-PROSENSE-PHOTO": {
+"ch": 1,
+"fn": "fld",
+"name": "ProSense Photoelectric"
+},
+"ADC-PROSENSE-PRESS": {
+"ch": 1,
+"fn": "fld",
+"name": "ProSense Pressure Sensor"
+},
+"ADC-PROSENSE-PROX": {
+"ch": 1,
+"fn": "fld",
+"name": "ProSense Inductive Prox"
+},
+"ADC-PROSENSE-TMP": {
+"ch": 1,
+"fn": "fld",
+"name": "ProSense Temp Transmitter"
+},
+"ADC-RELAY": {
+"ch": 1,
+"fn": "fld",
+"name": "ProSense Relay Module"
+},
+"ADC-RHINO-PSU": {
+"ch": 0,
+"fn": "psu",
+"name": "RHINO PSU 24V 10A"
+},
+"ADC-RHINO-UPS": {
+"ch": 0,
+"fn": "psu",
+"name": "RHINO DC-UPS"
+},
+"ADC-SELECTOR": {
+"ch": 0,
+"fn": "fld",
+"name": "22 mm Selector Switch"
+},
+"ADC-STRIDE-SW": {
+"ch": 0,
+"fn": "net",
+"name": "Stride 5-Port Switch"
+},
+"ADC-STRIDE-SW8": {
+"ch": 0,
+"fn": "net",
+"name": "Stride 8-Port Switch"
+},
+"ADC-SURESERVO2": {
+"ch": 1,
+"fn": "drv",
+"name": "SureServo2 Drive"
+},
+"ADC-SURESTEP-MOT": {
+"ch": 0,
+"fn": "drv",
+"name": "SureStep Stepper Motor"
+},
+"ADC-TOWER": {
+"ch": 3,
+"fn": "fld",
+"name": "Signal Tower Light"
+},
+"ADLINKTECH-ECAT-IO-M-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ECAT-IO M Series"
+},
+"ADVANCEDMO-DigiFlex-Performance-DPE-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DigiFlex Performance DPE Series"
+},
+"ADVANCEDMO-DigiFlex-Performance-DZE-DZS-Serie": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DigiFlex Performance DZE & DZS Series"
+},
+"ADVANCEDMO-DxM-and-DxI-O-Technology": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DxM and DxI/O Technology"
+},
+"ADVANCEDMO-DxM-and-DxI-O-Technology-2": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "DxM and DxI/O Technology"
+},
+"ADVANCEDMO-FlexPro": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "FlexPro"
+},
+"ADVANTECH-AMAX-4800": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AMAX-4800 Series"
+},
+"ADVANTECH-AMAX-5000": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AMAX-5000 Series"
+},
+"AGITOAKRIB-AGD101-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AGD101-EC"
+},
+"AGITOAKRIB-AGD155": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AGD155 240VAC EtherCAT Servo Drive"
+},
+"ALICATSCIE-CODA-Coriolis-Mass-Flow-Meters-Con": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CODA Coriolis Mass Flow Meters/Controllers"
+},
+"AM8031": {
+"ch": 0,
+"fn": "drv",
+"name": "Servomotor 1.1 Nm OCT"
+},
+"AMK-AMKASMART-iC-Decentralized-servo-i": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AMKASMART iC - Decentralized servo inverter"
+},
+"AMK-AMKASMART-iC-Decentralized-servo-i-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "AMKASMART iC - Decentralized servo inverter"
+},
+"AMK-Controller-card-KW-R07": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Controller card KW-R07"
+},
+"ANCAMOTION-AMD2000": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AMD2000 Series D21xx Servo Drives"
+},
+"ANCAMOTION-AMD5x-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AMD5x Series"
+},
+"ANCAMOTION-AMI5000": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AMI5000 EtherCAT I/O Box"
+},
+"ANCAMOTION-AMI5000-2": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "AMI5000 Remote Pendant"
+},
+"ANEDO-open-io-S10e": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "open:io S10e"
+},
+"ANEDO-open-io-S15e": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "open:io S15e"
+},
+"ANEDO-open-io-S30e": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "open:io S30e"
+},
+"APPLIEDMOT-SS-EC-StepSERVO-Drives-and-Motors": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SS-EC StepSERVO Drives and Motors"
+},
+"AUTOMATA-S3EC-Sercos-EtherCAT-Bridge": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "S3EC Sercos/EtherCAT-Bridge"
+},
+"AUTOMATA-SMC3-Stepper-Motor-Controller": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SMC3 Stepper Motor Controller"
+},
+"AUTONICS-ARIO-C-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ARIO-C-EC"
+},
+"AUTONICS-AiC-EC": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "AiC-EC"
+},
+"AUTONICS-AiCA-EC": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "AiCA-EC"
+},
+"AVENTICS-EtherCAT-Pneumatic-Valve-Manifold": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EtherCAT Pneumatic Valve Manifold with 580 Fieldbus Elect\u2026"
+},
+"AVENTICS-EtherCAT-Pneumatic-Valve-Manifold-2": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EtherCAT Pneumatic Valve Manifold with AES Remote I/O"
+},
+"AVENTICS-EtherCAT-Pneumatic-Valve-Manifold-3": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EtherCAT Pneumatic Valve Manifold with BDC Fieldbus Elect\u2026"
+},
+"AVENTICS-EtherCAT-Pneumatic-Valve-Manifold-4": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EtherCAT Pneumatic Valve Manifold with G3 Remote I/O"
+},
+"AVENTICS-XV-Compact": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "XV Compact"
+},
+"AX5103": {
+"ch": 1,
+"fn": "drv",
+"name": "Servo Drive 1-Ch 3A"
+},
+"AX5203": {
+"ch": 2,
+"fn": "drv",
+"name": "Servo Drive 2-Ch 3A"
+},
+"AX8100": {
+"ch": 0,
+"fn": "drv",
+"name": "AX8000 Supply Module"
+},
+"AX8108": {
+"ch": 1,
+"fn": "drv",
+"name": "AX8000 Axis Module 8A"
+},
+"AX8206": {
+"ch": 2,
+"fn": "drv",
+"name": "AX8000 2-Axis Module 6A"
+},
+"AXETRIS-MFC-2172-Mass-Flow-Controller": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MFC 2172 Mass Flow Controller"
+},
+"BACHMANNEL-ECS200": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "ECS200 EtherCAT Slave"
+},
+"BACHMANNEL-ECS200-2": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "ECS200 EtherCAT Slave"
+},
+"BALLUFF-4-channel-Industrial-RFID-EtherCAT": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "4-channel Industrial RFID EtherCAT Processor"
+},
+"BALLUFF-BAE-PSU": {
+"ch": 0,
+"fn": "psu",
+"name": "BAE Power Supply"
+},
+"BALLUFF-BCC": {
+"ch": 0,
+"fn": "distb",
+"name": "BCC Cordset M12"
+},
+"BALLUFF-BES": {
+"ch": 1,
+"fn": "fld",
+"name": "BES Inductive Sensor"
+},
+"BALLUFF-BIS": {
+"ch": 1,
+"fn": "fld",
+"name": "BIS RFID Head"
+},
+"BALLUFF-BMF": {
+"ch": 1,
+"fn": "fld",
+"name": "BMF Cylinder Sensor"
+},
+"BALLUFF-BNI": {
+"ch": 8,
+"fn": "fld",
+"name": "BNI IO-Link Master IP67"
+},
+"BALLUFF-BNS": {
+"ch": 0,
+"fn": "fld",
+"name": "BNS Mechanical Switch"
+},
+"BALLUFF-BOD": {
+"ch": 1,
+"fn": "fld",
+"name": "BOD Laser Distance"
+},
+"BALLUFF-BOS": {
+"ch": 1,
+"fn": "fld",
+"name": "BOS Photoelectric"
+},
+"BALLUFF-BSP": {
+"ch": 1,
+"fn": "fld",
+"name": "BSP Pressure Sensor"
+},
+"BALLUFF-BTL": {
+"ch": 1,
+"fn": "fld",
+"name": "BTL Linear Transducer"
+},
+"BALLUFF-IO-Link-Master": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "IO-Link Master"
+},
+"BALLUFF-Linear-Position-Monitoring-and-Mea": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Linear Position Monitoring and Measuring Transducer"
+},
+"BALLUFF-Profile-Style-Linear-Position-Tran": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Profile Style Linear Position Transducer"
+},
+"BANNER-DF": {
+"ch": 1,
+"fn": "fld",
+"name": "DF-G Fiber Amplifier"
+},
+"BANNER-EtherCAT-gateway-expansion-module": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT gateway expansion module for Banner Safety Contr\u2026"
+},
+"BANNER-K30": {
+"ch": 3,
+"fn": "fld",
+"name": "K30 Touch Indicator"
+},
+"BANNER-K50": {
+"ch": 3,
+"fn": "fld",
+"name": "K50 Beacon RGB"
+},
+"BANNER-LX": {
+"ch": 0,
+"fn": "fld",
+"name": "LS Safety Light Curtain"
+},
+"BANNER-Q4X": {
+"ch": 1,
+"fn": "fld",
+"name": "Q4X Laser Distance"
+},
+"BANNER-QS18": {
+"ch": 1,
+"fn": "fld",
+"name": "QS18 Photoelectric"
+},
+"BANNER-QS30": {
+"ch": 1,
+"fn": "fld",
+"name": "QS30 Photoelectric"
+},
+"BANNER-SI-HG": {
+"ch": 0,
+"fn": "fld",
+"name": "SI-HG Safety E-Stop"
+},
+"BANNER-T30R": {
+"ch": 1,
+"fn": "fld",
+"name": "T30R Radar Sensor"
+},
+"BANNER-TL50": {
+"ch": 3,
+"fn": "fld",
+"name": "TL50 Tower Light"
+},
+"BANNER-TL70": {
+"ch": 5,
+"fn": "fld",
+"name": "TL70 Modular Tower"
+},
+"BANNER-WLS15": {
+"ch": 3,
+"fn": "fld",
+"name": "WLS15 LED Light Strip"
+},
+"BAUMERGROU-Absolute-Multiturn-Encoder-ATD-4B": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multiturn Encoder ATD 4B Series"
+},
+"BAUMERGROU-Absolute-Multiturn-Encoder-GXMMW": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multiturn Encoder GXMMW"
+},
+"BAUMERGROU-EAL580": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "OptoTurn EAL580 Encoder"
+},
+"BAUMERGROU-EAM580": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MAGRES EAM580"
+},
+"BAUMERGROU-HMG10-B": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "HMG10-B - EtherCAT"
+},
+"BAUMLLERNR-Safety-I-O-Modules": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Safety I/O-Modules"
+},
+"BAUMLLERNR-b-maXX-6500": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "b maXX 6500"
+},
+"BAUMLLERNR-b-maXX-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "b maXX Servo Drive"
+},
+"BAUMLLERNR-b-maXX-safePLC": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "b maXX-safePLC"
+},
+"BECKHOFF-AM8100": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Compact Integrated Servo Drive AM8100"
+},
+"BECKHOFF-AX5000": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Digital Compact Servo Drive AX5000"
+},
+"BECKHOFF-AX8000": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Multi-Axis Servo System AX8000"
+},
+"BECKHOFF-AX8000-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Safe AX8000 Servo Drive"
+},
+"BECKHOFF-Compact-Drive-Technology": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Compact Drive Technology"
+},
+"BECKHOFF-EK13xx": {
+"ch": 0,
+"etg": "Infrastructure",
+"fn": "net",
+"name": "EtherCAT P Extension system and junctions EK13xx"
+},
+"BECKHOFF-EtherCAT-I-O-Product-Compact-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EtherCAT I/O Product, Compact Drive Technology"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Current, Voltage"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-2": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, IEPE/Acceleration"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-3": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Measuring Bridge"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-4": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Potentiometer"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-5": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Power and Energy"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-6": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Pressure Measurement"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-7": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Resistance"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Input-8": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Input, Temperature"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Analog-Outpu": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Analog Output, Current, Voltage"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Communicatio": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT I/O Products, Communication/Gateways"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Coupler-Junc": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "EtherCAT I/O Products, Coupler, Junction/Extention"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Digital-Inpu": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Digital Input, Standard Digital"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Digital-Outp": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Digital Output, Standard Digital"
+},
+"BECKHOFF-EtherCAT-I-O-Products-Position-Mea": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, Position Measurement"
+},
+"BECKHOFF-EtherCAT-I-O-Products-System": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Products, System"
+},
+"BECKHOFF-FB1311": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "EtherCAT P piggyback controller board FB1311"
+},
+"BECKHOFF-FC1100": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "PCI EtherCAT slave card FC1100"
+},
+"BECKHOFF-FC1121": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "PCIe EtherCAT slave card FC1121"
+},
+"BECKHOFF-Infrastructure-Components-Junction": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Infrastructure Components, Junction, Media Converter, Mul\u2026"
+},
+"BECKHOFF-PS2000": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Power Supply PS2000 with EtherCAT Interface"
+},
+"BECKHOFF-Position-Measurement-Terminals": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Position Measurement Terminals"
+},
+"BECKHOFF-TwinSAFE-SC-Technology": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "TwinSAFE SC Technology"
+},
+"BECKHOFF-TwinSAFE-Safety-Technology-TwinSAF": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "TwinSAFE Safety Technology, TwinSAFE Logic"
+},
+"BECKHOFF-XTS": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "XTS"
+},
+"BEIJINGHOL-DX50D": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DX50D Series"
+},
+"BEIJINGHOL-LT-eIM01": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "LT-eIM01"
+},
+"BEIJINGSEV-CS-Series-Products-MFC": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CS Series Products (MFC)"
+},
+"BEIJINGSEV-CS-Series-Products-MFC-2": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "CS Series Products (MFC)"
+},
+"BEISENSORS-Absolute-Multi-Turn-Encoder-MHM5-R": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi-Turn Encoder, MHM5 Range"
+},
+"BELDENDEUT-LioN-P-Multiprotocol-I-O-Device": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "LioN-P, Multiprotocol I/O Device"
+},
+"BERGHOFAUT-E-I-O-EtherCAT-I-O-System": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "E I/O - EtherCAT I/O System"
+},
+"BIHLWIEDEM-ASi-5-ASi-3-EtherCAT-Gateway-Safet": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "ASi-5/ASi-3 EtherCAT Gateway, Safety over EtherCAT (FSoE)\u2026"
+},
+"BIHLWIEDEM-ASi-5-ASi-3-EtherCAT-Gateway-Safet-2": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "ASi-5/ASi-3 EtherCAT Gateway, Safety over EtherCAT (FSoE)\u2026"
+},
+"BIHLWIEDEM-ASi-5-ASi-3-EtherCAT-Gateway-Safet-3": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "ASi-5/ASi-3 EtherCAT Gateway, Safety over EtherCAT (FSoE)\u2026"
+},
+"BK1120": {
+"ch": 0,
+"fn": "klbus",
+"name": "EtherCAT Bus Coupler (K-bus)"
+},
+"BOSCHREXRO-ctrlX-DRIVE": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ctrlX DRIVE"
+},
+"BOSCHREXRO-ctrlX-I-O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ctrlX I/O"
+},
+"BOTASYSTEM-LaxONE": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "LaxONE"
+},
+"BOTASYSTEM-Medusa": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Medusa"
+},
+"BOTASYSTEM-MegaONE": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MegaONE"
+},
+"BOTASYSTEM-MiniONE-Pro": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MiniONE Pro"
+},
+"BOTASYSTEM-Rokubi": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Rokubi"
+},
+"BOTASYSTEM-SensONE": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "SensONE"
+},
+"BRAINCHILD-SmartPanels": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "SmartPanels"
+},
+"BRKERTWERK-Mass-Flow-Controller-MFC-Meter-MFM": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Mass Flow Controller (MFC) / Meter (MFM) Type 8741"
+},
+"BRKERTWERK-Valve-Island-AirLINE-Type-8652": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Valve Island AirLINE Type 8652"
+},
+"BRONKHORST-ML120": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Mini CORI-FLOW Series ML120"
+},
+"BRONKHORST-Mass-Flow-and-Pressure-Meters-Cont": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Mass Flow and Pressure Meters/Controllers"
+},
+"BROOKSINST-GF100": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "GF100 Series EtherCAT Mass Flow Controllers"
+},
+"BROOKSINST-GF40": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "GF40 Series EtherCAT Mass Flow Controllers"
+},
+"BROOKSINST-SLA5800": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "SLA5800 Series EtherCAT Mass Flow Controllers"
+},
+"BRUNNERELE-EtherCAT-I-O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O"
+},
+"BRUNNERELE-LC-EtherCAT-I-O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "LC EtherCAT I/O"
+},
+"BRUNNERELE-LC-MICRO-AC-SERVO-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "LC MICRO AC SERVO Drive"
+},
+"BRUNNERELE-MDS-AC-SERVO-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MDS AC SERVO Drive"
+},
+"BRUNNERELE-ULC-AC-SERVO-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ULC AC SERVO Drive"
+},
+"BST-RSH-EC-Register-Mark-Sensor": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "RSH-EC - Register Mark Sensor"
+},
+"BUCHERAUTO-JX3-BN-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "JX3-BN-EC"
+},
+"BUCHERAUTO-JetMove-1008": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "JetMove 1008"
+},
+"BUCHERAUTO-JetMove-3000-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "JetMove 3000 Series"
+},
+"BURSTERPRZ-9251-Fieldbus-Controller": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "9251 Fieldbus Controller"
+},
+"BURSTERPRZ-DIGIFORCE-9307": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "DIGIFORCE 9307"
+},
+"C6015": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC"
+},
+"C6017": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC 4\u00d7ETH"
+},
+"C6025": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC fanless"
+},
+"C6027": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC Core i"
+},
+"C6030": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC high-perf"
+},
+"C6032": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC modular"
+},
+"C6040": {
+"ch": 0,
+"fn": "pc",
+"name": "Ultra-Compact IPC high-end"
+},
+"C6650": {
+"ch": 0,
+"fn": "pc",
+"name": "Control Cabinet IPC"
+},
+"C6670": {
+"ch": 0,
+"fn": "pc",
+"name": "Industrial Server"
+},
+"C6905": {
+"ch": 0,
+"fn": "pc",
+"name": "Control Cabinet IPC compact"
+},
+"C6920": {
+"ch": 0,
+"fn": "pc",
+"name": "Control Cabinet PC"
+},
+"C7015": {
+"ch": 0,
+"fn": "pc",
+"name": "IP65/67 IPC (M12)"
+},
+"C9900-U330": {
+"ch": 0,
+"fn": "psu",
+"name": "External UPS 24 V"
+},
+"CARLOGAVAZ-NRG-Digital-Solid-State-Relays": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "NRG Digital Solid State Relays"
+},
+"CHIEFTEKPR-Will-1-B3-230": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Will 1-B3 / 230"
+},
+"CKD-Multi-axis-controller-ECMG": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Multi-axis controller ECMG"
+},
+"CKD-Plug-in-type-block-manifold-TVG-Se": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Plug-in-type block manifold TVG Series"
+},
+"CKD-Remote-I-O-RT-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Remote I/O RT Series"
+},
+"CKDNIKKIDE-Servo-Driver-VPH-HD-type": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Servo Driver VPH-HD type"
+},
+"CKDNIKKIDE-Servo-Driver-VPV-VD-Type": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Servo Driver, VPV-VD Type"
+},
+"CMZSISTEMI-IBD-Integrated-Brushless-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IBD Integrated Brushless Drive"
+},
+"CONECELEKT-M8x1-Series-EtherCAT-P-Hybrid-Conn": {
+"ch": 0,
+"etg": "Infrastructure",
+"fn": "net",
+"name": "M8x1 Series EtherCAT P & Hybrid Connectors"
+},
+"CONTRINEX-RIS-1053-620": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "RIS-1053-620 (HF/LF RFID system)"
+},
+"CONTROLTEC-Commander-SK-Drive-Range": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Commander SK Drive Range"
+},
+"CONTROLTEC-Digitax-ST-Drive-Range": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Digitax ST Drive Range"
+},
+"CONTROLTEC-Unidrive-SP-Drive-Range": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Unidrive SP Drive Range"
+},
+"CONVERTEAM-MD2000": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Frequency Converter MD2000"
+},
+"COPLEYCONT-Accelnet-Plus-1-Axis-Modules": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Accelnet Plus 1-Axis Modules"
+},
+"COPLEYCONT-Accelnet-Plus-1-Axis-Panel-Mount": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Accelnet Plus 1-Axis Panel Mount"
+},
+"COPLEYCONT-Accelnet-Plus-2-Axis-Modules": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Accelnet Plus 2-Axis Modules"
+},
+"COPLEYCONT-Accelnet-Plus-2-Axis-Panel-Mount": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Accelnet Plus 2-Axis Panel Mount"
+},
+"COPLEYCONT-Stepnet-Plus-1-Axis-Modules": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Stepnet Plus 1-Axis Modules"
+},
+"COPLEYCONT-Stepnet-Plus-2-Axis-Modules": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Stepnet Plus 2-Axis Modules"
+},
+"COPLEYCONT-Stepnet-Plus-2-Axis-Panel-Mount": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Stepnet Plus 2-Axis Panel Mount"
+},
+"COPLEYCONT-Xenus-Plus-1-Axis-115-230-VAC-Driv": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Xenus Plus 1-Axis 115/230 VAC Drives"
+},
+"COPLEYCONT-Xenus-Plus-2-Axis-115-230-VAC-Driv": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Xenus Plus 2-Axis 115/230 VAC Drives"
+},
+"COSMOTECHS-CTDR-0514ES-2LS": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "CTDR-0514ES-2LS / CTDR-0514ES-4LS"
+},
+"COSMOTECHS-CTDR-0514ES-4L": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "CTDR-0514ES-4L"
+},
+"COSWORTHGR-EAI32": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EAI32 EtherCAT Precision Analogue Input Module"
+},
+"COSWORTHGR-ESG16": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ESG16 EtherCAT Strain Gauge Module"
+},
+"CP2216": {
+"ch": 0,
+"fn": "pnl",
+"name": "Panel PC 15.6\\\""
+},
+"CP2907": {
+"ch": 0,
+"fn": "pnl",
+"name": "Control Panel 7\\\" DP"
+},
+"CP2912": {
+"ch": 0,
+"fn": "pnl",
+"name": "Control Panel 12\\\""
+},
+"CP2915": {
+"ch": 0,
+"fn": "pnl",
+"name": "Control Panel 15\\\""
+},
+"CP6606": {
+"ch": 0,
+"fn": "pnl",
+"name": "Panel PC 7\\\" ARM"
+},
+"CSMCOMPUTE-AD4-IG-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AD4 IG Series"
+},
+"CSMCOMPUTE-AD4-OE-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AD4 OE Series"
+},
+"CSMCOMPUTE-AD4-OG-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AD4 OG Series"
+},
+"CSMCOMPUTE-HV-AD4-OW-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV AD4 OW Series"
+},
+"CSMCOMPUTE-HV-AD4-XW-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV AD4 XW Series"
+},
+"CSMCOMPUTE-HV-BM-Split-Modules": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV BM Split Modules"
+},
+"CSMCOMPUTE-HV-Breakout-Module-Type-1-1": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV Breakout Module Type 1.1"
+},
+"CSMCOMPUTE-HV-Breakout-Module-Type-1-2": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV Breakout Module Type 1.2"
+},
+"CSMCOMPUTE-HV-Breakout-Module-Type-1-2-S": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV Breakout Module Type 1.2 +S"
+},
+"CSMCOMPUTE-HV-Breakout-Module-Type-3-1": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV Breakout Module Type 3.1"
+},
+"CSMCOMPUTE-HV-STG4-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "HV STG4 Series"
+},
+"CSMCOMPUTE-STG6-ECAT-MM-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "STG6 ECAT MM-Series"
+},
+"CSMCOMPUTE-XCP-Gateway-Series": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "XCP-Gateway Series"
+},
+"CU1128": {
+"ch": 0,
+"fn": "net",
+"name": "8-Port EtherCAT Junction"
+},
+"CU1521": {
+"ch": 0,
+"fn": "net",
+"name": "EtherCAT Media Converter"
+},
+"CU2005": {
+"ch": 0,
+"fn": "net",
+"name": "5-Port Ethernet Switch"
+},
+"CU2008": {
+"ch": 0,
+"fn": "net",
+"name": "8-Port Ethernet Switch"
+},
+"CU2508": {
+"ch": 0,
+"fn": "net",
+"name": "Real-time Port Multiplier"
+},
+"CU8110-0120": {
+"ch": 0,
+"fn": "psu",
+"name": "UPS Module (capacitive)"
+},
+"CU8130-0120": {
+"ch": 0,
+"fn": "psu",
+"name": "UPS Module (battery)"
+},
+"CU8210-M001": {
+"ch": 0,
+"fn": "net",
+"name": "Cabinet Dome (WLAN/mobile)"
+},
+"CX2033": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC Ryzen"
+},
+"CX2100-0914": {
+"ch": 0,
+"fn": "psu",
+"name": "CX Power Supply + UPS"
+},
+"CX2900-0192": {
+"ch": 0,
+"fn": "pwr",
+"name": "Battery Pack (UPS)"
+},
+"CX5130": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC Atom 1.75GHz"
+},
+"CX5140": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC Atom x4"
+},
+"CX5230": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC Atom Elkhart"
+},
+"CX7000": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC 480 MHz"
+},
+"CX7080": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC + RS232/485"
+},
+"CX8110": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC EtherCAT"
+},
+"CX8190": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC Ethernet"
+},
+"CX9020": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC ARM 1GHz"
+},
+"CX9240": {
+"ch": 0,
+"fn": "epc",
+"name": "Embedded PC ARM 1.2GHz"
+},
+"DANFOSSDRI-VLT-Decentral-Servo-Drive-DSD-520": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "VLT Decentral Servo Drive DSD 520"
+},
+"DANFOSSDRI-VLT-Decentral-Servo-Drive-DSD-520-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "VLT Decentral Servo Drive DSD 520"
+},
+"DANFOSSDRI-VLT-Integrated-Servo-Drive-ISD-520": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "VLT Integrated Servo Drive ISD 520"
+},
+"DANFOSSDRI-VLT-Integrated-Servo-Drive-ISD-520-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "VLT Integrated Servo Drive ISD 520"
+},
+"DANFOSSDRI-iC7-System-Modules": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "iC7 System Modules"
+},
+"DAUDIN-iO-GRID-NEMO": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "iO-GRID NEMO"
+},
+"DAUDIN-iO-GRID-X": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "iO-GRID X"
+},
+"DELTAELECT-Advanced-AC-Servo-Drive-ASD-A3-EP": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Advanced AC Servo Drive ASD-A3-EP Series"
+},
+"DELTAELECT-Advanced-AC-Servo-Drive-ASDA-A3-E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Advanced AC Servo Drive ASDA-A3-E Series"
+},
+"DELTAELECT-Delta-AC-Servo-Drive-ASDA-A2-E-Ser": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Delta AC Servo Drive ASDA A2-E Series"
+},
+"DELTAELECT-Delta-EtherCAT-Remote-Module-R1-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Delta EtherCAT Remote Module R1-EC Series"
+},
+"DELTAELECT-MS300": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Delta AC Motor Drives MS300 series"
+},
+"DELTAELECT-Standard-AC-Servo-Drive-ASDA-B3A-E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Standard AC Servo Drive ASDA-B3A-E Series"
+},
+"DENSOWAVE-RC8-Robot-Controller-Development-C": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "RC8 (Robot Controller Development Code No. 8)"
+},
+"DEUTSCHMAN-UNIGATE-AS-i-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE AS-i EtherCAT"
+},
+"DEUTSCHMAN-UNIGATE-CL-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE CL-EtherCAT"
+},
+"DEUTSCHMAN-UNIGATE-CM-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE CM - EtherCAT"
+},
+"DEUTSCHMAN-UNIGATE-CX": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE CX"
+},
+"DEUTSCHMAN-UNIGATE-EL-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE EL - EtherCAT"
+},
+"DEUTSCHMAN-UNIGATE-FALCON-ECO-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE FALCON ECO - EtherCAT"
+},
+"DEUTSCHMAN-UNIGATE-MB-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "UNIGATE MB - EtherCAT"
+},
+"DEWESOFT-IOLITE-DAQ-and-Control": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "IOLITE - DAQ and Control"
+},
+"DEWESOFT-KRYPTON-3xSTG": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "KRYPTON 3xSTG"
+},
+"DEWESOFT-KRYPTONi-4xLV-8xLV": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "KRYPTONi 4xLV, 8xLV"
+},
+"DEWESOFT-KRYPTONi-8xTH-16xTH": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "KRYPTONi 8xTH, 16xTH"
+},
+"DEWESOFT-KRYPTONi-DIO": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "KRYPTONi DIO"
+},
+"DEWESOFT-SIRIUSe": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "SIRIUSe"
+},
+"DIEENTWICK-RapidoScan-Light-Grids": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "RapidoScan Light Grids"
+},
+"DIMETIX-D-Series-laser-distance-sensor": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "D-Series laser distance sensor"
+},
+"DLRINSTITU-EtherCAT-Slave-Plug-In-Card": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "EtherCAT Slave Plug-In Card"
+},
+"DRESDENELE-EtherCAT-Drive-Controller-deSAC-40": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EtherCAT Drive Controller deSAC 4000"
+},
+"DRESDENELE-EtherCAT-Drive-Controller-deSDAC-3": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EtherCAT Drive Controller deSDAC 3100"
+},
+"DSPACE-EtherCAT-Slave-Interface": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT Slave Interface"
+},
+"DUNKERMOTO-BG-45-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BG 45 EC"
+},
+"DUNKERMOTO-BG-65-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BG 65 EC"
+},
+"DUNKERMOTO-BG-65S-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BG 65S EC"
+},
+"DUNKERMOTO-BG-66-dPro-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BG 66 dPro EC"
+},
+"DUNKERMOTO-BG-75-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BG 75 EC"
+},
+"DUNKERMOTO-BG-95-dPro-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BG 95 dPro EC"
+},
+"DUNKERMOTO-BGE-5510-dPro-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BGE 5510 dPro EC"
+},
+"EATON-DILA": {
+"ch": 1,
+"fn": "fld",
+"name": "DILA Control Relay"
+},
+"EATON-DILER": {
+"ch": 1,
+"fn": "fld",
+"name": "DILER Control Relay"
+},
+"EATON-DILM": {
+"ch": 3,
+"fn": "fld",
+"name": "DILM Contactor 3P"
+},
+"EATON-DILM-AUX": {
+"ch": 1,
+"fn": "fld",
+"name": "DILM Aux Contact Block"
+},
+"EATON-DILM-BIG": {
+"ch": 3,
+"fn": "fld",
+"name": "XT/DILM Power Contactor"
+},
+"EATON-DILM-STD": {
+"ch": 3,
+"fn": "fld",
+"name": "XT/DILM Contactor"
+},
+"EATON-EMS": {
+"ch": 3,
+"fn": "fld",
+"name": "EMS Hybrid Motor Starter"
+},
+"EATON-ESR5": {
+"ch": 0,
+"fn": "fld",
+"name": "ESR5 Safety Relay"
+},
+"EATON-EU5C-SWD-ETHERCAT-SmartWire-DT-Gat": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EU5C-SWD-ETHERCAT (SmartWire-DT Gateway)"
+},
+"EATON-FAZ": {
+"ch": 1,
+"fn": "distb",
+"name": "FAZ Circuit Breaker"
+},
+"EATON-FAZ-3P": {
+"ch": 3,
+"fn": "distb",
+"name": "FAZ Breaker 3-Pole"
+},
+"EATON-FAZ-B": {
+"ch": 1,
+"fn": "distb",
+"name": "FAZ Miniature CB"
+},
+"EATON-LS-TITAN": {
+"ch": 0,
+"fn": "fld",
+"name": "LS-Titan Position Switch"
+},
+"EATON-M22-BTN": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Push Button"
+},
+"EATON-M22-ESTOP": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 E-Stop"
+},
+"EATON-M22-ILL-SEL": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Illuminated Selector"
+},
+"EATON-M22-KEY": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Key Switch"
+},
+"EATON-M22-MUSH": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Mushroom Button"
+},
+"EATON-M22-PILOT": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Pilot Light"
+},
+"EATON-M22-SEL": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Selector Switch"
+},
+"EATON-M22-TWIN": {
+"ch": 0,
+"fn": "fld",
+"name": "M22 Twin Button"
+},
+"EATON-NZM": {
+"ch": 3,
+"fn": "distb",
+"name": "NZM Molded-Case Breaker"
+},
+"EATON-P1": {
+"ch": 3,
+"fn": "distb",
+"name": "P1 Main Disconnect"
+},
+"EATON-P3": {
+"ch": 3,
+"fn": "distb",
+"name": "P3 Main Disconnect 100A"
+},
+"EATON-PKE": {
+"ch": 3,
+"fn": "distb",
+"name": "PKE Electronic Motor Protector"
+},
+"EATON-PKZ": {
+"ch": 3,
+"fn": "distb",
+"name": "PKZM Motor Protector"
+},
+"EATON-SL7": {
+"ch": 3,
+"fn": "fld",
+"name": "SL7 Signal Tower"
+},
+"EATON-T0-DISC": {
+"ch": 3,
+"fn": "distb",
+"name": "T0 Rotary Disconnect"
+},
+"EATON-XTCE": {
+"ch": 3,
+"fn": "fld",
+"name": "XT IEC Contactor"
+},
+"EATON-XTOB": {
+"ch": 0,
+"fn": "fld",
+"name": "XTOB Electronic Overload"
+},
+"EATON-ZB-OL": {
+"ch": 0,
+"fn": "fld",
+"name": "ZB Thermal Overload"
+},
+"ECKELMANN-ESLC-89": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "ESLC 89"
+},
+"ECKELMANN-EUBM-I-O-Family": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EUBM I/O Family"
+},
+"EK1000": {
+"ch": 0,
+"fn": "cplr",
+"name": "Ethernet/TSN Coupler"
+},
+"EK1100": {
+"ch": 0,
+"fn": "cplr",
+"name": "EtherCAT Coupler"
+},
+"EK1101": {
+"ch": 0,
+"fn": "cplr",
+"name": "EtherCAT Coupler w/ ID"
+},
+"EK1101-0010": {
+"ch": 0,
+"fn": "cplr",
+"name": "Coupler w/ ID, Extended Distance"
+},
+"EK1101-0080": {
+"ch": 0,
+"fn": "cplr",
+"name": "Coupler w/ ID, Fast Hot Connect"
+},
+"EK1110": {
+"ch": 0,
+"fn": "sys",
+"name": "EtherCAT Extension"
+},
+"EK1121-0010": {
+"ch": 0,
+"fn": "sys",
+"name": "1-Port Junction Extended Distance"
+},
+"EK1122": {
+"ch": 0,
+"fn": "sys",
+"name": "2-Port EtherCAT Junction"
+},
+"EK1122-0080": {
+"ch": 0,
+"fn": "sys",
+"name": "2-Port Junction Fast Hot Connect"
+},
+"EK1300": {
+"ch": 0,
+"fn": "cplr",
+"name": "EtherCAT P Coupler"
+},
+"EK1310": {
+"ch": 0,
+"fn": "sys",
+"name": "EtherCAT P Extension"
+},
+"EK1322": {
+"ch": 0,
+"fn": "sys",
+"name": "2-Port EtherCAT P Junction"
+},
+"EK1400": {
+"ch": 0,
+"fn": "cplr",
+"name": "EtherCAT G Coupler"
+},
+"EK1501": {
+"ch": 0,
+"fn": "cplr",
+"name": "Coupler MM fiber w/ ID"
+},
+"EK1501-0010": {
+"ch": 0,
+"fn": "cplr",
+"name": "Coupler SM fiber w/ ID"
+},
+"EK1501-0100": {
+"ch": 0,
+"fn": "cplr",
+"name": "Coupler MM fiber\u2192RJ45 w/ ID"
+},
+"EK1521": {
+"ch": 0,
+"fn": "sys",
+"name": "1-Port MM Fiber Junction"
+},
+"EK1521-0010": {
+"ch": 0,
+"fn": "sys",
+"name": "1-Port SM Fiber Junction"
+},
+"EK1541": {
+"ch": 0,
+"fn": "cplr",
+"name": "Coupler POF w/ ID"
+},
+"EK1561": {
+"ch": 0,
+"fn": "sys",
+"name": "1-Port POF Junction"
+},
+"EK1814": {
+"ch": 8,
+"fn": "cplr",
+"name": "Coupler + 4 DI / 4 DO"
+},
+"EK1818": {
+"ch": 12,
+"fn": "cplr",
+"name": "Coupler + 8 DI / 4 DO"
+},
+"EK1828": {
+"ch": 12,
+"fn": "cplr",
+"name": "Coupler + 4 DI / 8 DO"
+},
+"EK1828-0010": {
+"ch": 8,
+"fn": "cplr",
+"name": "Coupler + 8 DO"
+},
+"EK1914": {
+"ch": 8,
+"fn": "cplr",
+"name": "Coupler + TwinSAFE I/O"
+},
+"EK1960": {
+"ch": 0,
+"fn": "cplr",
+"name": "TwinSAFE Compact Controller"
+},
+"EL1002": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch DI 24V 3ms"
+},
+"EL1004": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V 3ms"
+},
+"EL1008": {
+"ch": 8,
+"fn": "di",
+"io": "di",
+"name": "8-Ch DI 24V 3ms"
+},
+"EL1012": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch DI 24V 10\u00b5s"
+},
+"EL1014": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V 10\u00b5s"
+},
+"EL1018": {
+"ch": 8,
+"fn": "di",
+"io": "di",
+"name": "8-Ch DI 24V 10\u00b5s"
+},
+"EL1024": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V type 2"
+},
+"EL1084": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V neg."
+},
+"EL1088": {
+"ch": 8,
+"fn": "di",
+"io": "di",
+"name": "8-Ch DI 24V neg."
+},
+"EL1094": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V neg. 10\u00b5s"
+},
+"EL1098": {
+"ch": 8,
+"fn": "di",
+"io": "di",
+"name": "8-Ch DI 24V neg. 10\u00b5s"
+},
+"EL1104": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V +sensor supply"
+},
+"EL1114": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V 10\u00b5s +sensor supply"
+},
+"EL1124": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 5V"
+},
+"EL1134": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 48V"
+},
+"EL1144": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 12V"
+},
+"EL1202": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch DI 24V 1\u00b5s XFC"
+},
+"EL1252": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch DI 24V timestamp XFC"
+},
+"EL1262": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch DI 24V oversampling"
+},
+"EL1502": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch Up/Down Counter 100kHz"
+},
+"EL1512": {
+"ch": 2,
+"fn": "di",
+"io": "di",
+"name": "2-Ch Counter 1kHz"
+},
+"EL1804": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V 3-wire HD"
+},
+"EL1808": {
+"ch": 8,
+"fn": "di",
+"io": "di",
+"name": "8-Ch DI 24V 2-wire HD"
+},
+"EL1809": {
+"ch": 16,
+"fn": "di",
+"io": "di",
+"name": "16-Ch DI 24V HD"
+},
+"EL1814": {
+"ch": 4,
+"fn": "di",
+"io": "di",
+"name": "4-Ch DI 24V 10\u00b5s 3-wire HD"
+},
+"EL1819": {
+"ch": 16,
+"fn": "di",
+"io": "di",
+"name": "16-Ch DI 24V 10\u00b5s HD"
+},
+"EL1889": {
+"ch": 16,
+"fn": "di",
+"io": "di",
+"name": "16-Ch DI 24V neg. HD"
+},
+"EL1904": {
+"ch": 4,
+"fn": "saf",
+"io": "di",
+"name": "4-Ch Safe Input"
+},
+"EL1918": {
+"ch": 8,
+"fn": "saf",
+"io": "di",
+"name": "8-Ch Safe Input + Logic"
+},
+"EL2002": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch DO 24V 0.5A"
+},
+"EL2004": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch DO 24V 0.5A"
+},
+"EL2008": {
+"ch": 8,
+"fn": "do",
+"io": "do",
+"name": "8-Ch DO 24V 0.5A"
+},
+"EL2022": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch DO 24V 2A"
+},
+"EL2024": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch DO 24V 2A"
+},
+"EL2032": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch DO 24V 2A diag"
+},
+"EL2042": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch DO 24V 4A"
+},
+"EL2084": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch DO 24V 0.5A neg."
+},
+"EL2088": {
+"ch": 8,
+"fn": "do",
+"io": "do",
+"name": "8-Ch DO 24V 0.5A neg."
+},
+"EL2124": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch DO 5V TTL"
+},
+"EL2202": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch DO 24V push-pull TON/TOFF"
+},
+"EL2262": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch DO 24V oversampling"
+},
+"EL2502": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch PWM Output 24V"
+},
+"EL2521": {
+"ch": 1,
+"fn": "do",
+"io": "do",
+"name": "1-Ch Pulse Train RS422"
+},
+"EL2522": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Pulse Train Output"
+},
+"EL2535": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch PWM current-controlled 1A"
+},
+"EL2564": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch LED Output RGBW"
+},
+"EL2595": {
+"ch": 1,
+"fn": "do",
+"io": "do",
+"name": "1-Ch LED Constant Current"
+},
+"EL2602": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Relay 230VAC 5A make"
+},
+"EL2612": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Relay 125VAC changeover"
+},
+"EL2622": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Relay 230VAC/30VDC 5A"
+},
+"EL2624": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch Relay 125VAC 0.5A"
+},
+"EL2634": {
+"ch": 4,
+"fn": "do",
+"io": "do",
+"name": "4-Ch Relay 250VAC 4A make"
+},
+"EL2652": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Relay 230VAC changeover"
+},
+"EL2712": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Triac 12-230VAC 0.5A"
+},
+"EL2722": {
+"ch": 2,
+"fn": "do",
+"io": "do",
+"name": "2-Ch Triac 12-230VAC 1A"
+},
+"EL2798": {
+"ch": 8,
+"fn": "do",
+"io": "do",
+"name": "8-Ch Solid-State 30V 2A"
+},
+"EL2808": {
+"ch": 8,
+"fn": "do",
+"io": "do",
+"name": "8-Ch DO 24V 0.5A HD"
+},
+"EL2809": {
+"ch": 16,
+"fn": "do",
+"io": "do",
+"name": "16-Ch DO 24V 0.5A HD"
+},
+"EL2819": {
+"ch": 16,
+"fn": "do",
+"io": "do",
+"name": "16-Ch DO 24V 0.5A diag HD"
+},
+"EL2828": {
+"ch": 8,
+"fn": "do",
+"io": "do",
+"name": "8-Ch DO 24V 2A HD"
+},
+"EL2889": {
+"ch": 16,
+"fn": "do",
+"io": "do",
+"name": "16-Ch DO 24V 0.5A neg. HD"
+},
+"EL2904": {
+"ch": 4,
+"fn": "saf",
+"io": "do",
+"name": "4-Ch Safe Output"
+},
+"EL2911": {
+"ch": 0,
+"fn": "saf",
+"name": "TwinSAFE Potential Supply 10A"
+},
+"EL2912": {
+"ch": 2,
+"fn": "saf",
+"io": "do",
+"name": "2-Ch Safe Output 2.3A"
+},
+"EL3001": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch AI \u00b110V 12-bit"
+},
+"EL3002": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI \u00b110V 12-bit"
+},
+"EL3004": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI \u00b110V 12-bit"
+},
+"EL3008": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch AI \u00b110V 12-bit"
+},
+"EL3021": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch AI 4-20mA diff 12-bit"
+},
+"EL3042": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 0-20mA 12-bit"
+},
+"EL3044": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 0-20mA 12-bit"
+},
+"EL3048": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch AI 0-20mA 12-bit"
+},
+"EL3052": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 4-20mA 12-bit"
+},
+"EL3054": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 4-20mA 12-bit"
+},
+"EL3058": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch AI 4-20mA 12-bit"
+},
+"EL3061": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch AI 0-10V 12-bit"
+},
+"EL3062": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 0-10V 12-bit"
+},
+"EL3064": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 0-10V 12-bit"
+},
+"EL3068": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch AI 0-10V 12-bit"
+},
+"EL3101": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch AI \u00b110V 16-bit diff"
+},
+"EL3102": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI \u00b110V 16-bit diff"
+},
+"EL3104": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI \u00b110V 16-bit diff"
+},
+"EL3121": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch AI 4-20mA 16-bit diff"
+},
+"EL3124": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 4-20mA 16-bit diff"
+},
+"EL3142": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 0-20mA 16-bit"
+},
+"EL3144": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 0-20mA 16-bit"
+},
+"EL3152": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 4-20mA 16-bit"
+},
+"EL3154": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 4-20mA 16-bit"
+},
+"EL3162": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 0-10V 16-bit"
+},
+"EL3164": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI 0-10V 16-bit"
+},
+"EL3174": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch AI \u00b110V/\u00b120mA configurable"
+},
+"EL3201": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch RTD PT100 16-bit"
+},
+"EL3202": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch RTD PT100 16-bit"
+},
+"EL3204": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch RTD PT100"
+},
+"EL3208": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch RTD PT100 HD"
+},
+"EL3214": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch RTD PT100 3-wire"
+},
+"EL3218": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch RTD PT100 HD"
+},
+"EL3255": {
+"ch": 5,
+"fn": "ai",
+"io": "ai",
+"name": "5-Ch Potentiometer"
+},
+"EL3311": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch Thermocouple"
+},
+"EL3312": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch Thermocouple"
+},
+"EL3314": {
+"ch": 4,
+"fn": "ai",
+"io": "ai",
+"name": "4-Ch Thermocouple"
+},
+"EL3318": {
+"ch": 8,
+"fn": "ai",
+"io": "ai",
+"name": "8-Ch Thermocouple HD"
+},
+"EL3351": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch Resistor Bridge 16-bit"
+},
+"EL3356": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch Load Cell (bridge)"
+},
+"EL3403": {
+"ch": 3,
+"fn": "ai",
+"io": "ai",
+"name": "3-Phase Power Measurement"
+},
+"EL3443": {
+"ch": 3,
+"fn": "ai",
+"io": "ai",
+"name": "3-Phase Power Measurement 24-bit"
+},
+"EL3453": {
+"ch": 3,
+"fn": "ai",
+"io": "ai",
+"name": "3-Phase Power Measurement 690V"
+},
+"EL3602": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI \u00b110V 24-bit"
+},
+"EL3612": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 0/4-20mA 24-bit"
+},
+"EL3632": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch IEPE Condition Monitoring"
+},
+"EL3681": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "Digital Multimeter 300V"
+},
+"EL3702": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI \u00b110V oversampling"
+},
+"EL3742": {
+"ch": 2,
+"fn": "ai",
+"io": "ai",
+"name": "2-Ch AI 0-20mA oversampling"
+},
+"EL3751": {
+"ch": 1,
+"fn": "ai",
+"io": "ai",
+"name": "1-Ch Multi-Function 24-bit 10ksps"
+},
+"EL4001": {
+"ch": 1,
+"fn": "ao",
+"io": "ao",
+"name": "1-Ch AO 0-10V 12-bit"
+},
+"EL4002": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO 0-10V 12-bit"
+},
+"EL4004": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO 0-10V 12-bit"
+},
+"EL4008": {
+"ch": 8,
+"fn": "ao",
+"io": "ao",
+"name": "8-Ch AO 0-10V 12-bit"
+},
+"EL4011": {
+"ch": 1,
+"fn": "ao",
+"io": "ao",
+"name": "1-Ch AO 0-20mA 12-bit"
+},
+"EL4012": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO 0-20mA 12-bit"
+},
+"EL4014": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO 0-20mA 12-bit"
+},
+"EL4018": {
+"ch": 8,
+"fn": "ao",
+"io": "ao",
+"name": "8-Ch AO 0-20mA 12-bit"
+},
+"EL4021": {
+"ch": 1,
+"fn": "ao",
+"io": "ao",
+"name": "1-Ch AO 4-20mA 12-bit"
+},
+"EL4022": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO 4-20mA 12-bit"
+},
+"EL4024": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO 4-20mA 12-bit"
+},
+"EL4028": {
+"ch": 8,
+"fn": "ao",
+"io": "ao",
+"name": "8-Ch AO 4-20mA 12-bit"
+},
+"EL4031": {
+"ch": 1,
+"fn": "ao",
+"io": "ao",
+"name": "1-Ch AO \u00b110V 12-bit"
+},
+"EL4032": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO \u00b110V 12-bit"
+},
+"EL4034": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO \u00b110V 12-bit"
+},
+"EL4038": {
+"ch": 8,
+"fn": "ao",
+"io": "ao",
+"name": "8-Ch AO \u00b110V 12-bit"
+},
+"EL4102": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO \u00b110V 16-bit"
+},
+"EL4104": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO 0-10V 16-bit"
+},
+"EL4112": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO 0-20mA 16-bit"
+},
+"EL4114": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO 0-20mA 16-bit"
+},
+"EL4122": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO 4-20mA 16-bit"
+},
+"EL4124": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO 4-20mA 16-bit"
+},
+"EL4134": {
+"ch": 4,
+"fn": "ao",
+"io": "ao",
+"name": "4-Ch AO \u00b110V 16-bit"
+},
+"EL4712": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO 0-20mA oversampling"
+},
+"EL4732": {
+"ch": 2,
+"fn": "ao",
+"io": "ao",
+"name": "2-Ch AO \u00b110V oversampling"
+},
+"EL5001": {
+"ch": 1,
+"fn": "mot",
+"name": "1-Ch SSI Encoder"
+},
+"EL5002": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch SSI Encoder"
+},
+"EL5021": {
+"ch": 1,
+"fn": "mot",
+"name": "1-Ch Sin/Cos Encoder 1Vpp"
+},
+"EL5032": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch EnDat 2.2 Encoder"
+},
+"EL5042": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch BiSS-C Encoder"
+},
+"EL5072": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch Resolver"
+},
+"EL5101": {
+"ch": 1,
+"fn": "mot",
+"name": "1-Ch Incremental Encoder RS422"
+},
+"EL5102": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch Incremental Encoder RS422"
+},
+"EL5112": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch Incremental Encoder"
+},
+"EL5131": {
+"ch": 1,
+"fn": "mot",
+"name": "1-Ch Incremental Encoder XFC"
+},
+"EL5151": {
+"ch": 1,
+"fn": "mot",
+"name": "1-Ch Incremental Encoder 24V"
+},
+"EL5152": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch Incremental Encoder 24V"
+},
+"EL6001": {
+"ch": 1,
+"fn": "sys",
+"name": "Serial RS232"
+},
+"EL6002": {
+"ch": 2,
+"fn": "sys",
+"name": "2-Ch Serial RS232"
+},
+"EL6021": {
+"ch": 1,
+"fn": "sys",
+"name": "Serial RS422/RS485"
+},
+"EL6022": {
+"ch": 2,
+"fn": "sys",
+"name": "2-Ch Serial RS422/RS485"
+},
+"EL6070": {
+"ch": 0,
+"fn": "sys",
+"name": "License Key Terminal"
+},
+"EL6080": {
+"ch": 0,
+"fn": "sys",
+"name": "NOVRAM Memory 128kB"
+},
+"EL6090": {
+"ch": 0,
+"fn": "sys",
+"name": "Display Terminal"
+},
+"EL6224": {
+"ch": 4,
+"fn": "sys",
+"name": "IO-Link Master 4-port"
+},
+"EL6601": {
+"ch": 1,
+"fn": "sys",
+"name": "Ethernet Switchport"
+},
+"EL6614": {
+"ch": 4,
+"fn": "sys",
+"name": "4-Port Ethernet Switch"
+},
+"EL6631": {
+"ch": 1,
+"fn": "sys",
+"name": "PROFINET Controller"
+},
+"EL6652": {
+"ch": 1,
+"fn": "sys",
+"name": "EtherNet/IP Master"
+},
+"EL6688": {
+"ch": 1,
+"fn": "sys",
+"name": "IEEE 1588 PTP Sync"
+},
+"EL6692": {
+"ch": 1,
+"fn": "sys",
+"name": "EtherCAT Bridge"
+},
+"EL6695": {
+"ch": 1,
+"fn": "sys",
+"name": "EtherCAT Bridge fast"
+},
+"EL6731": {
+"ch": 1,
+"fn": "sys",
+"name": "PROFIBUS Master"
+},
+"EL6751": {
+"ch": 1,
+"fn": "sys",
+"name": "CANopen Master"
+},
+"EL6752": {
+"ch": 1,
+"fn": "sys",
+"name": "DeviceNet Master"
+},
+"EL6910": {
+"ch": 0,
+"fn": "saf",
+"name": "TwinSAFE Logic"
+},
+"EL6930": {
+"ch": 0,
+"fn": "saf",
+"name": "TwinSAFE Logic + PROFIsafe"
+},
+"EL7031": {
+"ch": 1,
+"fn": "mot",
+"name": "Stepper 24V 1.5A"
+},
+"EL7037": {
+"ch": 1,
+"fn": "mot",
+"name": "Stepper 24V 1.5A vector"
+},
+"EL7041": {
+"ch": 1,
+"fn": "mot",
+"name": "Stepper 50V 5A + enc"
+},
+"EL7047": {
+"ch": 1,
+"fn": "mot",
+"name": "Stepper 50V 5A vector"
+},
+"EL7201": {
+"ch": 1,
+"fn": "mot",
+"name": "Servo 50V 2.8A OCT"
+},
+"EL7211": {
+"ch": 1,
+"fn": "mot",
+"name": "Servo 50V 4.5A OCT"
+},
+"EL7222": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch Servo 50V 2\u00d73A OCT"
+},
+"EL7332": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch DC Motor 24V 1A"
+},
+"EL7342": {
+"ch": 2,
+"fn": "mot",
+"name": "2-Ch DC Motor 50V 3.5A"
+},
+"EL7411": {
+"ch": 1,
+"fn": "mot",
+"name": "BLDC Motor 50V 4.5A"
+},
+"EL9011": {
+"ch": 0,
+"fn": "sys",
+"name": "End Cover (E-bus)"
+},
+"EL9012": {
+"ch": 0,
+"fn": "sys",
+"name": "End Cover (power + E-bus)"
+},
+"EL9070": {
+"ch": 0,
+"fn": "sys",
+"name": "Shield Terminal"
+},
+"EL9080": {
+"ch": 0,
+"fn": "sys",
+"name": "Separation Terminal"
+},
+"EL9100": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 24V"
+},
+"EL9110": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 24V w/ diag"
+},
+"EL9150": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 230V AC"
+},
+"EL9160": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 230V AC w/ diag"
+},
+"EL9184": {
+"ch": 16,
+"fn": "sys",
+"name": "Potential Distribution 8\u00d724V + 8\u00d70V"
+},
+"EL9186": {
+"ch": 8,
+"fn": "sys",
+"name": "Potential Distribution 24V"
+},
+"EL9187": {
+"ch": 8,
+"fn": "sys",
+"name": "Potential Distribution 0V"
+},
+"EL9188": {
+"ch": 16,
+"fn": "sys",
+"name": "Potential Distribution 16\u00d724V HD"
+},
+"EL9189": {
+"ch": 16,
+"fn": "sys",
+"name": "Potential Distribution 16\u00d70V HD"
+},
+"EL9190": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed any voltage"
+},
+"EL9195": {
+"ch": 0,
+"fn": "sys",
+"name": "Shield Terminal"
+},
+"EL9200": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 24V w/ fuse"
+},
+"EL9210": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 24V fuse+diag"
+},
+"EL9221": {
+"ch": 1,
+"fn": "sys",
+"name": "Overcurrent Protection 1-Ch"
+},
+"EL9222": {
+"ch": 2,
+"fn": "sys",
+"name": "Overcurrent Protection 2-Ch"
+},
+"EL9227": {
+"ch": 2,
+"fn": "sys",
+"name": "Overcurrent Protection 2-Ch adv."
+},
+"EL9410": {
+"ch": 0,
+"fn": "sys",
+"name": "E-Bus Power Supply"
+},
+"EL9501": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 0\u202620V"
+},
+"EL9505": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 5V"
+},
+"EL9508": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 8V"
+},
+"EL9510": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 10V"
+},
+"EL9512": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 12V"
+},
+"EL9515": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 15V"
+},
+"EL9520": {
+"ch": 0,
+"fn": "sys",
+"name": "Potential Feed 24V w/ filter"
+},
+"EL9540": {
+"ch": 0,
+"fn": "sys",
+"name": "Surge Filter Field Supply"
+},
+"EL9550": {
+"ch": 0,
+"fn": "sys",
+"name": "Surge Filter"
+},
+"EL9560": {
+"ch": 0,
+"fn": "sys",
+"name": "Power Supply 24V isolated"
+},
+"EL9570": {
+"ch": 0,
+"fn": "sys",
+"name": "Buffer Capacitor"
+},
+"EL9576": {
+"ch": 0,
+"fn": "sys",
+"name": "Brake Chopper"
+},
+"EL9930": {
+"ch": 0,
+"fn": "sys",
+"name": "PROFIsafe Segment End"
+},
+"ELAP-Encoder-MEM-Bus": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Encoder MEM-Bus"
+},
+"ELCOINDUST-ABSOLUTE-ROTARY-ENCODER-for-EtherC": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "ABSOLUTE ROTARY ENCODER for EtherCAT"
+},
+"ELCOINDUST-Spider67": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Spider67 Gateway Module For EtherCAT"
+},
+"ELMOMOTION-B-Hornet": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "B-Hornet"
+},
+"ELMOMOTION-Gold-DC-Trombone": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Gold DC Trombone"
+},
+"ELMOMOTION-Gold-DC-Whistle": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Gold DC Whistle"
+},
+"ELMOMOTION-Gold-Drum": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Gold Drum"
+},
+"ELMOMOTION-Gold-Duo": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Gold Duo"
+},
+"ELMOMOTION-Gold-Guitar": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Gold Guitar"
+},
+"ELTRA-AAM-58-B-C-F-R-EtherCAT": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "AAM 58 B / C / F R EtherCAT"
+},
+"EMTRION-IoT-Gateway-Flex2COM": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "IoT Gateway Flex2COM"
+},
+"EMTRION-RockEM-IoT-Gateway": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "RockEM IoT-Gateway"
+},
+"EP1008-0001": {
+"ch": 8,
+"fn": "fld",
+"io": "di",
+"name": "EtherCAT Box 8-Ch DI"
+},
+"EP1018-0001": {
+"ch": 16,
+"fn": "fld",
+"io": "di",
+"name": "EtherCAT Box 16-Ch DI"
+},
+"EP2008-0002": {
+"ch": 8,
+"fn": "fld",
+"io": "do",
+"name": "EtherCAT Box 8-Ch DO"
+},
+"EP2338-0001": {
+"ch": 8,
+"fn": "fld",
+"io": "do",
+"name": "EtherCAT Box 8-Ch DI/DO"
+},
+"EP2809-0021": {
+"ch": 16,
+"fn": "fld",
+"io": "do",
+"name": "EtherCAT Box 16-Ch DO"
+},
+"EP3174-0002": {
+"ch": 4,
+"fn": "fld",
+"io": "ai",
+"name": "EtherCAT Box 4-Ch AI"
+},
+"EP3182-1002": {
+"ch": 4,
+"fn": "fld",
+"io": "ai",
+"name": "EtherCAT Box 4-Ch AI + 2DI/DO"
+},
+"EP4174-0002": {
+"ch": 4,
+"fn": "fld",
+"io": "ao",
+"name": "EtherCAT Box 4-Ch AO"
+},
+"EP5151-0002": {
+"ch": 1,
+"fn": "fld",
+"name": "EtherCAT Box 1-Ch Encoder"
+},
+"EP6224-2022": {
+"ch": 4,
+"fn": "fld",
+"name": "EtherCAT Box IO-Link Master"
+},
+"EP7041-0002": {
+"ch": 1,
+"fn": "fld",
+"name": "EtherCAT Box Stepper"
+},
+"EP7211-0034": {
+"ch": 1,
+"fn": "fld",
+"name": "EtherCAT Box Servo OCT"
+},
+"EP7402-0057": {
+"ch": 2,
+"fn": "fld",
+"name": "EtherCAT Box Motor+I/O"
+},
+"EPP2334-0061": {
+"ch": 8,
+"fn": "fld",
+"io": "do",
+"name": "EtherCAT P Box 4DI/4DO"
+},
+"EQ2339-0022": {
+"ch": 8,
+"fn": "fld",
+"io": "do",
+"name": "EtherCAT Box V4A 8DI/DO"
+},
+"ESCHA-EtherCAT-P-Connectors": {
+"ch": 0,
+"etg": "Infrastructure",
+"fn": "net",
+"name": "EtherCAT P Connectors"
+},
+"ESDELECTRO-CAN-EtherCAT-2-FD": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "CAN-EtherCAT/2-FD"
+},
+"ESDELECTRO-ECS-CPCIs-FPGA": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "ECS-CPCIs/FPGA"
+},
+"ESDELECTRO-ECS-M-2-FPGA": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "ECS-M.2/FPGA"
+},
+"ESDELECTRO-ECS-PCIe-FPGA": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "ECS-PCIe/FPGA"
+},
+"ESDELECTRO-ECS-PMC-FPGA": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "ECS-PMC/FPGA"
+},
+"ESDELECTRO-ECS-XMC-FPGA": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "ECS-XMC/FPGA"
+},
+"ESDELECTRO-ECX-DIO8": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ECX-DIO8"
+},
+"ESDELECTRO-ECX-EC-EtherCAT-Slave-Bridge": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "ECX-EC EtherCAT Slave Bridge"
+},
+"ESDELECTRO-ECX-Master-Selector": {
+"ch": 0,
+"etg": "Switch",
+"fn": "net",
+"name": "ECX-Master-Selector"
+},
+"ESITRONELE-DM100": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "Display module DM100"
+},
+"ESITRONELE-Display-module-DM-57": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "Display module DM 57"
+},
+"ESITRONELE-Display-module-DM6": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "Display module DM6"
+},
+"ESITRONELE-esiMot-SL": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "esiMot SL"
+},
+"ESITRONELE-esiMot-XL-Decentralised-Servo-Driv": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "esiMot XL - Decentralised Servo Drives"
+},
+"ESRPOLLMEI-TrioDrive-D-ES-and-MidiDrive-D-ES": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TrioDrive D/ES and MidiDrive D/ES Servo Drives"
+},
+"ETAELEKTRO-CPC12": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Bus controller CPC12"
+},
+"ETEL-AccurET-Modular-300": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AccurET Modular 300"
+},
+"ETEL-AccurET-Modular-400": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AccurET Modular 400"
+},
+"ETEL-AccurET-Modular-48": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AccurET Modular 48"
+},
+"ETEL-AccurET-Modular-600": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AccurET Modular 600"
+},
+"EUCHNER-MBM-Modular-bus-module": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "MBM Modular bus module"
+},
+"EUCHNER-MBM-Modular-bus-module-2": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "MBM Modular bus module"
+},
+"FANUCDEUTS-Digital-Servo-Adaptor-B": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Digital Servo Adaptor-B"
+},
+"FASTECH-Ezi-IO-EtherCAT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Ezi-IO EtherCAT"
+},
+"FASTECH-Ezi-IO-EtherCAT-AD": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Ezi-IO EtherCAT AD"
+},
+"FASTECH-Ezi-IO-EtherCAT-CNT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Ezi-IO EtherCAT CNT"
+},
+"FASTECH-Ezi-IO-EtherCAT-DA": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Ezi-IO EtherCAT DA"
+},
+"FASTECH-Ezi-POS-G-H-EtherCAT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Ezi-POS G/H EtherCAT"
+},
+"FASTECH-Ezi-SERVOII-EtherCAT": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Ezi-SERVOII EtherCAT"
+},
+"FASTECH-Ezi-SERVOII-EtherCAT-4X": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Ezi-SERVOII EtherCAT 4X"
+},
+"FASTECH-Ezi-SERVOII-EtherCAT-ALL": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Ezi-SERVOII EtherCAT ALL"
+},
+"FASTECH-Ezi-SERVOII-EtherCAT-MINI": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Ezi-SERVOII EtherCAT MINI"
+},
+"FASTECH-Ezi-SERVOII-EtherCAT-TO": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Ezi-SERVOII EtherCAT TO"
+},
+"FASTECH-Ezi-SPEED-EtherCAT": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Ezi-SPEED EtherCAT"
+},
+"FAULHABER-BLDC-Motors-with-integrated-Motion": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "BLDC-Motors with integrated Motion Controller Series MCS\u2026"
+},
+"FAULHABER-Integrated-Motion-Controller-MCS-3": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Integrated Motion Controller: MCS 3242BX4 ET / MCS 3268BX\u2026"
+},
+"FAULHABER-Motion-Controllers-MC-5004-MC-5005": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Motion Controllers: MC 5004 / MC 5005 / MC 5010"
+},
+"FAULHABER-Motion-Controllers-MC3603-S-ET": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Motion Controllers: MC3603 S ET"
+},
+"FERROCONTR-EDarc-C": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EDarc C"
+},
+"FERROCONTR-EDarc-K": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EDarc K"
+},
+"FESTO-CMMT": {
+"ch": 1,
+"fn": "drv",
+"name": "CMMT-AS Servo Drive"
+},
+"FESTO-CMMT-ST": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "CMMT-ST"
+},
+"FESTO-CPX-AP": {
+"ch": 8,
+"fn": "fld",
+"io": "di",
+"name": "CPX-AP-I Remote I/O"
+},
+"FESTO-Decentralised-remote-I-O-system-CP": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Decentralised remote I/O system CPX-AP-I"
+},
+"FESTO-EMMT": {
+"ch": 0,
+"fn": "drv",
+"name": "EMMT-AS Servomotor"
+},
+"FESTO-EtherCAT-Pneumatic-Valve-Manifold": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EtherCAT Pneumatic Valve Manifold with CPX Remote I/O"
+},
+"FESTO-Integrated-Drive-EMCA": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Integrated Drive EMCA"
+},
+"FESTO-MPA": {
+"ch": 8,
+"fn": "fld",
+"name": "MPA Valve Terminal"
+},
+"FESTO-Modular-Remote-I-O-System-CPX-E": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Modular Remote I/O System CPX-E"
+},
+"FESTO-Motion-Terminal-CPX-VTEM": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Motion Terminal CPX-VTEM"
+},
+"FESTO-SDE": {
+"ch": 1,
+"fn": "fld",
+"name": "SDE Pressure Sensor"
+},
+"FESTO-SFAB": {
+"ch": 1,
+"fn": "fld",
+"name": "SFAB Flow Sensor"
+},
+"FESTO-SPAU": {
+"ch": 1,
+"fn": "fld",
+"name": "SPAU Pressure Sensor"
+},
+"FESTO-Servo-Controller-CMMP-AS": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Servo Controller CMMP-AS"
+},
+"FESTO-Servo-Drive-CMMT-AS": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Servo Drive CMMT-AS"
+},
+"FESTO-VAEM": {
+"ch": 4,
+"fn": "distb",
+"name": "VAEM Solenoid Driver"
+},
+"FESTO-VTUG": {
+"ch": 8,
+"fn": "fld",
+"name": "VTUG Valve Terminal"
+},
+"FESTO-VUVG": {
+"ch": 1,
+"fn": "fld",
+"name": "VUVG Solenoid Valve"
+},
+"FESTO-Valve-Terminal-CPX-MPA": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Valve Terminal CPX/MPA"
+},
+"FESTO-Valve-Terminal-CPX-VTSA": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Valve Terminal CPX/VTSA"
+},
+"FORTRESSIN-Network-enabled-amGardpro-interloc": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Network-enabled amGardpro interlock"
+},
+"FRABAGERMA-IXARC-Rotary-Encoder": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "IXARC Rotary Encoder"
+},
+"GABLETECHN-Gable-IMU-600-Series": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "Gable-IMU 600 Series"
+},
+"GABLETECHN-Gable-IMU-ONE-Series": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Gable-IMU ONE Series"
+},
+"GALILMOTIO-EDD-3701x": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EDD-3701x"
+},
+"GALILMOTIO-RIO-574x0": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "RIO-574x0"
+},
+"GANTNERINS-Q-bloxx-XE": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Q.bloxx XE"
+},
+"GANTNERINS-Q-brixx-XE": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Q.brixx XE"
+},
+"GANTNERINS-Q-raxx-XE": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Q.raxx XE"
+},
+"GANTNERINS-Q-station-X": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Q.station X"
+},
+"GEFAZ-EtherCAT-Redundancy-Island-ERI": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT Redundancy Island (ERI)"
+},
+"GEFRAN-GFX4-GFX4-IR-GFXTERMO4": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GFX4, GFX4-IR, GFXTERMO4"
+},
+"GRANITEDEV-ARGON": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ARGON"
+},
+"GRANITEDEV-ATOMI": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ATOMI"
+},
+"GRANITEDEV-EtherFOX": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherFOX"
+},
+"GRANITEDEV-IONI-Servo-Stepper-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IONI Servo & Stepper Drive"
+},
+"GROSSENBAC-CIO-Compact-I-O-EtherCAT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "CIO: Compact-I/O EtherCAT"
+},
+"GTMTESTING-In-Line-Amplifier-ILA": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "In-Line Amplifier (ILA)"
+},
+"H4-QCAT106": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "QCAT106 - 6-Way EtherCAT Switch"
+},
+"HALSTRUPWA-HIPERDRIVE-positioning-systems": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "HIPERDRIVE positioning systems"
+},
+"HALSTRUPWA-PSD": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "PSD"
+},
+"HALSTRUPWA-PSE-PSS-PSW-3-series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "PSE/PSS/PSW 3 series"
+},
+"HARMONICDR-LPA-Low-Profile-Rotary-Actuator-wi": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "LPA Low Profile Rotary Actuator with Integrated Servo Dri\u2026"
+},
+"HARMONICDR-SHA-Rotary-Actuator-with-Integrate": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "SHA Rotary Actuator with Integrated Servo Drive"
+},
+"HARMONICDR-YukonDrive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "YukonDrive"
+},
+"HARTING-HARTING-M8-P-Coded-Products": {
+"ch": 0,
+"etg": "Infrastructure",
+"fn": "net",
+"name": "HARTING M8 P-Coded Products"
+},
+"HARTING-Industrial-Ethernet-Switches-unman": {
+"ch": 0,
+"etg": "Switch",
+"fn": "net",
+"name": "Industrial Ethernet Switches unmanaged/managed"
+},
+"HARTING-eCon3011": {
+"ch": 0,
+"etg": "Media converter",
+"fn": "net",
+"name": "Fast Ethernet Mediaconverter eCon3011"
+},
+"HBM-ClipX": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "ClipX"
+},
+"HBM-PMX-Industrial-Measuring-Amplifier": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PMX Industrial Measuring Amplifier"
+},
+"HBM-QuantumX": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "QuantumX"
+},
+"HBM-TIM-EC-Torque-Interface-Module-Eth": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "TIM-EC - Torque Interface Module EtherCAT"
+},
+"HBNER-AME-40-AMEH-40": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "AME 40, AMEH 40"
+},
+"HBNER-ASE-40-ASEH-40": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "ASE 40, ASEH 40"
+},
+"HBNER-ASEH-60": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "ASEH 60"
+},
+"HBNER-MAGA-E-160900": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MAGA E 160900"
+},
+"HENGSTLER-AC58": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi- and Singleturn Encoder ACURO AC58"
+},
+"HILSCHER-cifX": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "cifX"
+},
+"HILSCHER-comX-51CA-RE-R": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "comX 51CA-RE\\\\R"
+},
+"HILSCHER-netTAP-100": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "netTAP 100"
+},
+"HILSCHER-netTAP-151": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "netTAP 151"
+},
+"HITECO-ELECTROSPINDLE-ROBOTECH-HX-3C-Seri": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "ELECTROSPINDLE ROBOTECH, HX 3C Series"
+},
+"HITECO-Electrospindle-Powertech-400-serie": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "Electrospindle Powertech 400 series"
+},
+"HIVERTEC-Fast-Speed-DIO": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Fast-Speed DIO"
+},
+"HIVERTEC-HES-C400": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "HES-C400"
+},
+"HIVERTEC-HES-F400-Series": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "HES-F400 Series"
+},
+"HIVERTEC-HES-M400": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "HES-M400"
+},
+"HIWINMIKRO-D1": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "D1"
+},
+"HIWINMIKRO-D1-N": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "D1-N"
+},
+"HIWINMIKRO-D2": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "D2"
+},
+"HMSINDUSTR-Anybus-Communicator": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Anybus Communicator"
+},
+"HMSINDUSTR-Anybus-X-gateways": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Anybus X-gateways"
+},
+"HMSINDUSTR-Automotive-Gateway-CANnector": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Automotive Gateway CANnector"
+},
+"HMSINDUSTR-Automotive-Gateway-Mobilizer": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Automotive Gateway Mobilizer"
+},
+"HMSINDUSTR-EtherCAT-I-O-Module-ETCio-100": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT I/O Module ETCio 100"
+},
+"HMSINDUSTR-IXXAT-INpact": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "IXXAT INpact"
+},
+"HMSINDUSTR-IXXAT-INpact-M-2-Format": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "IXXAT INpact M.2 Format"
+},
+"HOKUYOAUTO-UAM-05LECA-T301": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "UAM-05LECA-T301"
+},
+"HRKBRK-Julia-32": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Julia-32"
+},
+"HSD-ES951": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "ES951 e-CORE"
+},
+"IAI-EtherCAT-Field-Network-Controllers": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "EtherCAT Field Network Controllers PCON-CA/CFA"
+},
+"ICOPTECHNO-QEC-R11CFFG-N": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "QEC-R11CFFG-N"
+},
+"ICOPTECHNO-QEC-RXXD-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "QEC-RXXD Series"
+},
+"ICOPTECHNO-QEC-RXXHU-Series": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "QEC-RXXHU Series"
+},
+"ICOPTECHNO-QEC-RXXMP-Series": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "QEC-RXXMP Series"
+},
+"ICPDAS-ECAT-2000": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ECAT-2000 Analog Input Modules"
+},
+"ICPDAS-ECAT-2000-2": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ECAT-2000 Analog Output Modules"
+},
+"ICPDAS-ECAT-2000-3": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ECAT-2000 Digital I/O Modules"
+},
+"ICPDAS-ECAT-2000-4": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "ECAT-2000 Junction Modules"
+},
+"ICPDAS-ECAT-2000-5": {
+"ch": 0,
+"etg": "Media converter",
+"fn": "net",
+"name": "ECAT-2000 Media Converter Modules"
+},
+"ICPDAS-ECAT-2610": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "ECAT-2610 Modbus RTU Master Gateway Modules"
+},
+"IDAMINADRI-Digital-Servo-Modul-DSMRW": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Digital Servo Modul DSMRW"
+},
+"IFM-AL1332": {
+"ch": 4,
+"fn": "fld",
+"name": "AL1332 IO-Link Master 4-Port"
+},
+"IFM-AL1350": {
+"ch": 8,
+"fn": "fld",
+"name": "AL1350 IO-Link Master"
+},
+"IFM-DTE": {
+"ch": 1,
+"fn": "fld",
+"name": "DTE RFID Reader"
+},
+"IFM-IG": {
+"ch": 1,
+"fn": "fld",
+"name": "efector Inductive IG"
+},
+"IFM-O5": {
+"ch": 1,
+"fn": "fld",
+"name": "O5 Photoelectric Sensor"
+},
+"IFM-OGD": {
+"ch": 1,
+"fn": "fld",
+"name": "OGD Photoelectric"
+},
+"IFM-PN": {
+"ch": 1,
+"fn": "fld",
+"name": "PN Pressure Sensor"
+},
+"IFM-PT": {
+"ch": 1,
+"fn": "fld",
+"name": "PT Pressure Transmitter"
+},
+"IFM-SM": {
+"ch": 1,
+"fn": "fld",
+"name": "SM Flow Meter"
+},
+"IFM-TN": {
+"ch": 1,
+"fn": "fld",
+"name": "TN Temperature Sensor"
+},
+"IFM-VVB": {
+"ch": 1,
+"fn": "fld",
+"name": "VVB Vibration Sensor"
+},
+"IFMELECTRO-AC1433": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "AS-Interface AC1433, AC1434"
+},
+"IFMELECTRO-IO-Link-Master-CabinetLine-AL1930": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "IO-Link Master - CabinetLine AL1930"
+},
+"IFMELECTRO-IO-Link-Master-CabinetLine-AL1930-2": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "IO-Link Master - CabinetLine AL1930"
+},
+"IFMELECTRO-IO-Link-Master-DataLine-AL133x": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "IO-Link Master - DataLine AL133x"
+},
+"IFMELECTRO-IO-Link-Master-DataLine-AL133x-2": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "IO-Link Master - DataLine AL133x"
+},
+"IGUS-DRYLIN-E": {
+"ch": 0,
+"fn": "drv",
+"name": "drylin E Linear Axis"
+},
+"IGUS-DRYLIN-ZLW": {
+"ch": 0,
+"fn": "drv",
+"name": "drylin ZLW Belt Axis"
+},
+"IGUS-MOT-NEMA": {
+"ch": 0,
+"fn": "drv",
+"name": "drylin Stepper Motor"
+},
+"INDUSTRIAL-ECAT-1000": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "ECAT-1000 Multiprotocol Gateway"
+},
+"INFICON-BAG552": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Trigon BAG552 Bayard-Alpert SingleGauge"
+},
+"INFICON-BCG450": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "BCG450 Bayard-Alpert Pirani Capacitance Diaphragm Vacuum\u2026"
+},
+"INFICON-BCG552": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Trigon BCG552 Bayard-Alpert Pirani Capacitance Diaphragm\u2026"
+},
+"INFICON-BPG402-S": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "BPG402-S Bayard-Alpert Pirani Vacuum Gauge"
+},
+"INFICON-BPG552": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Trigon BPG552 Bayard-Alpert Pirani DualGauge"
+},
+"INFICON-CDG025D2": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Edge CDG025D2"
+},
+"INFICON-CDG045D": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CDG045D SKY Capacitance Diaphragm Vacuum Gauges"
+},
+"INFICON-CDG045Dhs": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Stripe CDG045Dhs"
+},
+"INFICON-CDG100D": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CDG100D, 160D, 200D SKY Capacitance Diaphragm Vacuum Gaug\u2026"
+},
+"INFICON-Edge-CDG045D2-CDG100D2-High-Precis": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Edge - CDG045D2 & CDG100D2 High Precision Vacuum Gauge"
+},
+"INFICON-MxG55x": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Gemini MxG55x"
+},
+"INFICON-PCG55x": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PCG55x Pirani Capacitance Diaphragm Vacuum Gauge"
+},
+"INFICON-PSG55x": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PSG55x Pirani Standard Vacuum Gauge"
+},
+"INFRANOR-XtrapulsPac": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "XtrapulsPac"
+},
+"INFRANOR-XtrapulsPacHP": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "XtrapulsPacHP"
+},
+"INGENIAMOT-Everest-XCR": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Everest XCR"
+},
+"INGENIAMOT-Jupiter": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Jupiter"
+},
+"INGENIAMOT-Nix": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Nix"
+},
+"INGENIAMOT-TritonCore": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TritonCore"
+},
+"INOVANCETE-MD800": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MD800 - Compact AC MultiDrive"
+},
+"INOVANCETE-SV660N": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SV660N Series Servo Drive"
+},
+"INTERROLL-MultiControl-AI-BI": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "MultiControl AI / BI"
+},
+"INTERROLL-MultiControl-AI-BI-2": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "MultiControl AI / BI"
+},
+"IRT-2000-4000-Series-drives-with-Ether": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "2000 & 4000 Series drives with EtherCAT"
+},
+"IRT-FlexLine-drives-with-EtherCAT-Flex": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "FlexLine drives with EtherCAT - FlexTwin & FlexSlim"
+},
+"ISAC-EtherCAT-Bridge": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT Bridge"
+},
+"JATJENAERA-ECOMODUL": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ECOMODUL"
+},
+"JATJENAERA-ECOMPACT-23E-Compact-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ECOMPACT 23E Compact Servo Drive"
+},
+"JATJENAERA-ECOMPACT-60E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ECOMPACT 60E"
+},
+"JATJENAERA-ECOVARIO": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ECOVARIO"
+},
+"JENNYSCIEN-Xvi75V8": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "XENAX Xvi75V8 Ethernet Servo Controller"
+},
+"JUSTEK-JSMD-02E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "JSMD-02E"
+},
+"JVLINDUSTR-Integrated-Servo-Motors": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Integrated Servo Motors"
+},
+"KBLER-F58": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "F58 EtherCAT"
+},
+"KBLER-S58": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Sendix S58 encoders with FSoE interface"
+},
+"KBLER-Sendix-Absolute-Multiturn-Encoders": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Sendix Absolute Multiturn Encoders"
+},
+"KEB-C6-REMOTE-I-O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "C6 REMOTE I/O"
+},
+"KEB-C6-Safety-I-O": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "C6 Safety I/O"
+},
+"KEB-C6-Safety-PLC": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "C6 Safety PLC"
+},
+"KEB-COMBIVERT-F5": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "COMBIVERT F5"
+},
+"KEB-COMBIVERT-F6": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "COMBIVERT F6"
+},
+"KEB-COMBIVERT-G6": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "COMBIVERT G6"
+},
+"KEB-COMBIVERT-H6": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "COMBIVERT H6"
+},
+"KEB-COMBIVERT-S6": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "COMBIVERT S6"
+},
+"KEBA-KeConnect-C2-BL-27x-x": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "KeConnect C2 BL 27x/x"
+},
+"KEBA-KeConnect-C5-Modular-I-O-System": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "KeConnect C5 Modular I/O-System"
+},
+"KEBAINDUST-KeDrive-D3": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "KeDrive D3"
+},
+"KEBAINDUST-KeDrive-D3-DA-Axis-Controller": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "KeDrive D3-DA Axis Controller"
+},
+"KEBAINDUST-KeDrive-D3-DU-3x5-FSoE-Controller": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "KeDrive D3-DU 3x5 FSoE Controller"
+},
+"KEBAINDUST-KeDrive-D3-DU-3x5-FSoE-Slave-Contr": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "KeDrive D3-DU 3x5 FSoE Slave Controller"
+},
+"KEBAINDUST-KeDrive-D5": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "KeDrive D5"
+},
+"KEBAINDUST-KeSafe-C5-SCP-501": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "KeSafe C5 SCP 501"
+},
+"KEBAINDUST-KeSafe-C5-SDM-570": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "KeSafe C5 SDM 570"
+},
+"KEBAINDUST-ServoA": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ServoA"
+},
+"KEBAINDUST-ServoOne": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ServoOne"
+},
+"KEBAINDUST-ServoOne-Junior": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ServoOne Junior"
+},
+"KENDRIONKU-IP65": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Kuhnke CIO EtherCAT I/O Modules in IP65"
+},
+"KENDRIONKU-Kuhnke-EtherCAT-PROFIBUS-DP-Gatewa": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Kuhnke EtherCAT/PROFIBUS-DP Gateway"
+},
+"KENDRIONKU-Kuhnke-FIO-Drive-Control": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Kuhnke FIO Drive Control"
+},
+"KENDRIONKU-Kuhnke-FIO-Drive-Control-2": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Kuhnke FIO Drive Control"
+},
+"KENDRIONKU-Kuhnke-FIO-Drive-Control-DC-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Kuhnke FIO Drive Control DC/EC"
+},
+"KENDRIONKU-Kuhnke-FIO-EtherCAT-I-O-Modules": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Kuhnke FIO EtherCAT I/O Modules"
+},
+"KENDRIONKU-Kuhnke-FIO-Safety-PLC": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "Kuhnke FIO Safety PLC"
+},
+"KENDRIONKU-Kuhnke-FIO-Safety-SDI4-SDO2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Kuhnke FIO Safety SDI4/SDO2"
+},
+"KENDRIONKU-Kuhnke-Smart-Line-Power-Heat-Contr": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Kuhnke Smart Line Power Heat Controller"
+},
+"KEYENCE-DL-EC1A": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "DL-EC1A"
+},
+"KEYENCE-NU-EC1": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "NU-EC1"
+},
+"KISTLERINS-KiTorq": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "KiTorq"
+},
+"KISTLERINS-maXYmos-TL": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "maXYmos TL"
+},
+"KKELECTRON-CM60": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "CM60 Computer Module"
+},
+"KKELECTRON-GM60": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GM60 Grid Measurement"
+},
+"KKELECTRON-PS60": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "PS60 Power Supply"
+},
+"KKELECTRON-TS60": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "TS60 Turbine Surveillance"
+},
+"KKELECTRON-TS60-2": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "TS60 Turbine Surveillance"
+},
+"KL1104": {
+"ch": 4,
+"fn": "klbus",
+"io": "di",
+"name": "4-Ch DI 24V 3ms"
+},
+"KL1408": {
+"ch": 8,
+"fn": "klbus",
+"io": "di",
+"name": "8-Ch DI 24V 3ms"
+},
+"KL1418": {
+"ch": 8,
+"fn": "klbus",
+"io": "di",
+"name": "8-Ch DI 24V 0.2ms"
+},
+"KL2134": {
+"ch": 4,
+"fn": "klbus",
+"io": "do",
+"name": "4-Ch DO 24V 0.5A"
+},
+"KL2408": {
+"ch": 8,
+"fn": "klbus",
+"io": "do",
+"name": "8-Ch DO 24V 0.5A"
+},
+"KL2612": {
+"ch": 2,
+"fn": "klbus",
+"io": "do",
+"name": "2-Ch Relay Output"
+},
+"KL3054": {
+"ch": 4,
+"fn": "klbus",
+"io": "ai",
+"name": "4-Ch AI 0-20mA"
+},
+"KL3204": {
+"ch": 4,
+"fn": "klbus",
+"io": "ai",
+"name": "4-Ch AI RTD (PT100)"
+},
+"KL4004": {
+"ch": 4,
+"fn": "klbus",
+"io": "ao",
+"name": "4-Ch AO 0-10V"
+},
+"KL4404": {
+"ch": 4,
+"fn": "klbus",
+"io": "ao",
+"name": "4-Ch AO 0-20mA"
+},
+"KL9010": {
+"ch": 0,
+"fn": "klbus",
+"name": "KL Bus End Terminal"
+},
+"KL9100": {
+"ch": 0,
+"fn": "klbus",
+"name": "Potential Feed 24V"
+},
+"KNESTELTEC-Tailor-made-EtherCAT-Slaves": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Tailor-made EtherCAT Slaves"
+},
+"KNIELSYSTE-ELUID-S-60W-EC-Linear-Regulated-Di": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ELUID(S) 60W/EC Linear Regulated Digital Power Supply"
+},
+"KNIELSYSTE-EXWUID-20-30-EC-Power-Supply": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EXWUID 20.30/EC Power Supply"
+},
+"KNIELSYSTE-Power-supply-series-VE1PUID-EC-and": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Power supply series VE1PUID/EC and VE3PUID/EC"
+},
+"KOENIGPA-KPA-EtherCAT-Gateway": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "KPA EtherCAT Gateway"
+},
+"KOENIGPA-KPA-EtherCAT-PCI-Board": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "KPA EtherCAT PCI Board"
+},
+"KOENIGPA-PC104": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "KPA EtherCAT PC104 Board"
+},
+"KOFLOC-ST-500": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "ST-500"
+},
+"KOLLMORGEN-AKD": {
+"ch": 1,
+"fn": "drv",
+"name": "AKD EtherCAT Servo Drive"
+},
+"KOLLMORGEN-AKD-N-Decentralized-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AKD-N Decentralized Servo Drive"
+},
+"KOLLMORGEN-AKD-PDMM-Programmable-Drive-Multi": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AKD PDMM Programmable Drive, Multi-Axis Master"
+},
+"KOLLMORGEN-AKD-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AKD Servo Drive"
+},
+"KOLLMORGEN-AKD2G": {
+"ch": 2,
+"fn": "drv",
+"name": "AKD2G Dual-Axis Drive"
+},
+"KOLLMORGEN-AKD2G-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AKD2G Servo Drive"
+},
+"KOLLMORGEN-AKD2G-Servo-Drive-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "AKD2G Servo Drive"
+},
+"KOLLMORGEN-AKM": {
+"ch": 0,
+"fn": "drv",
+"name": "AKM Servomotor"
+},
+"KOLLMORGEN-S700": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SERVOSTAR 300 and S700 Servo Drives"
+},
+"KOSTALINDU-INVEOR-MP": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "INVEOR MP"
+},
+"KOSTALINDU-IP65": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Motor mounted INVEOR line of drive controllers in IP65"
+},
+"KSJ-Brushless-DC-Motor-Driver-KyrosZ": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Brushless DC Motor Driver KyrosZ"
+},
+"KUNBUS-GATEWAY-KUNBUS-GW-EtherCAT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "GATEWAY KUNBUS-GW EtherCAT"
+},
+"LAUMASELET-LCBETHERCAT-Load-Cells-Universal-D": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "LCBETHERCAT Load Cells Universal Digitizer"
+},
+"LAUMASELET-TLB4-ETHERCAT-Multi-Channel-Weight": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "TLB4 ETHERCAT Multi-Channel Weight Transmitter"
+},
+"LAUMASELET-TLBETHERCAT": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "TLBETHERCAT"
+},
+"LAUMASELET-TLM8-ETHERCAT-Multi-Channel-Weight": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "TLM8 ETHERCAT Multi-Channel Weight Transmitter"
+},
+"LEADSHINET-DM3E-556": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "DM3E-556"
+},
+"LEINELINDE-IXA-600-EtherCAT-Absolute-Multi-an": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "IXA 600 EtherCAT Absolute Multi- and Singleturn Encoder"
+},
+"LEINELINDE-PXE-EtherCAT-Absolute-Multi-and-Si": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PXE EtherCAT Absolute Multi- and Singleturn Encoder"
+},
+"LENORDBAUE-PowerDRIVE-Box-GEL-6505": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "PowerDRIVE-Box GEL 6505"
+},
+"LENORDBAUE-PowerDRIVE-GEL-6110": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "PowerDRIVE GEL 6110"
+},
+"LENORDBAUE-Tower-Oszillation-Monitor-GEL-3010": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Tower Oszillation Monitor GEL 3010"
+},
+"LENZE-I-O-system-3000": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "I/O system 3000"
+},
+"LENZE-L-force-8400-Inverter-Drives": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "L-force 8400 Inverter Drives"
+},
+"LENZE-L-force-8400-motec": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "L-force 8400 motec"
+},
+"LENZE-L-force-9400-Servo-Drives": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "L-force 9400 Servo Drives"
+},
+"LENZE-L-force-I-O-System-1000": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "L-force I/O System 1000"
+},
+"LENZE-c250S": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "c250S Safety controller"
+},
+"LENZE-c250S-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "c250S Safety bus coupler"
+},
+"LENZE-c250S-3": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "c250S Safety I/Omodule"
+},
+"LENZE-i550": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Inverter i550 Series"
+},
+"LENZE-i550-2": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "i550 i-series motec / Standard IO with STO"
+},
+"LENZE-i550-3": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Frequency Inverter i550 protec"
+},
+"LENZE-i750": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "i750"
+},
+"LENZE-i750-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "i750"
+},
+"LENZE-i950": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "i950 cabinet servo inverter"
+},
+"LENZE-i950-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "i950 cabinet servo inverter"
+},
+"LENZE-x750": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT-CAN Gateway x750"
+},
+"LEUZE-AMS-338i-Absolute-laser-distance-m": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "AMS 338i - Absolute laser distance measurement system"
+},
+"LEUZE-BCL": {
+"ch": 1,
+"fn": "fld",
+"name": "BCL Barcode Reader"
+},
+"LEUZE-BCL-338i-Modular-Barcode-Reader": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "BCL 338i - Modular Barcode Reader"
+},
+"LEUZE-BPS-338i-Barcode-Positioning-Syste": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "BPS 338i - Barcode Positioning System"
+},
+"LEUZE-CML": {
+"ch": 0,
+"fn": "fld",
+"name": "CML Measuring Curtain"
+},
+"LEUZE-DCR": {
+"ch": 1,
+"fn": "fld",
+"name": "DCR 200 Code Reader"
+},
+"LEUZE-DDLS-538-Optical-data-transmission": {
+"ch": 0,
+"etg": "Media converter",
+"fn": "net",
+"name": "DDLS 538 Optical data transmission"
+},
+"LEUZE-HRT": {
+"ch": 1,
+"fn": "fld",
+"name": "HRT 46B Photoelectric"
+},
+"LEUZE-IS": {
+"ch": 1,
+"fn": "fld",
+"name": "IS Inductive Sensor"
+},
+"LEUZE-MA-238i": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "MA 238i"
+},
+"LEUZE-MLC": {
+"ch": 0,
+"fn": "fld",
+"name": "MLC 500 Safety Curtain"
+},
+"LEUZE-MSI": {
+"ch": 0,
+"fn": "fld",
+"name": "MSI Safety Relay"
+},
+"LEUZE-PRK": {
+"ch": 1,
+"fn": "fld",
+"name": "PRK Retro-Reflective"
+},
+"LEUZE-RSL": {
+"ch": 0,
+"fn": "fld",
+"name": "RSL 400 Safety Scanner"
+},
+"LIKAELECTR-EM58": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "EM58, HM58, HS58 Rotary Encoders"
+},
+"LIKAELECTR-RD6-all-in-one-rotary-actuator-wit": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "RD6 all-in-one rotary actuator with multiturn encoder & d\u2026"
+},
+"LIKAELECTR-SMA5-Linear-Absolute-Encoder": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "SMA5 Linear Absolute Encoder"
+},
+"LINMOT-E1250": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Digital Servo Controller Series E1250"
+},
+"LPKFSOLARQ-DAC1005-Ex": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DAC1005-Ex"
+},
+"LSELECTRIC-EtherCAT-Adapter-XEL-BSSCT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT Adapter (XEL-BSSCT)"
+},
+"LSELECTRIC-S100": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "S100"
+},
+"LSMECAPION-EC-JC04": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EC-JC04"
+},
+"LSMECAPION-L7N-Servo-Drives-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "L7N Servo Drives Series"
+},
+"LSMECAPION-L7NH-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "L7NH Series"
+},
+"LSMECAPION-PHOX-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "PHOX Series"
+},
+"LSMECAPION-Pegasus-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Pegasus Series"
+},
+"LSMECAPION-iX7M-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iX7M Series"
+},
+"LSMECAPION-iX7NH-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iX7NH Series"
+},
+"MABUCHIMOT-Closed-loop-stepping-motor-PULSERV": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Closed-loop stepping motor PULSERVO II"
+},
+"MABUCHIMOT-Stepping-motor-driver-EC-AD-series": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Stepping motor driver: EC-AD series"
+},
+"MAGNESCALE-MG50": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MG50"
+},
+"MAVI-EtherCAT-mvTBI-Terminal-Board-Inte": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT mvTBI (Terminal Board Intelligenti)"
+},
+"MAXON-EPOS4-Disk-60-12-EtherCAT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EPOS4 Disk 60/12 EtherCAT"
+},
+"MAXON-EPOS4-Disk-60-8-EtherCAT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EPOS4 Disk 60/8 EtherCAT"
+},
+"MAXON-EPOS4-Positioning-Controller": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EPOS4 Positioning Controller"
+},
+"MAXON-High-Efficiency-Robotic-Joint": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "High Efficiency Robotic Joint"
+},
+"MAXON-IDX-56": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDX 56"
+},
+"MAXON-IDX-70": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDX 70"
+},
+"MAXON-MiniMACS6-AMP-4-50-10-IF1": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MiniMACS6-AMP-4/50/10-IF1"
+},
+"MEASTREAM-fpgaEDGE-A2": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "fpgaEDGE A2"
+},
+"MEASTREAM-fpgaEDGE-A6": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "fpgaEDGE A6"
+},
+"MECOS-MBC150": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "MBC150"
+},
+"MEGAFABSMO-APOLLO": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "APOLLO"
+},
+"METRONIX-Decentralised-Intelligent-Servo-Po": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Decentralised Intelligent Servo Positioning Controller DI\u2026"
+},
+"METRONIX-Universal-Servo-Positioning-Contro": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Universal Servo Positioning Controller ARS 2000 FS"
+},
+"METRONIX-smartServo-BL-4000-C": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "smartServo BL 4000-C"
+},
+"METRONIX-smartServo-BL-4000-M-D": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "smartServo BL 4000-M/D"
+},
+"METTLERTOL-IND360": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "IND360"
+},
+"MEUSBURGER-THYPO": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "THYPO"
+},
+"MEUSBURGER-flexoTEMP-PCU-NEXT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "flexoTEMP PCU NEXT"
+},
+"MG-R30": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "R30 Series EtherCAT Network Module"
+},
+"MG-R8-Series-EtherCAT-Power-Network-M": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "R8 Series EtherCAT Power/Network Module"
+},
+"MICROCHIPT-AE-LAN9252-EtherCATP": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "AE-LAN9252-EtherCATP"
+},
+"MICROCONTR-I-O-Modules-SNAP-EtherCAT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "I/O Modules SNAP - EtherCAT"
+},
+"MICROCONTR-Modules-19-inch-uLAB-series-for-in": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Modules 19-inch uLAB-series for industrial testing"
+},
+"MICROEPSIL-CSP2008": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CSP2008 Extension Terminal RS422 and EtherCAT"
+},
+"MICROEPSIL-IF1032/ETH": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "IF1032/ETH Interface Module"
+},
+"MICROEPSIL-IFC2471": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "confocalDT IFC2471 HS"
+},
+"MICROEPSIL-capaNCDT-6500": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "capaNCDT 6500"
+},
+"MICROEPSIL-optoNCDT-2300": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "optoNCDT 2300"
+},
+"MIDDEXELEC-SC8-EC-SFB01": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SC8-EC-SFB01"
+},
+"MITSUBISHI-FR-A800-FR-F800-Series": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "FR-A800/FR-F800 Series"
+},
+"MITSUBISHI-LR1-ECT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "LR1-ECT"
+},
+"MITSUBISHI-MELSERVO-MR-J4-TM-ECT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MELSERVO MR-J4-TM-ECT"
+},
+"MITSUBISHI-MELSERVO-MR-J5-G-N1": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MELSERVO MR-J5-G-N1"
+},
+"MITSUBISHI-MELSERVO-MR-J5-G-N1-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "MELSERVO MR-J5-G-N1"
+},
+"MITSUBISHI-MELSERVO-MR-JET-G-N1": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MELSERVO MR-JET-G-N1"
+},
+"MITSUBISHI-MELSERVO-MR-JET-G-N1-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "MELSERVO MR-JET-G-N1"
+},
+"MITSUBISHI-MELSERVO-MR-MD333G-N1": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MELSERVO MR-MD333G-N1"
+},
+"MITUTOYO-IF-Module-for-LSM-Controller-LSM-E": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "IF Module for LSM Controller / LSM-EC-A"
+},
+"MITUTOYO-Interface-Unit-for-Linear-Gage-21H": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Interface Unit for Linear Gage / 21HZA264"
+},
+"MKS-DA02A": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "DA02A e-Baratron Capacitance Manometer"
+},
+"MKS-DA03A": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "DA03A e-Baratron High Temperature Capacitance Manometer"
+},
+"MKS-DeltaIII-Flow-Ratio-Controller": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "DeltaIII Flow Ratio Controller"
+},
+"MKS-G-Series-Mass-Flow-Controller": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "G-Series Mass Flow Controller"
+},
+"MKS-G-Series-Pressure-Controller": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "G Series Pressure Controller"
+},
+"MKS-MicroNode-I-O-Compact-Networked-I": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "MicroNode I/O Compact Networked I/O"
+},
+"MKS-MultiTherm-2000-Modular-Temperatur": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "MultiTherm 2000 Modular Temperature Controller"
+},
+"MKS-P-Series-Pressure-Controller": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "P Series Pressure Controller"
+},
+"MOOG-DM2020": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DM2020 Servodrive"
+},
+"MOOG-Digital-Interface-Valve-DIV": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Digital Interface Valve (DIV)"
+},
+"MOOG-MSD-Servodrive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MSD Servodrive"
+},
+"MOTIONCONT-AX-Series-PWM-Amplifiers": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AX Series PWM Amplifiers"
+},
+"MOXA-EDR-G903-Firewall-NAT-VPN-Secure-R": {
+"ch": 0,
+"etg": "Switch",
+"fn": "net",
+"name": "EDR-G903 Firewall/NAT/VPN Secure Router"
+},
+"MOXA-EJS-04/08": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "EJS-04/08 EtherCAT Junction"
+},
+"MOXA-IMC-21A": {
+"ch": 0,
+"etg": "Media converter",
+"fn": "net",
+"name": "IMC-21A Series"
+},
+"MOXA-IMC-21GA": {
+"ch": 0,
+"etg": "Media converter",
+"fn": "net",
+"name": "IMC-21GA Series"
+},
+"MURR-CUBE67": {
+"ch": 16,
+"fn": "fld",
+"io": "do",
+"name": "Cube67 IP67 I/O Node"
+},
+"MURR-Cube20S": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Cube20S"
+},
+"MURR-Cube67+": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Cube67+"
+},
+"MURR-EMPARRO": {
+"ch": 0,
+"fn": "psu",
+"name": "Emparro PSU 24V 20A"
+},
+"MURR-EMPARRO-DIODE": {
+"ch": 0,
+"fn": "psu",
+"name": "Emparro Redundancy Diode"
+},
+"MURR-EMPARRO67": {
+"ch": 0,
+"fn": "psu",
+"name": "Emparro67 IP67 PSU"
+},
+"MURR-IMPACT67": {
+"ch": 16,
+"fn": "fld",
+"io": "do",
+"name": "Impact67 IP67 I/O"
+},
+"MURR-Impact20": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Impact20 Modules"
+},
+"MURR-Impact67": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Impact67 Modules"
+},
+"MURR-MD60": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Vario-X Servodrive MD60"
+},
+"MURR-MICO": {
+"ch": 4,
+"fn": "distb",
+"name": "MICO 4.10 Fuse"
+},
+"MURR-MICO-PRO": {
+"ch": 4,
+"fn": "distb",
+"name": "MICO Pro Fuse Module"
+},
+"MURR-MIRO": {
+"ch": 1,
+"fn": "distb",
+"name": "MIRO Relay 24V"
+},
+"MURR-MIRO-SAFE": {
+"ch": 0,
+"fn": "fld",
+"name": "MIRO SAFE+ Safety Relay"
+},
+"MURR-MODLINK": {
+"ch": 0,
+"fn": "distb",
+"name": "Modlink Panel Interface"
+},
+"MURR-MVK": {
+"ch": 8,
+"fn": "fld",
+"io": "do",
+"name": "MVK Fusion IP67 I/O"
+},
+"MURR-REDBOX": {
+"ch": 0,
+"fn": "distb",
+"name": "Emparro ACCUcontrol Buffer"
+},
+"MURR-RELAY": {
+"ch": 1,
+"fn": "fld",
+"name": "MIRO Relay Module"
+},
+"MURR-Vario-X-Powersupply-24VDC-20A": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Vario-X Powersupply 24VDC 20A"
+},
+"MURR-Vario-X-Powersupply-48VDC-10A": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Vario-X Powersupply 48VDC 10A"
+},
+"MURR-Vario-X-Powersupply-48VDC-75A": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Vario-X Powersupply 48VDC 75A"
+},
+"MURR-Vario-X-Safety-I-O": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Vario-X Safety I/O"
+},
+"MURR-Vario-X-Safety-I-O-STO": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Vario-X Safety I/O (STO)"
+},
+"MURR-Vario-X-Safety-PLC": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "Vario-X Safety PLC"
+},
+"MYOSTATMOT-CM1-E-Cool-Muscle-CM1-E-17L30D-CM1": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CM1-E Cool Muscle: CM1-E-17L30D & CM1-E-23L20D"
+},
+"NANJINGDEC-EX-1100": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EX-1100 (EtherCAT adapter)"
+},
+"NANJINGDEC-FS-series-integrated-bus-IO-module": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "FS series integrated bus IO module"
+},
+"NANJINGDEC-FS1-series-fast-access-terminal-mo": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "FS1 series fast access terminal module"
+},
+"NANJINGSOL-XB6S-EC2002": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "XB6S-EC2002"
+},
+"NANOTECELE-N5": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "N5"
+},
+"NANOTECELE-PD4-E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "PD4-E"
+},
+"NANOTECELE-PD4-EB": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "PD4-EB"
+},
+"NAT-AMC-EtherCAT-Slave-Module": {
+"ch": 0,
+"etg": "Interface card",
+"fn": "net",
+"name": "AMC EtherCAT Slave Module"
+},
+"NCT-SMI2-Two-channel-stepper-motor-int": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SMI2 - Two-channel stepper motor interface unit with SSI\u2026"
+},
+"NEXCOMINTE-AXE-5904": {
+"ch": 1,
+"etg": "Drive",
+"fn": "drv",
+"name": "AXE-5904"
+},
+"NEXCOMINTE-AXE-9200": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "AXE-9200"
+},
+"NIDECACIMG-Digitax-HD": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Digitax HD"
+},
+"NINGBODEGS-DF20CEC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "DF20CEC"
+},
+"NORDDRIVES-NORDAC-BASE-SK-180E": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "NORDAC BASE SK 180E"
+},
+"NORDDRIVES-NORDAC-FLEX-SK-200E": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "NORDAC FLEX SK 200E"
+},
+"NORDDRIVES-NORDAC-LINK-SK-250E": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "NORDAC LINK SK 250E"
+},
+"NORDDRIVES-NORDAC-PRO-SK-500E": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "NORDAC PRO SK 500E"
+},
+"NORDDRIVES-NORDAC-PRO-SK-500P": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "NORDAC PRO SK 500P"
+},
+"NOVANTA-Denali-Safe-NET": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Denali Safe NET"
+},
+"NOVANTA-Everest-S-Safe-NET": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Everest S Safe NET"
+},
+"NUM-CTMG1100": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "NUM CTMG1100 Coupler"
+},
+"NUM-CTMP6900": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "NUMSafe PLC CTMP6900"
+},
+"NUM-CTMS1904": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "NUMSafe CTMS1904 (DI), CTMS2904 (DO)"
+},
+"OMRON-1S": {
+"ch": 1,
+"fn": "drv",
+"name": "1S EtherCAT Servo Drive"
+},
+"OMRON-1S-Series-with-Safety-Functionalit": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "1S Series with Safety Functionality"
+},
+"OMRON-1SL": {
+"ch": 0,
+"fn": "drv",
+"name": "1S Servomotor"
+},
+"OMRON-61F": {
+"ch": 0,
+"fn": "fld",
+"name": "61F Level Relay"
+},
+"OMRON-A165-SEL": {
+"ch": 0,
+"fn": "fld",
+"name": "A165 Selector Switch"
+},
+"OMRON-A22-BTN": {
+"ch": 0,
+"fn": "fld",
+"name": "A22 Push Button"
+},
+"OMRON-A22E-ESTOP": {
+"ch": 0,
+"fn": "fld",
+"name": "A22E Emergency Stop"
+},
+"OMRON-AC-Servo-System-1S-series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AC Servo System 1S-series"
+},
+"OMRON-D4N": {
+"ch": 0,
+"fn": "fld",
+"name": "D4N Limit Switch"
+},
+"OMRON-E2E": {
+"ch": 1,
+"fn": "fld",
+"name": "E2E Inductive Sensor"
+},
+"OMRON-E3X-HD-Smart-Fiber-Sensor": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "E3X-HD Smart Fiber Sensor"
+},
+"OMRON-E3Z": {
+"ch": 1,
+"fn": "fld",
+"name": "E3Z Photoelectric"
+},
+"OMRON-F3SG": {
+"ch": 0,
+"fn": "fld",
+"name": "F3SG Safety Curtain"
+},
+"OMRON-FH-Series-Vision-System": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "FH Series Vision System"
+},
+"OMRON-FQ-M-Series-Vision-Sensor": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "FQ-M Series Vision Sensor"
+},
+"OMRON-G2R": {
+"ch": 1,
+"fn": "fld",
+"name": "G2R Interface Relay"
+},
+"OMRON-G3NA": {
+"ch": 1,
+"fn": "fld",
+"name": "G3NA Solid-State Relay"
+},
+"OMRON-G5-Series-AC-Servo-Motor-Servo-Dri": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "G5 Series AC Servo Motor / Servo Drives"
+},
+"OMRON-G5-Series-Linear-Motor-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "G5 Series Linear Motor / Servo Drives"
+},
+"OMRON-G7Z": {
+"ch": 1,
+"fn": "fld",
+"name": "G7Z Power Relay"
+},
+"OMRON-G9SE": {
+"ch": 0,
+"fn": "fld",
+"name": "G9SE Safety Relay"
+},
+"OMRON-GX-JC03-JC06-EtherCAT-Junction-Sla": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "GX-JC03/JC06 EtherCAT Junction Slave"
+},
+"OMRON-GX-Series-EtherCAT-I-O-Modules": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GX Series EtherCAT I/O Modules"
+},
+"OMRON-GX-Series-IO-Link-Master-IP67": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "GX-Series IO-Link Master (IP67)"
+},
+"OMRON-H3": {
+"ch": 1,
+"fn": "fld",
+"name": "H3 Timing Relay"
+},
+"OMRON-High-function-General-purpose-Inve": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "High-function General-purpose Inverters RX2 Series"
+},
+"OMRON-J7KN": {
+"ch": 3,
+"fn": "fld",
+"name": "J7KN Contactor"
+},
+"OMRON-J7TKN": {
+"ch": 0,
+"fn": "fld",
+"name": "J7TKN Thermal Overload"
+},
+"OMRON-K8": {
+"ch": 0,
+"fn": "fld",
+"name": "K8 Monitoring Relay"
+},
+"OMRON-LY": {
+"ch": 1,
+"fn": "fld",
+"name": "LY Power Relay"
+},
+"OMRON-M2S-PILOT": {
+"ch": 0,
+"fn": "fld",
+"name": "M2S Pilot Light"
+},
+"OMRON-MX2-Series-V1-Type-Multi-function": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MX2 Series V1 Type Multi-function Compact Inverter"
+},
+"OMRON-MY": {
+"ch": 1,
+"fn": "fld",
+"name": "MY Miniature Relay"
+},
+"OMRON-N-Smart-Sensor-Series": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "N-Smart Sensor Series"
+},
+"OMRON-NX-Safety-Controller": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "NX Safety Controller"
+},
+"OMRON-NX-Safety-I-O": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "NX Safety I/O"
+},
+"OMRON-NX-Series-EtherCAT-Coupler-Unit-NX": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "NX Series EtherCAT Coupler Unit NX-ECC"
+},
+"OMRON-NX-Series-IO-Link-Master-IP20": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "NX-Series IO-Link Master (IP20)"
+},
+"OMRON-R88E-AECT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "R88E-AECT Integrated Servo Motor"
+},
+"OMRON-RX-Series-V1-Type-High-function-Ge": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "RX Series V1 Type High-function General-purpose Inverters"
+},
+"OMRON-Smart-Camera-FHV7": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Smart Camera FHV7"
+},
+"OMRON-ZW-8000/7000/5000": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Confocal Fiber Displacement Sensor ZW-8000/7000/5000 Seri\u2026"
+},
+"OPTEXFA-EtherCAT-Communication-Unit-UC1-EC": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT Communication Unit UC1-EC"
+},
+"OPTEXFA-IO-Link-Master-UR-ES16DT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "IO-Link Master UR-ES16DT"
+},
+"OPTRIS-CTi-LT": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CTi LT"
+},
+"OPTRIS-CTi-LThot": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CTi LThot"
+},
+"OPTRIS-Pyrometers-CTi-series": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Pyrometers CTi series"
+},
+"OPTRIS-Pyrometers-CTratio-series": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Pyrometers CTratio series"
+},
+"ORIENTALMO-AZ-Series-Multi-Axis-Driver": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "AZ Series Multi-Axis-Driver"
+},
+"ORIENTALMO-AZ-Series-Single-Axis-Driver": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "AZ Series Single-Axis Driver"
+},
+"ORIENTALMO-AZ-Series-mini-Driver": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "AZ Series mini Driver"
+},
+"ORIENTALMO-AZX-Series-Driver": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AZX Series Driver"
+},
+"ORIENTALMO-CVD-Series-Multi-Axis-Type": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "CVD Series Multi-Axis Type"
+},
+"ORIENTALMO-NETC01-ECT": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Network Converter NETC01-ECT"
+},
+"ORIENTALMO-Rotary-Actuator-DGII-Series": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Rotary Actuator DGII Series"
+},
+"PAIX-NMF-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "NMF-EC"
+},
+"PANASONIC-AC-Servo-MINAS-A6-Multi": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AC Servo MINAS A6 Multi"
+},
+"PANASONIC-MINAS-A5B": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MINAS A5B"
+},
+"PANASONIC-MINAS-A6B-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MINAS A6B Series"
+},
+"PANASONIC-MINAS-A7B-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MINAS A7B Series"
+},
+"PANASONIC-SC-GU3-01": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "SC-GU3-01"
+},
+"PANASONIC-SC-GU3-03": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "SC-GU3-03"
+},
+"PARKERHANN-Compax3-High-Performance-Servo-Dri": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Compax3 High Performance Servo Drive"
+},
+"PARKERHANN-DFplus-control-valves-D1FP-D3FP": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "DFplus control valves D1FP/D3FP"
+},
+"PARKERHANN-Motornet-DC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Motornet DC"
+},
+"PARKERHANN-P2M-Industrial-Ethernet": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "P2M Industrial Ethernet"
+},
+"PARKERHANN-PACIO-Parker-I-O-System": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "PACIO Parker I/O System"
+},
+"PARKERHANN-PCH-Network-Portal": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "PCH Network Portal"
+},
+"PARKERHANN-PSD-Parker-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "PSD Parker Servo Drive"
+},
+"PARKERHANN-PSD-Parker-Servo-Drive-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "PSD Parker Servo Drive"
+},
+"PARKERHANN-Pilot-operated-servo-proportional": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Pilot operated servo proportional valves"
+},
+"PARKERHANN-Proportional-throttle-valves-TDP-a": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "Proportional throttle valves TDP and TPQ"
+},
+"PARKERHANN-SLVDN-Compact-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SLVDN Compact Servo Drive"
+},
+"PEPPERLFUC-Ethernet-IO-Modules": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Ethernet IO Modules"
+},
+"PEPPERLFUC-IdentControl-Compact-IC-KP2-2HB21": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "IdentControl Compact IC-KP2-2HB21-2V1D (RFID)"
+},
+"PEPPERLFUC-LS682-DA-EN": {
+"ch": 0,
+"etg": "Media converter",
+"fn": "net",
+"name": "Optical data coupler LS682-DA-EN"
+},
+"PHOENIX-Axioline-E": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Axioline E"
+},
+"PHOENIX-Axioline-F": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Axioline F"
+},
+"PHOENIX-CAPAROC-PM-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "CAPAROC PM EC"
+},
+"PHOENIX-CB-TM1": {
+"ch": 1,
+"fn": "distb",
+"name": "CB TM1 Thermal CB"
+},
+"PHOENIX-CONTACTRON": {
+"ch": 3,
+"fn": "fld",
+"name": "CONTACTRON Motor Starter"
+},
+"PHOENIX-ELR": {
+"ch": 3,
+"fn": "fld",
+"name": "ELR Hybrid Motor Starter"
+},
+"PHOENIX-EMD": {
+"ch": 0,
+"fn": "fld",
+"name": "EMD Monitoring Relay"
+},
+"PHOENIX-FLSWITCH": {
+"ch": 0,
+"fn": "net",
+"name": "FL SWITCH 8-Port"
+},
+"PHOENIX-IL-EC-BK-PAC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "IL EC BK-PAC"
+},
+"PHOENIX-PLC-RPT": {
+"ch": 1,
+"fn": "fld",
+"name": "PLC-RPT Relay Module"
+},
+"PHOENIX-PLC-RSC": {
+"ch": 1,
+"fn": "distb",
+"name": "PLC-RSC Relay 24V"
+},
+"PHOENIX-PSR": {
+"ch": 0,
+"fn": "fld",
+"name": "PSR Safety Relay"
+},
+"PHOENIX-PSRMINI": {
+"ch": 0,
+"fn": "fld",
+"name": "PSRmini Safety Relay"
+},
+"PHOENIX-QUINT": {
+"ch": 0,
+"fn": "psu",
+"name": "QUINT PSU 24V 20A"
+},
+"PHOENIX-QUINT-UPS": {
+"ch": 0,
+"fn": "psu",
+"name": "QUINT UPS 24V"
+},
+"PHOENIX-RIF": {
+"ch": 1,
+"fn": "fld",
+"name": "RIF Interface Relay"
+},
+"PHOENIX-SR-IO-BK-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "SR-IO BK EC"
+},
+"PHOENIX-STEP": {
+"ch": 0,
+"fn": "psu",
+"name": "STEP POWER PSU"
+},
+"PHOENIX-TERM": {
+"ch": 8,
+"fn": "distb",
+"name": "CLIPLINE Potential Block"
+},
+"PHOENIX-TERMITRAB": {
+"ch": 0,
+"fn": "distb",
+"name": "TERMITRAB Surge Protection"
+},
+"PHOENIX-TRIO": {
+"ch": 0,
+"fn": "psu",
+"name": "TRIO PSU 24V 10A"
+},
+"PHOENIX-Uninterruptible-Power-Supply-QUINT": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Uninterruptible Power Supply - QUINT4-UPS/24DC/24DC/40/EC"
+},
+"PHOENIX-VAL": {
+"ch": 0,
+"fn": "distb",
+"name": "VAL Surge Protection"
+},
+"PHYSIKINST-E-727.xF": {
+"ch": 1,
+"etg": "Drive",
+"fn": "drv",
+"name": "E-727.xF"
+},
+"PILZ-PNOZ": {
+"ch": 0,
+"fn": "fld",
+"name": "PNOZ Safety Relay"
+},
+"PILZ-PNOZ-MULTI": {
+"ch": 0,
+"fn": "fld",
+"name": "PNOZmulti Safety Relay"
+},
+"PILZ-PSEN": {
+"ch": 0,
+"fn": "fld",
+"name": "PSEN Safety Switch"
+},
+"PILZ-PSEN-OPT": {
+"ch": 0,
+"fn": "fld",
+"name": "PSENopt Light Curtain"
+},
+"PILZ-PSENSCAN": {
+"ch": 0,
+"fn": "fld",
+"name": "PSENscan Safety Scanner"
+},
+"PILZ-Safe-radar-sensor-PSENradar": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Safe radar sensor PSENradar"
+},
+"PILZ-Safe-small-controllers-PNOZmulti-2": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "Safe small controllers PNOZmulti 2"
+},
+"PILZ-Servo-amplifiers-PMC-SI6-and-PMC-S": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Servo amplifiers PMC SI6 and PMC SC6"
+},
+"PILZ-Servo-amplifiers-PMC-SI6-and-PMC-S-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Servo amplifiers PMC SI6 and PMC SC6"
+},
+"PIZZATOELE-Series-BP": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Series BP"
+},
+"PORT-EtherCAT-Server": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT Server"
+},
+"PRIMAELECT-OPENrio": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "OPENrio"
+},
+"PRIMES-PMM-EtherCAT-AP3s": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PMM EtherCAT AP3s"
+},
+"PRIMES-PMM-EtherCAT-AP3s-BG": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PMM EtherCAT AP3s BG"
+},
+"PRIMES-PMM-EtherCAT-AP3sM": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "PMM EtherCAT AP3sM"
+},
+"PROCENTEC-Atlas": {
+"ch": 0,
+"etg": "Switch",
+"fn": "net",
+"name": "Atlas"
+},
+"PROCENTEC-Atlas2-Plus": {
+"ch": 0,
+"etg": "Switch",
+"fn": "net",
+"name": "Atlas2 Plus"
+},
+"PRODRIVE-EtherCAT-Dual-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EtherCAT Dual Servo Drive"
+},
+"PRODRIVE-Four-Axis-EtherCAT-Motion-Controll": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Four Axis EtherCAT Motion Controller"
+},
+"PROMICONEL-CompactMotion-universal-servo-driv": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CompactMotion - universal servo drive"
+},
+"PROMICONEL-VariMotion-multi-axis-system": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "VariMotion - multi-axis system"
+},
+"PROTECHSYS-SI-Xx08": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "SI-Xx08"
+},
+"PROTERIAL-HG200E": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Mass Flow Controller HG200E"
+},
+"PS1011-2401": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 1A 1-phase"
+},
+"PS1011-2405": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 5A 1-phase"
+},
+"PS1011-2410": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 10A 1-phase"
+},
+"PS1021-2420": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 20A 1-phase"
+},
+"PS2001-4810": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 48V 10A 1-phase"
+},
+"PS3011-2410": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 10A 3-phase"
+},
+"PS3021-2420": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 20A 3-phase"
+},
+"PS3021-2440": {
+"ch": 0,
+"fn": "psu",
+"name": "PSU 24V 40A 3-phase"
+},
+"PULS-DIN-rail-power-supplies-with-Ether": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "DIN rail power supplies with EtherCAT"
+},
+"PULS-Decentralized-FIPEOS-power-supplie": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "Decentralized FIPEOS power supplies"
+},
+"RAFI-EtherCAT-Keyboard-Interface-Adapte": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "EtherCAT Keyboard Interface Adapter"
+},
+"REDCUR-ECC-EtherCAT-Current-Converter": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "ECC - EtherCAT Current Converter"
+},
+"REO-REOGATE-EC": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "REOGATE EC"
+},
+"ROBOTMOTIO-Modular-Servo-Drive-MSD": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Modular Servo Drive (MSD)"
+},
+"ROBOX-RID20-E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "RID20-E AS9201.014"
+},
+"ROBOX-S120": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "SINAMICS S120 EtherCAT interface"
+},
+"RSAUTOMATI-CSD7-Servo-Drive-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CSD7 Servo Drive Series"
+},
+"RTA-CSD-ET": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "CSD ET"
+},
+"RTA-Plus-ET": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Plus ET"
+},
+"RTA-X-Plus-ET": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "X-Plus ET"
+},
+"RTLABS-FSoE-Slave-Safety": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "FSoE Slave Safety"
+},
+"RTLABS-Safety-over-EtherCAT-FSoE-Master-S": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "Safety-over-EtherCAT (FSoE) Master SIL3"
+},
+"SANYODENKI-SANMOTION-Model-No-PB": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SANMOTION Model No.PB"
+},
+"SANYODENKI-SANMOTION-R-ADVANCED-MODEL": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SANMOTION R - ADVANCED MODEL"
+},
+"SCHILDKNEC-DATAEAGLE-2730": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "DATAEAGLE 2730"
+},
+"SCHILDKNEC-DATAEAGLE-7050": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "DATAEAGLE 7050"
+},
+"SCHLEICHER-ProNumeric-OP-50-Mz": {
+"ch": 0,
+"etg": "Operator interface",
+"fn": "pnl",
+"name": "ProNumeric OP 50 Mz"
+},
+"SCHNEIDER-ABL": {
+"ch": 0,
+"fn": "psu",
+"name": "Phaseo ABL PSU"
+},
+"SCHNEIDER-ATS": {
+"ch": 3,
+"fn": "fld",
+"name": "Altistart ATS Soft Starter"
+},
+"SCHNEIDER-ATV340": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Altivar Machine ATV340"
+},
+"SCHNEIDER-ATV900": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Altivar Process ATV900"
+},
+"SCHNEIDER-Altivar-32-Variable-Speed-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Altivar 32 Variable Speed Drive"
+},
+"SCHNEIDER-C60": {
+"ch": 1,
+"fn": "distb",
+"name": "Acti9 iC60 Miniature CB"
+},
+"SCHNEIDER-GV2": {
+"ch": 3,
+"fn": "distb",
+"name": "TeSys GV2 Motor Breaker"
+},
+"SCHNEIDER-GV3": {
+"ch": 3,
+"fn": "distb",
+"name": "TeSys GV3 Motor Breaker"
+},
+"SCHNEIDER-IclA-Intelligent-Compact-Drives": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IclA - Intelligent Compact Drives"
+},
+"SCHNEIDER-LADN": {
+"ch": 1,
+"fn": "fld",
+"name": "TeSys LADN Aux Contact"
+},
+"SCHNEIDER-LC1D": {
+"ch": 3,
+"fn": "fld",
+"name": "TeSys D Contactor"
+},
+"SCHNEIDER-LC1F": {
+"ch": 3,
+"fn": "fld",
+"name": "TeSys F Power Contactor"
+},
+"SCHNEIDER-LC1K": {
+"ch": 3,
+"fn": "fld",
+"name": "TeSys K Contactor"
+},
+"SCHNEIDER-LR2": {
+"ch": 0,
+"fn": "fld",
+"name": "TeSys LR2 Thermal Overload"
+},
+"SCHNEIDER-LR9": {
+"ch": 0,
+"fn": "fld",
+"name": "TeSys LR9 Electronic Overload"
+},
+"SCHNEIDER-LRD": {
+"ch": 0,
+"fn": "fld",
+"name": "TeSys LRD Thermal Overload"
+},
+"SCHNEIDER-Lexium-18E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Lexium 18E"
+},
+"SCHNEIDER-Lexium-32-Motion-Control": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Lexium 32 Motion Control"
+},
+"SCHNEIDER-Lexium-32i": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Lexium 32i"
+},
+"SCHNEIDER-NSX": {
+"ch": 3,
+"fn": "distb",
+"name": "ComPact NSX Breaker"
+},
+"SCHNEIDER-RE": {
+"ch": 1,
+"fn": "fld",
+"name": "Zelio RE Timing Relay"
+},
+"SCHNEIDER-RXM": {
+"ch": 1,
+"fn": "fld",
+"name": "Harmony RXM Interface Relay"
+},
+"SCHNEIDER-VCF": {
+"ch": 3,
+"fn": "distb",
+"name": "TeSys Disconnect Switch"
+},
+"SCHNEIDER-XB4": {
+"ch": 0,
+"fn": "fld",
+"name": "Harmony XB4 Metal Button"
+},
+"SCHNEIDER-XB5-BTN": {
+"ch": 0,
+"fn": "fld",
+"name": "Harmony Push Button"
+},
+"SCHNEIDER-XB5-ESTOP": {
+"ch": 0,
+"fn": "fld",
+"name": "Harmony E-Stop"
+},
+"SCHNEIDER-XB5-MUSH": {
+"ch": 0,
+"fn": "fld",
+"name": "Harmony Mushroom Button"
+},
+"SCHNEIDER-XB5-PILOT": {
+"ch": 0,
+"fn": "fld",
+"name": "Harmony Pilot Light"
+},
+"SCHNEIDER-XB5-SEL": {
+"ch": 0,
+"fn": "fld",
+"name": "Harmony Selector Switch"
+},
+"SCHNEIDER-XCK": {
+"ch": 0,
+"fn": "fld",
+"name": "OsiSense XCK Limit Switch"
+},
+"SCHNEIDER-XPS": {
+"ch": 0,
+"fn": "fld",
+"name": "Preventa XPS Safety Relay"
+},
+"SCHNEIDER-XS": {
+"ch": 1,
+"fn": "fld",
+"name": "OsiSense XS Inductive"
+},
+"SCHNEIDER-XUB": {
+"ch": 1,
+"fn": "fld",
+"name": "OsiSense XUB Photoelectric"
+},
+"SCHNEIDER-XVB": {
+"ch": 3,
+"fn": "fld",
+"name": "Harmony XVB Tower Light"
+},
+"SCHNEIDER-XVR": {
+"ch": 3,
+"fn": "fld",
+"name": "Harmony XVR Beacon"
+},
+"SERADFRANC-IMD-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IMD Series"
+},
+"SERADFRANC-SMD-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SMD Series"
+},
+"SERVOLAND-Versatile-Servo-Drives-MOVO": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Versatile Servo Drives MOVO"
+},
+"SERVOLAND-Versatile-Servo-Drives-MOVO-2": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Versatile Servo Drives MOVO"
+},
+"SERVOTRONI-CDHD-Servo-Drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CDHD Servo Drive"
+},
+"SEWEURODRI-MC07B": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MOVITRAC MC07B frequency inverter"
+},
+"SEWEURODRI-MDX60B/61B": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MOVIDRIVE MDX60B/61B drive inverter"
+},
+"SEWEURODRI-MDX60B/61B-2": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MOVIDRIVE MDX60B/61B drive inverter"
+},
+"SEWEURODRI-MFE72A": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MOVIMOT with MFE72A EtherCAT Interface"
+},
+"SEWEURODRI-MOVIDRIVE-modular": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MOVIDRIVE modular"
+},
+"SEWEURODRI-MOVIDRIVE-modular-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "MOVIDRIVE modular"
+},
+"SEWEURODRI-MOVIDRIVE-system": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MOVIDRIVE system"
+},
+"SEWEURODRI-MOVIDRIVE-system-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "MOVIDRIVE system"
+},
+"SEWEURODRI-MOVIGEAR-DSI": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MOVIGEAR DSI"
+},
+"SEWEURODRI-MOVIMOT-performance-ELV": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MOVIMOT performance ELV"
+},
+"SEWEURODRI-MOVITRAC-advanced": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "MOVITRAC advanced"
+},
+"SEWEURODRI-MOVITRAC-advanced-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "MOVITRAC advanced"
+},
+"SEWEURODRI-MXA80A": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MOVIAXIS MXA80A multi axis servo amplifier"
+},
+"SHANGHAIAM-SS-EtherCAT-Step-Servo-Drives-and": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SS EtherCAT Step-Servo Drives and Motors"
+},
+"SHANGHAIAM-STF-EtherCAT-Stepper-Drives": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "STF EtherCAT Stepper Drives"
+},
+"SHANGHAIST-AS260": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "AS260 servo drive"
+},
+"SHENZHENIN-DA360N": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "DA360N Series Servo Drives"
+},
+"SHIHLINELE-Shihlin-AC-Servo-Drive-SDP-series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Shihlin AC Servo Drive SDP series"
+},
+"SICK-AFS60": {
+"ch": 1,
+"fn": "fld",
+"name": "AFS60 Absolute Encoder"
+},
+"SICK-Absolute-Encoders-AFS-AFM60-EtherC": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Encoders AFS/AFM60 EtherCAT"
+},
+"SICK-CDF600-0300": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CDF600-0300 EtherCAT"
+},
+"SICK-CLV": {
+"ch": 1,
+"fn": "fld",
+"name": "CLV Barcode Scanner"
+},
+"SICK-DETEC4": {
+"ch": 0,
+"fn": "fld",
+"name": "deTec4 Safety Curtain"
+},
+"SICK-DFS60": {
+"ch": 1,
+"fn": "fld",
+"name": "DFS60 Encoder"
+},
+"SICK-DT35": {
+"ch": 1,
+"fn": "fld",
+"name": "DT35 Distance Sensor"
+},
+"SICK-Flexi-Soft": {
+"ch": 0,
+"etg": "FSoE safety master",
+"fn": "safe",
+"name": "Flexi Soft"
+},
+"SICK-IME": {
+"ch": 1,
+"fn": "fld",
+"name": "IME Inductive Sensor"
+},
+"SICK-LECTOR": {
+"ch": 1,
+"fn": "fld",
+"name": "Lector Code Reader"
+},
+"SICK-MICROSCAN3": {
+"ch": 0,
+"fn": "fld",
+"name": "microScan3 Safety Scanner"
+},
+"SICK-MLG-2-ProNet-Light-Grids": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "MLG-2 ProNet Light Grids"
+},
+"SICK-NANOSCAN3": {
+"ch": 0,
+"fn": "fld",
+"name": "nanoScan3 Safety Scanner"
+},
+"SICK-PBS": {
+"ch": 1,
+"fn": "fld",
+"name": "PBS Pressure Sensor"
+},
+"SICK-PI50": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Inspector PI50 EtherCAT Vision Sensor"
+},
+"SICK-SIG300": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "SIG300 - IO-Link Master"
+},
+"SICK-SIG350": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "Sensor Integration Gateway SIG350"
+},
+"SICK-UM30": {
+"ch": 1,
+"fn": "fld",
+"name": "UM30 Ultrasonic"
+},
+"SICK-W4": {
+"ch": 1,
+"fn": "fld",
+"name": "W4 Photoelectric"
+},
+"SICK-WI180C-EC": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "EtherCAT Gateway WI180C-EC"
+},
+"SICK-WTB": {
+"ch": 1,
+"fn": "fld",
+"name": "WTB4 Photoelectric"
+},
+"SICK-microScan3-EtherCAT": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "microScan3 EtherCAT"
+},
+"SIEBMEYER-Drive-Amplifier-SD2S-for-High-spee": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Drive Amplifier SD2S for High-speed Applications"
+},
+"SIEBMEYER-Drive-Amplifier-SD2S-for-Servo-App": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Drive Amplifier SD2S for Servo Applications"
+},
+"SIEBMEYER-Servo-Amplifier-SD3": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Servo Amplifier SD3"
+},
+"SIEMENS-1FK2": {
+"ch": 0,
+"fn": "drv",
+"name": "1FK2 Servomotor"
+},
+"SIEMENS-1FT2": {
+"ch": 0,
+"fn": "drv",
+"name": "1FT2 Servomotor"
+},
+"SIEMENS-3KD": {
+"ch": 3,
+"fn": "distb",
+"name": "SENTRON 3KD Switch Disconnector"
+},
+"SIEMENS-3LD": {
+"ch": 3,
+"fn": "distb",
+"name": "SENTRON 3LD Main Switch"
+},
+"SIEMENS-3NA-FUSE": {
+"ch": 0,
+"fn": "distb",
+"name": "SENTRON 3NA NH Fuse Link"
+},
+"SIEMENS-3NP": {
+"ch": 3,
+"fn": "distb",
+"name": "SENTRON 3NP Fuse Switch Disc."
+},
+"SIEMENS-3NP1-BASE": {
+"ch": 3,
+"fn": "distb",
+"name": "SENTRON 3NP Fuse Base"
+},
+"SIEMENS-3RA23": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RA2 Reversing Assembly"
+},
+"SIEMENS-3RA24": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RA2 Wye-Delta Assembly"
+},
+"SIEMENS-3RA2811": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RA28 Timing Module"
+},
+"SIEMENS-3RA6": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RA6 Compact Starter"
+},
+"SIEMENS-3RB30": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3RB3 Electronic Overload"
+},
+"SIEMENS-3RF2": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RF2 Solid-State Contactor"
+},
+"SIEMENS-3RF34": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RF34 Solid-State Relay"
+},
+"SIEMENS-3RH": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RH Control Relay"
+},
+"SIEMENS-3RH21": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RH2 Contactor Relay"
+},
+"SIEMENS-3RM1": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RM1 Motor Starter"
+},
+"SIEMENS-3RN2": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3RN2 Thermistor Relay"
+},
+"SIEMENS-3RP25": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RP2 Timing Relay"
+},
+"SIEMENS-3RQ3": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RQ3 Output Coupler"
+},
+"SIEMENS-3RR2": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3RR2 Current Monitor"
+},
+"SIEMENS-3RT": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RT Contactor"
+},
+"SIEMENS-3RT1065": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RT1 Power Contactor S10"
+},
+"SIEMENS-3RT2015": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RT2 Contactor S00"
+},
+"SIEMENS-3RT2025": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RT2 Contactor S0"
+},
+"SIEMENS-3RT2035": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RT2 Contactor S2"
+},
+"SIEMENS-3RT2045": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RT2 Contactor S3"
+},
+"SIEMENS-3RT29-AUX": {
+"ch": 1,
+"fn": "fld",
+"name": "SIRIUS 3RT29 Aux Contact Block"
+},
+"SIEMENS-3RU21": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3RU2 Thermal Overload"
+},
+"SIEMENS-3RV": {
+"ch": 3,
+"fn": "distb",
+"name": "SIRIUS 3RV Motor Breaker"
+},
+"SIEMENS-3RV2011": {
+"ch": 3,
+"fn": "distb",
+"name": "SIRIUS 3RV2 Motor Protector S00"
+},
+"SIEMENS-3RV2031": {
+"ch": 3,
+"fn": "distb",
+"name": "SIRIUS 3RV2 Motor Protector S2"
+},
+"SIEMENS-3RW": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RW Soft Starter"
+},
+"SIEMENS-3RW30": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RW30 Soft Starter"
+},
+"SIEMENS-3RW44": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 3RW44 Soft Starter"
+},
+"SIEMENS-3SB-ESTOP": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS E-Stop"
+},
+"SIEMENS-3SB3-BTN": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SB3 Metal Button"
+},
+"SIEMENS-3SE": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SE Position Switch"
+},
+"SIEMENS-3SE28-CABLE": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SE28 Cable-Pull E-Stop"
+},
+"SIEMENS-3SE5-HINGE": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SE5 Hinge Safety Switch"
+},
+"SIEMENS-3SE5-ROLLER": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SE5 Roller Position Switch"
+},
+"SIEMENS-3SE52-SAFE": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SE52 Safety Switch"
+},
+"SIEMENS-3SK": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SK Safety Relay"
+},
+"SIEMENS-3SK1": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SK1 Safety Relay"
+},
+"SIEMENS-3SK2": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SK2 Safety Relay"
+},
+"SIEMENS-3SU-BTN": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Push Button"
+},
+"SIEMENS-3SU-PILOT": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Pilot Light"
+},
+"SIEMENS-3SU1-BUZZER": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Buzzer"
+},
+"SIEMENS-3SU1-ILLBTN": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Illuminated Button"
+},
+"SIEMENS-3SU1-KEY": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Key Switch"
+},
+"SIEMENS-3SU1-MUSH": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Mushroom Button"
+},
+"SIEMENS-3SU1-SEL": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Selector Switch"
+},
+"SIEMENS-3SU1-TWIN": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3SU Twin Button"
+},
+"SIEMENS-3TK28": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3TK28 Safety Relay"
+},
+"SIEMENS-3UG4": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3UG4 Line Monitor"
+},
+"SIEMENS-3UG5": {
+"ch": 0,
+"fn": "fld",
+"name": "SIRIUS 3UG5 Voltage/Current Monitor"
+},
+"SIEMENS-3VA": {
+"ch": 3,
+"fn": "distb",
+"name": "SENTRON 3VA Breaker"
+},
+"SIEMENS-5SD7-SPD": {
+"ch": 0,
+"fn": "distb",
+"name": "SENTRON 5SD7 Surge Arrester"
+},
+"SIEMENS-5SL6": {
+"ch": 1,
+"fn": "distb",
+"name": "SENTRON 5SL Miniature CB"
+},
+"SIEMENS-5SY6": {
+"ch": 1,
+"fn": "distb",
+"name": "SENTRON 5SY Miniature CB"
+},
+"SIEMENS-8WD44": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 8WD4 Signal Column"
+},
+"SIEMENS-8WD53-BEACON": {
+"ch": 3,
+"fn": "fld",
+"name": "SIRIUS 8WD53 Beacon"
+},
+"SIEMENS-SITOP": {
+"ch": 0,
+"fn": "psu",
+"name": "SITOP PSU 24V 20A"
+},
+"SIEMENS-SITOP-PSU100": {
+"ch": 0,
+"fn": "psu",
+"name": "SITOP PSU100L 24V"
+},
+"SINTOKOGIO-SINTO-EtherCAT-Converter-SFS-EC01": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "SINTO EtherCAT Converter (SFS-EC01)"
+},
+"SMARTINDTE-SA1400": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "SA1400"
+},
+"SMC-D-M9": {
+"ch": 1,
+"fn": "fld",
+"name": "D-M9 Cylinder Switch"
+},
+"SMC-EX260": {
+"ch": 16,
+"fn": "fld",
+"io": "do",
+"name": "EX260 Fieldbus Node"
+},
+"SMC-EX260-FSE1": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EX260-FSE1"
+},
+"SMC-EX260-FSE1-2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "EX260-FSE1"
+},
+"SMC-EX600": {
+"ch": 8,
+"fn": "fld",
+"name": "EX600 Valve Manifold"
+},
+"SMC-EX600-2": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Fieldbus Unit EX600"
+},
+"SMC-IP67": {
+"ch": 8,
+"etg": "Valve manifold",
+"fn": "fld",
+"name": "EtherCAT Pneumatic Valve Manifold in IP67"
+},
+"SMC-ISE30": {
+"ch": 1,
+"fn": "fld",
+"name": "ISE30 Pressure Switch"
+},
+"SMC-ITV": {
+"ch": 1,
+"fn": "fld",
+"name": "ITV Electro-Pneumatic Reg."
+},
+"SMC-JSY": {
+"ch": 5,
+"fn": "fld",
+"name": "JSY Compact Manifold"
+},
+"SMC-SY": {
+"ch": 5,
+"fn": "fld",
+"name": "SY Valve Manifold"
+},
+"SMC-Temperature-Control-Equipment-Ther": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "Temperature Control Equipment (Thermo Chiller)"
+},
+"SMC-VQC": {
+"ch": 8,
+"fn": "fld",
+"name": "VQC Valve Manifold"
+},
+"SMC-ZK2": {
+"ch": 1,
+"fn": "fld",
+"name": "ZK2 Vacuum Ejector"
+},
+"SMC-ZSE30": {
+"ch": 1,
+"fn": "fld",
+"name": "ZSE30 Vacuum Switch"
+},
+"SONTHEIMIN-EC-DIO32": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EC-DIO32"
+},
+"SOURCE-1P120": {
+"ch": 0,
+"fn": "src",
+"name": "1-Phase AC 120 V"
+},
+"SOURCE-1P240": {
+"ch": 0,
+"fn": "src",
+"name": "1-Phase AC 240 V"
+},
+"SOURCE-1P300": {
+"ch": 0,
+"fn": "src",
+"name": "1-Phase AC 300 V"
+},
+"SOURCE-3P208": {
+"ch": 0,
+"fn": "src",
+"name": "3-Phase AC 208 V"
+},
+"SOURCE-3P240": {
+"ch": 0,
+"fn": "src",
+"name": "3-Phase AC 240 V"
+},
+"SOURCE-3P400": {
+"ch": 0,
+"fn": "src",
+"name": "3-Phase AC 400 V"
+},
+"SOURCE-3P480": {
+"ch": 0,
+"fn": "src",
+"name": "3-Phase AC 480 V"
+},
+"SOURCE-3P600": {
+"ch": 0,
+"fn": "src",
+"name": "3-Phase AC 600 V"
+},
+"SOURCE-DC12": {
+"ch": 0,
+"fn": "src",
+"name": "DC Source 12 V"
+},
+"SOURCE-DC24": {
+"ch": 0,
+"fn": "src",
+"name": "DC Source 24 V"
+},
+"SOURCE-DC48": {
+"ch": 0,
+"fn": "src",
+"name": "DC Source 48 V"
+},
+"SSREGELTEC-HYGRASGARD-AFTF-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "HYGRASGARD AFTF EtherCAT P"
+},
+"SSREGELTEC-HYGRASGARD-KFTF-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "HYGRASGARD KFTF EtherCAT P"
+},
+"SSREGELTEC-PREMASGARD-612X-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "PREMASGARD 612X EtherCAT P"
+},
+"SSREGELTEC-THERMASGARD-ALTM2-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "THERMASGARD ALTM2 EtherCAT P"
+},
+"SSREGELTEC-THERMASGARD-ATM2-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "THERMASGARD ATM2 EtherCAT P"
+},
+"SSREGELTEC-THERMASGARD-HFTM-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "THERMASGARD HFTM EtherCAT P"
+},
+"SSREGELTEC-THERMASGARD-MWTM-EtherCAT-P": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "THERMASGARD MWTM EtherCAT P"
+},
+"SSREGELTEC-TM65": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "THERMASGARD TM65 EtherCAT P"
+},
+"STBERANTRI-POSIDRIVE-FDS-5000": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "POSIDRIVE FDS 5000"
+},
+"STBERANTRI-POSIDRIVE-MDS-5000": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "POSIDRIVE MDS 5000"
+},
+"STBERANTRI-POSIDYN-SDS-5000": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "POSIDYN SDS 5000"
+},
+"STBERANTRI-SD6-Drive-Controller": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SD6 Drive Controller"
+},
+"STBERANTRI-SI6-Drive-Controllers": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "SI6 Drive Controllers"
+},
+"STBERANTRI-SI6-SC6-Drive-Controller-Family-si": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SI6/SC6 Drive Controller Family (single axis / double axi\u2026"
+},
+"SYNAPTICON-SOMANET-Circulo-7": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SOMANET Circulo 7"
+},
+"SYNAPTICON-SOMANET-Circulo-9": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SOMANET Circulo 9"
+},
+"SYNAPTICON-SOMANET-Servo-Node-1000-EtherCAT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SOMANET Servo Node 1000 EtherCAT"
+},
+"SYNAPTICON-SOMANET-Servo-Node-2000-EtherCAT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SOMANET Servo Node 2000 EtherCAT"
+},
+"SYNAPTICON-SOMANET-Servo-Node-400-EtherCAT": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SOMANET Servo Node 400 EtherCAT"
+},
+"TAIWANPULS-207-A-Series-Analog-I-O-modules": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "207-A Series (Analog I/O modules)"
+},
+"TAIWANPULS-207-D-Series-I-O-Modules": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "207-D Series I/O Modules"
+},
+"TAIWANPULS-Nu-Servo-Series": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "Nu-Servo Series"
+},
+"TECHNOSOFT-EtherCAT-Starter-Kit-for-iPOS-Driv": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EtherCAT Starter Kit for iPOS Drives"
+},
+"TECHNOSOFT-IDM680": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "IDM680 Intelligent Servo Drives"
+},
+"TECHNOSOFT-iMOT171B": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iMOT171B TM-CAT"
+},
+"TECHNOSOFT-iPOS2401": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iPOS2401 MX-CAT"
+},
+"TECHNOSOFT-iPOS360x": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iPOS360x SY 6-Axis Motion System"
+},
+"TECHNOSOFT-iPOS4808": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iPOS4808 BX-CAT"
+},
+"TECHNOSOFT-iPOS8020": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "iPOS8020 BX-CAT"
+},
+"TECOELECTR-JSDG3-E": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "JSDG3-E"
+},
+"TEKNIC-ClearPath-EC": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "ClearPath-EC"
+},
+"TEMPOSONIC-Temposonics-R-Series-V-EtherCAT-Po": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Temposonics R-Series V EtherCAT Position Sensor"
+},
+"THYRACONTV-Smartline-Vacuum-Transducers": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Smartline Vacuum Transducers"
+},
+"TIANJINGEN-GXCPI-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GXCPI-EC"
+},
+"TIANJINGEN-GXEC-Analog-Inputs-IP67": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GXEC Analog Inputs (IP67)"
+},
+"TIANJINGEN-GXEC-Digital-Inputs-Outputs-IP67": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GXEC Digital Inputs/Outputs (IP67)"
+},
+"TIANJINGEN-GXEC20": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "GXEC20 Digital Input/Output Modules"
+},
+"TOSHIBASCH-Industrial-Inverter-TOSVERT-VF-S15": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Industrial Inverter TOSVERT VF-S15 and VF-MB1"
+},
+"TOSHIBASCH-Variable-Speed-Drive-TOSVERT-VF-AS": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Variable Speed Drive TOSVERT VF-AS3"
+},
+"TPATECNOLO-TRS-CAT": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "TRS-CAT"
+},
+"TPATECNOLO-TRS67-16I": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "TRS67-16I"
+},
+"TPATECNOLO-TRS67-8I": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "TRS67-8I"
+},
+"TPATECNOLO-TRS67-8I-8O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "TRS67-8I-8O"
+},
+"TPATECNOLO-TRS67-8O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "TRS67-8O"
+},
+"TPATECNOLO-TRS67-IOLINK": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "TRS67-IOLINK"
+},
+"TQSYSTEMS-SDB-40-100": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "SDB-40-100"
+},
+"TRELECTRON-CDH75M": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Rotary Encoder CDH75M ETC+FS"
+},
+"TRELECTRON-CD_582+FS": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "CD_582+FS ECT"
+},
+"TRELECTRON-CD_75M": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Rotary Multiturn Encoder CD_75M ETC"
+},
+"TRELECTRON-CEH802": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Encoder CEH802 ETC"
+},
+"TRELECTRON-CEV58M-ETC": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Rotary Multiturn Encoder CEV58M-ETC"
+},
+"TRELECTRON-CEV58M-ETC-2": {
+"ch": 0,
+"etg": "EtherCAT P device",
+"fn": "fld",
+"name": "Absolute Rotary Encoder CEV58M-ETC P"
+},
+"TRELECTRON-CMV582-ETC": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Encoder CMV582-ETC"
+},
+"TRELECTRON-LMP-46-ETC": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "LMP 46 ETC"
+},
+"TRELECTRON-Linear-Absolute-Encoders": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Linear Absolute Encoders"
+},
+"TRIAMECMOT-TSD130": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TSD130"
+},
+"TRIAMECMOT-TSD350": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TSD350"
+},
+"TRIAMECMOT-TSD80": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TSD80"
+},
+"TRIAMECMOT-TSP700": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TSP700"
+},
+"TRINAMICMO-TMCM-1310": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "TMCM-1310 Closed Loop Stepper Controller & Driver"
+},
+"TRINAMICMO-TMCM-1314": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "TMCM-1314"
+},
+"TRINAMICMO-TMCM-3315": {
+"ch": 1,
+"etg": "Stepper drive",
+"fn": "drv",
+"name": "TMCM-3315"
+},
+"TRIOMOTION-EtherCAT-Flexslice-System": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT Flexslice System"
+},
+"TRSYSTEMSS-CombiBOX-Analog-Cbox-A": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "CombiBOX Analog Cbox A"
+},
+"TRSYSTEMSS-CombiBOX-Analog-Cbox-A-2": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CombiBOX Analog Cbox A"
+},
+"TRSYSTEMSS-CombiBOX-Digital-Cbox-D": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "CombiBOX Digital Cbox D"
+},
+"TRSYSTEMSS-CombiBOX-Digital-Cbox-D-2": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "CombiBOX Digital Cbox D"
+},
+"TRSYSTEMSS-EtherCAT-Charge-Amplifier-PSA4": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT Charge Amplifier PSA4"
+},
+"TRSYSTEMSS-EtherCAT-Charge-Amplifier-PSA4-2": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "EtherCAT Charge Amplifier PSA4"
+},
+"TSINODYNAT-CoolDrive-A8": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CoolDrive A8"
+},
+"TSINODYNAT-CoolDrive-R-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CoolDrive R Series"
+},
+"TSINODYNAT-CoolDrive-RC-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CoolDrive RC Series"
+},
+"TSINODYNAT-CoolDrive-Smart7": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "CoolDrive Smart7"
+},
+"TURCK-BI": {
+"ch": 1,
+"fn": "fld",
+"name": "Bi Inductive Sensor"
+},
+"TURCK-BLIDENT": {
+"ch": 1,
+"fn": "fld",
+"name": "BL ident RFID Head"
+},
+"TURCK-FS": {
+"ch": 1,
+"fn": "fld",
+"name": "FS Flow Sensor"
+},
+"TURCK-LI": {
+"ch": 1,
+"fn": "fld",
+"name": "Li Linear Position Sensor"
+},
+"TURCK-NI": {
+"ch": 1,
+"fn": "fld",
+"name": "Ni Inductive Sensor"
+},
+"TURCK-PS": {
+"ch": 1,
+"fn": "fld",
+"name": "PS+ Pressure Sensor"
+},
+"TURCK-RU": {
+"ch": 1,
+"fn": "fld",
+"name": "RU Ultrasonic Sensor"
+},
+"TURCK-TBEC-LL-4RFID-8DXP": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "TBEC-LL-4RFID-8DXP"
+},
+"TURCK-TBEN": {
+"ch": 16,
+"fn": "fld",
+"io": "do",
+"name": "TBEN IP67 I/O Block"
+},
+"TURCK-TBEN-S": {
+"ch": 8,
+"fn": "fld",
+"io": "do",
+"name": "TBEN-S Compact I/O"
+},
+"TWKELEKTRO-Absolute-Multiturn-Encoder-TRK": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multiturn Encoder TRK"
+},
+"TWKELEKTRO-Absolute-Multiturn-Encoder-TRK-S3": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "Absolute Multiturn Encoder TRK/S3"
+},
+"TWKELEKTRO-Magnetostrictive-Linear-Transducer": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Magnetostrictive Linear Transducers"
+},
+"UILAPP-IP67": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Remote I/O IP67"
+},
+"ULVAC-SH200-E": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Multi ionization gauge SH200-E"
+},
+"ULVAC-ST200-E": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Multi ionization gauge ST200-E"
+},
+"UNITROFLEI-EC-Analog-Digital-I-O": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EC Analog & Digital I/O"
+},
+"UNITRONICS-UMD-E3-EtherCAT-Servo-Systems": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "UMD-E3 EtherCAT Servo Systems"
+},
+"UNITRONICS-URB-EC1-UniStream-Remote-IO-EtherC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "URB-EC1 UniStream Remote IO EtherCAT Adapter"
+},
+"VIETECHNOL-ViCAT-Remote-I-O-Series": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ViCAT Remote I/O Series"
+},
+"VIETECHNOL-iD5724-76": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "ViCAT Configurable I/O iD5724-76"
+},
+"WACHENDORF-Absolute-Multi-and-Singleturn-Enco": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi- and Singleturn Encoder WDGA 58A"
+},
+"WACHENDORF-Absolute-Multi-and-Singleturn-Enco-2": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi- and Singleturn Encoder WDGA 58B"
+},
+"WACHENDORF-Absolute-Multi-and-Singleturn-Enco-3": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi- and Singleturn Encoder WDGA 58D"
+},
+"WACHENDORF-Absolute-Multi-and-Singleturn-Enco-4": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi- and Singleturn Encoder WDGA 58E"
+},
+"WACHENDORF-Absolute-Multi-and-Singleturn-Enco-5": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Absolute Multi- and Singleturn Encoder WDGA 58F"
+},
+"WAGO-2002-TERM": {
+"ch": 8,
+"fn": "distb",
+"name": "TopJob S Feed-Through"
+},
+"WAGO-2006-PE": {
+"ch": 8,
+"fn": "distb",
+"name": "TopJob S PE Rail"
+},
+"WAGO-2016-DIST": {
+"ch": 8,
+"fn": "distb",
+"name": "TopJob S Potential Block"
+},
+"WAGO-2042-DO": {
+"ch": 1,
+"fn": "distb",
+"name": "PLC-Interface Opto-Coupler"
+},
+"WAGO-221-DIST": {
+"ch": 8,
+"fn": "distb",
+"name": "221 Splice Block 0V"
+},
+"WAGO-2857-534": {
+"ch": 1,
+"fn": "distb",
+"name": "PLC-Relay 24V 1CO"
+},
+"WAGO-787-1226": {
+"ch": 0,
+"fn": "psu",
+"name": "EPSITRON PSU 24V"
+},
+"WAGO-787-2861": {
+"ch": 0,
+"fn": "psu",
+"name": "Pro 2 PSU 24V 10A"
+},
+"WAGO-787-CB": {
+"ch": 1,
+"fn": "distb",
+"name": "787 Electronic CB"
+},
+"WAGO-787-FUSE": {
+"ch": 4,
+"fn": "distb",
+"name": "EPSITRON Electronic Fuse"
+},
+"WAGO-787-UPS": {
+"ch": 0,
+"fn": "psu",
+"name": "EPSITRON DC-UPS"
+},
+"WAGO-857-RELAY": {
+"ch": 1,
+"fn": "fld",
+"name": "857 Relay Module"
+},
+"WAGO-857-TIMER": {
+"ch": 1,
+"fn": "fld",
+"name": "857 Timer Relay"
+},
+"WAGO-859-RELAY": {
+"ch": 1,
+"fn": "distb",
+"name": "Relay Module 2CO"
+},
+"WAGO-EtherCAT-Fieldbus-Couplers-for-WAG": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT Fieldbus Couplers for WAGO-I/O-System"
+},
+"WATLOW-EPack-SCR-Smart-Power-Controller": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "EPack SCR Smart Power Controller"
+},
+"WATLOW-EZ-ZONE-RM-Modular-Temperature-and": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EZ-ZONE RM Modular Temperature and Process Controller"
+},
+"WATLOW-Mini8-Loop-Temperature-and-Process": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "Mini8 Loop Temperature and Process Controller"
+},
+"WATLOW-PM-PLUS-Temperature-and-Process-Co": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "PM PLUS Temperature and Process Controller"
+},
+"WATLOW-POWERGLIDE-Pedestal-Temperature-Co": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "POWERGLIDE Pedestal Temperature Controller"
+},
+"WEIDMLLER-Dragline-Cable-M8-P-code": {
+"ch": 0,
+"etg": "Infrastructure",
+"fn": "net",
+"name": "Dragline Cable, M8 P-code"
+},
+"WEIDMLLER-UR20-4DI-4DO-PN-FSOE-V2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "UR20-4DI-4DO-PN-FSOE-V2"
+},
+"WEIDMLLER-UR20-8DI-PN-FSOE-V2": {
+"ch": 0,
+"etg": "FSoE safety device",
+"fn": "safe",
+"name": "UR20-8DI-PN-FSOE-V2"
+},
+"WEIDMLLER-UR20-FBC-EC": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "UR20-FBC-EC"
+},
+"WEIDMLLER-UR67-MP-HP-8DIDO-12-60M": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "UR67-MP-HP-8DIDO-12-60M"
+},
+"WEIDMULLER-AMG": {
+"ch": 0,
+"fn": "fld",
+"name": "AMG Safety Relay"
+},
+"WEIDMULLER-EGW": {
+"ch": 0,
+"fn": "fld",
+"name": "EG Monitoring Relay"
+},
+"WEIDMULLER-PRO": {
+"ch": 0,
+"fn": "psu",
+"name": "PRO MAX PSU 24V 20A"
+},
+"WEIDMULLER-PROECO": {
+"ch": 0,
+"fn": "psu",
+"name": "PROeco PSU"
+},
+"WEIDMULLER-RCL": {
+"ch": 1,
+"fn": "fld",
+"name": "RCL Interface Relay"
+},
+"WEIDMULLER-RELAY": {
+"ch": 1,
+"fn": "distb",
+"name": "TERMSERIES Relay"
+},
+"WEIDMULLER-SURGE": {
+"ch": 0,
+"fn": "distb",
+"name": "VARITECTOR Surge"
+},
+"WEIDMULLER-TERM": {
+"ch": 8,
+"fn": "distb",
+"name": "Klippon Potential Block"
+},
+"WEIDMULLER-TRP": {
+"ch": 1,
+"fn": "fld",
+"name": "TRP Timing Relay"
+},
+"WENGLORSEN-EtherCAT-Junctions-with-PoE": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "EtherCAT Junctions with PoE"
+},
+"WENGLORSEN-EtherCAT-Junctions-with-PoE-2": {
+"ch": 0,
+"etg": "Topology component",
+"fn": "net",
+"name": "EtherCAT Junctions with PoE"
+},
+"WENGLORSEN-High-Performance-Distance-Sensors": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "High-Performance Distance Sensors OCP"
+},
+"WENGLORSEN-High-Performance-Distance-Sensors-2": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "High-Performance Distance Sensors OY2TA"
+},
+"WIEDEGELEK-Intelligent-Print-Mark-Detection-S": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "Intelligent Print Mark Detection Sensor IDS"
+},
+"WIELANDELE-SP-EN-ETC-samosPRO-Gateway-for-Eth": {
+"ch": 0,
+"etg": "Gateway",
+"fn": "net",
+"name": "SP-EN-ETC (samosPRO-Gateway for EtherCAT)"
+},
+"WIKA-WUD-2x-E-Ultra-high-purity-transdu": {
+"ch": 1,
+"etg": "Sensor",
+"fn": "fld",
+"name": "WUD 2x E Ultra high purity transducer with display, Ether\u2026"
+},
+"WIKA-WUD-2x-E-Ultra-high-purity-transdu-2": {
+"ch": 0,
+"etg": "Semiconductor eqpt",
+"fn": "fld",
+"name": "WUD 2x E Ultra high purity transducer with display, Ether\u2026"
+},
+"WINDPUTEJI-XMC4300": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "EtherCAT XMC4300 + XMC7200 System"
+},
+"WINDPUTEJI-XMC4800": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "EtherCAT & Motor Solution XMC4800 For Robot Actuator"
+},
+"WITTENSTEI-simco-drive": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "simco drive"
+},
+"YASKAWA-Sigma-5-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Sigma-5 Series"
+},
+"YASKAWA-Sigma-7-200V-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Sigma-7 200V Series"
+},
+"YASKAWA-Sigma-7-400V-Series": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "Sigma-7 400V Series"
+},
+"YASKAWA-System-SLIO": {
+"ch": 0,
+"etg": "I/O system",
+"fn": "fld",
+"name": "System SLIO"
+},
+"ZABERTECHN-E-MCC-Universal-Motion-Motor-Contr": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "E-MCC Universal Motion / Motor Controllers"
+},
+"ZIEHLABEGG-FE2owlet-ECblue": {
+"ch": 0,
+"etg": "Mechatronic axis",
+"fn": "drv",
+"name": "FE2owlet-ECblue"
+},
+"ZIEHLABEGG-Fcontrol-Basic": {
+"ch": 1,
+"etg": "Inverter / VFD",
+"fn": "drv",
+"name": "Fcontrol Basic"
+},
+"ZUBMACHINE-MACS4-DC6-Multi-Axis-Motion-Contro": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MACS4-DC6: Multi-Axis Motion Control"
+},
+"ZUBMACHINE-MACS4-DSP-Multi-Axis-Positioning-a": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MACS4-DSP: Multi-Axis Positioning and Synchronization"
+},
+"ZUBMACHINE-MACS5-Motion-Control-Module": {
+"ch": 1,
+"etg": "Servo drive",
+"fn": "drv",
+"name": "MACS5: Motion Control Module"
+}
+}
+}

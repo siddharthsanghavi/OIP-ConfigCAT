@@ -1,0 +1,25 @@
+{
+  "name": "sids-ethercat-configurator",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline single-file web app for building and wiring Beckhoff EtherCAT stations and multi-vendor control panels.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "shots": "node scripts/shots/shoot.mjs"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "playwright-core": "^1.64.1",
+    "vite": "^5.4.0",
+    "vite-plugin-singlefile": "^2.3.3"
+  }
+}

@@ -1,0 +1,57 @@
+/* EtherCAT edition: the bus bar between the toolbar and the editors. */
+
+.brand em{font-style:normal;font-size:11px;letter-spacing:.5px;color:var(--dim);
+  border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-left:4px}
+
+#ecatBar{flex:0 0 auto;background:var(--bg2);border-bottom:1px solid var(--line);
+  padding:6px 12px;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.ecat-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ecat-row .right{margin-left:auto}
+.ecat-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim)}
+.dim{color:var(--dim)}
+
+.esm-buttons{display:flex;gap:2px}
+.esm-buttons button{padding:2px 9px;font:11px var(--mono)}
+.esm-buttons button.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.esm-buttons button:disabled{opacity:.35;cursor:not-allowed}
+.esm{font:11px var(--mono);font-weight:700;padding:2px 8px;border-radius:3px;
+  border:1px solid var(--line);background:var(--btn)}
+.esm.init,.esm.preop{color:var(--warn)}
+.esm.safeop{color:var(--acc)}
+.esm.op{color:var(--live);border-color:var(--live)}
+
+.ecat-stats{display:flex;gap:16px;flex-wrap:wrap;font:11px var(--mono);color:var(--dim)}
+.ecat-stats b{color:var(--fg);font-weight:600}
+
+/* topology: slaves in ring order, left to right */
+.ecat-topology{display:flex;gap:0;align-items:stretch;overflow-x:auto;padding:4px 0 2px}
+.ecat-slave{position:relative;min-width:104px;padding:5px 9px;border:1px solid var(--line);
+  border-radius:4px;background:var(--btn);cursor:pointer;flex:0 0 auto;margin-right:14px}
+.ecat-slave::after{content:'';position:absolute;right:-14px;top:50%;width:14px;height:2px;
+  background:var(--rail)}
+.ecat-slave:last-child{margin-right:0}
+.ecat-slave:last-child::after{display:none}
+.ecat-slave:hover{border-color:var(--acc)}
+.ecat-slave.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.ecat-slave.passive{opacity:.65;border-style:dashed}
+.ecat-slave.live{border-color:var(--live)}
+.ecat-slave.live::after{background:var(--live)}
+.ecat-slave .pos{position:absolute;top:2px;right:5px;font:9px var(--mono);color:var(--dim)}
+.ecat-slave .nm{font:12px var(--mono);color:var(--fg)}
+.ecat-slave .pd{font:10px var(--mono);color:var(--dim);margin-top:2px}
+
+.ecat-report{font:11px var(--mono);display:flex;flex-direction:column;gap:1px}
+.ecat-report .ok{color:var(--ok)}
+.ecat-report .e{color:var(--err)}
+
+#ecatSlave{padding:6px 8px;font-size:12px}
+.ecat-head{margin-bottom:6px;line-height:1.5}
+#ecatSlave table{font-size:10.5px}
+#ecatSlave td.mono{color:var(--acc)}
+
+.ecat-override{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.ecat-override label{display:flex;align-items:center;gap:6px;color:var(--dim);
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.4px}
+.ecat-override select,.ecat-override input{flex:1;font:11px var(--mono)}
+.ecat-override .ov-actions{display:flex;gap:4px;margin-top:2px}
