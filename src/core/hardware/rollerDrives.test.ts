@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DRIVE_CARDS, MOTOR_ROLLERS } from './packs/rollerDrives'
-import { checkDrivePairing, rollerSpeedRange } from './rollerDrives'
+import { checkDrivePairing, formatDriveSetup, parseDriveSetup, rollerSpeedRange, speedCodesOf, suggestDriveSetup, zoneChannels } from './rollerDrives'
 import type { DriveCard, MotorRoller } from './rollerDrives'
 
 const roller = (id: string): MotorRoller => MOTOR_ROLLERS.find((r) => r.id === id)!
@@ -42,5 +42,41 @@ describe('roller drives', () => {
     expect(errors('pulseroller-senergy-ai-48', 'beckhoff-ep7402-0057', 48)).toHaveLength(1)
     expect(errors('pulseroller-senergy-ai-48', 'beckhoff-ep7402-0167', 24)).toHaveLength(1)
     expect(checkDrivePairing({ ...roller('pulseroller-senergy-ai-24-boost'), ratedA: { 24: 4 } }, card('beckhoff-ep7402-0057'), 24)).toHaveLength(1)
+  })
+
+  it('offers a gearing for every roller, slowest to fastest', () => {
+    for (const r of MOTOR_ROLLERS) {
+      const codes = speedCodesOf(r)
+      expect(codes.length, r.id).toBeGreaterThan(0)
+      for (const c of codes) expect(c.max, `${r.id} ${c.code}`).toBeGreaterThan(c.min)
+      expect(new Set(codes.map((c) => c.code)).size).toBe(codes.length)
+    }
+  })
+
+  it('suggests a pair that fits, with the slowest gearing that reaches the speed', () => {
+    expect(suggestDriveSetup(roller('pulseroller-senergy-ai-24-eco'), DRIVE_CARDS, 0.6, 3)).toEqual({ roller: 'pulseroller-senergy-ai-24-eco', code: '35', volts: 24, card: 'beckhoff-ep7402-0057' })
+    expect(suggestDriveSetup(roller('pulseroller-senergy-ai-48'), DRIVE_CARDS, 0.6, 3)).toMatchObject({ code: '35', volts: 48, card: 'beckhoff-ep7402-0167' })
+    expect(suggestDriveSetup(roller('interroll-ec5000-ai-35w'), DRIVE_CARDS, 0.6, 3)).toMatchObject({ card: 'interroll-multicontrol-ai' })
+    // faster than any: the fastest there is, within what the conveyor can be set to
+    expect(suggestDriveSetup(roller('pulseroller-senergy-ai-24-eco'), DRIVE_CARDS, 9, 3)).toMatchObject({ code: '125' })
+  })
+
+  it('reads back the setup it writes, and nothing else', () => {
+    const setup = { roller: 'a', code: '9:1', volts: 24, card: 'b' }
+    expect(parseDriveSetup(formatDriveSetup(setup))).toEqual(setup)
+    for (const bad of ['', 'a/b', 'a/b/x/c', 'a/b/24/c/d', '/b/24/c', 7, undefined]) expect(parseDriveSetup(bad)).toBeNull()
+  })
+
+  it('fills two-channel cards in order along the bed', () => {
+    expect(zoneChannels(4, card('beckhoff-ep7402-0057')).map((z) => [z.card, z.channel])).toEqual([[1, 1], [1, 2], [2, 1], [2, 2]])
+    expect(zoneChannels(4, card('interroll-multicontrol-ai')).map((z) => [z.card, z.channel])).toEqual([[1, 1], [1, 2], [1, 3], [1, 4]])
+  })
+
+  it('knows what every card carries at each voltage it takes', () => {
+    for (const c of DRIVE_CARDS) for (const v of c.volts) expect(c.channelA[v], `${c.id} at ${v} V`).toBeGreaterThan(0)
+    // the same roller, over the limit at one voltage only
+    const heavy = { ...roller('interroll-ec5000-ai-50w'), ratedA: { 24: 3.4, 48: 1.9 } }
+    expect(checkDrivePairing(heavy, card('interroll-multicontrol-ai'), 24)).toEqual([])
+    expect(checkDrivePairing(heavy, card('interroll-multicontrol-ai'), 48)).toHaveLength(1)
   })
 })

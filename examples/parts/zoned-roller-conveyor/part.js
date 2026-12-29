@@ -1,6 +1,7 @@
-// Zoned Roller Conveyor - a bed of motor-driven rollers in four zones, the number one four-channel drive card runs. Each
-// zone has a motor roller, which turns the zone's other rollers through bands, and a photo-eye at its discharge end. A
-// zone is a conveying deck of its own, so each runs and stops alone (ctx.setSurfaceSpeed with a speed a deck).
+// Zoned Roller Conveyor - a bed of motor-driven rollers in four zones, run by one four-channel drive card or two
+// two-channel ones. Each zone has a motor roller, which turns the zone's other rollers through bands, and a photo-eye at
+// its discharge end. A zone is a conveying deck of its own, so each runs and stops alone (ctx.setSurfaceSpeed with a
+// speed a deck).
 //
 // Who decides which zones run is the 'control' param:
 //   zones  the card's own zero-pressure accumulation, from the four eyes. The program only gates and releases it.
@@ -84,6 +85,8 @@ definePart({
     maxSpeed: { type: 'number', unit: 'm/s', default: 1, min: 0.05, max: 3, step: 0.01, label: 'Fastest speed', group: 'Drive', desc: 'The fastest the motor roller turns with the gearing it was ordered with. A higher command runs at this speed.' },
     minSpeed: { type: 'number', unit: 'm/s', default: 0.04, min: 0, max: 1, step: 0.01, label: 'Slowest speed', group: 'Drive', desc: 'The slowest the motor roller runs. A command below it, other than 0, runs at this speed.' },
     accel: { type: 'number', unit: 'm/s²', default: 4, min: 0.2, max: 15, step: 0.1, label: 'Acceleration', group: 'Drive', desc: 'How fast a zone gets up to speed and stops. A load runs on past its eye while the zone stops, by the speed squared over twice this figure.' },
+    cards: { type: 'enum', default: 'one4', label: 'Drive cards', group: 'Drive', options: [{ value: 'one4', label: 'One, four channels' }, { value: 'two2', label: 'Two, two channels each' }], desc: 'The cards drawn under the left frame. Two-channel cards run two zones each. This is looks only: the zones run the same.' },
+    driveSetup: { type: 'string', default: '', label: 'Drive setup', group: 'Drive', hidden: true, desc: 'Which rollers and cards the bed was set up with, by catalogue id. The app writes it, and the part does not read it.' },
     ...frictionParam(0.42),
     control: { type: 'enum', default: 'zones', label: 'Zone control', group: 'Zones', options: [{ value: 'zones', label: 'Drive card (zero pressure)' }, { value: 'plc', label: 'PLC runs each zone' }], desc: 'Who decides which zones run. Drive card: a zone holding a load stops while the zone ahead is full, so loads queue without touching. PLC: the program reads the eye tags and drives the run tags.' },
     release: { type: 'enum', default: 'train', label: 'Release', group: 'Zones', visibleWhen: { param: 'control', is: 'zones' }, options: [{ value: 'train', label: 'Train' }, { value: 'singulated', label: 'Singulated' }], desc: 'How a queue sets off. Train: every load starts when the one ahead starts. Singulated: a load waits until the one ahead has reached and left the next eye, which leaves a gap about a zone long.' },
@@ -127,7 +130,8 @@ definePart({
       box(mx - 0.004, mx + 0.004, cardY, -R, side - 0.012, side - 0.004)
     }
     box(-1.5 * zone, 1.5 * zone, cardY - 0.004, cardY + 0.004, side - 0.012, side - 0.004) // the cable run
-    box(-0.0925, 0.0925, cardY - 0.035, cardY + 0.035, side - 0.045, side) // the card
+    var at = p.cards === 'two2' ? [-zone, zone] : [0] // each card in the middle of the zones it runs
+    for (var c = 0; c < at.length; c++) box(at[c] - 0.0925, at[c] + 0.0925, cardY - 0.035, cardY + 0.035, side - 0.045, side)
     out.push({ desc: g.merge.apply(g, dark), material: 'dark' })
     return out
   },
