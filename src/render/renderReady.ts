@@ -42,18 +42,27 @@ export function signalScenePainted(): void {
  */
 const COVER_HIDDEN_CAP_MS = 4000
 let resolveCoverHidden: () => void
-let coverCapArmed = false
 const coverHidden = new Promise<void>((r) => {
   resolveCoverHidden = r
 })
+let coverHiddenOrCap: Promise<void> | null = null
 
 /** Resolves once the loading cover has faded out (or the cap fired). */
 export function whenCoverHidden(): Promise<void> {
-  if (!coverCapArmed) {
-    coverCapArmed = true
-    const t = setTimeout(() => resolveCoverHidden(), COVER_HIDDEN_CAP_MS) as unknown as { unref?: () => void }
+  coverHiddenOrCap ??= new Promise<void>((resolve) => {
+    const t = setTimeout(resolve, COVER_HIDDEN_CAP_MS) as unknown as { unref?: () => void }
     t.unref?.() // never hold Node (tests) open on it
-  }
+    // eslint-disable-next-line oip/no-unhandled-then
+    void coverHidden.then(resolve)
+  })
+  return coverHiddenOrCap
+}
+
+/**
+ * Resolves once the loading cover has faded out, however long that takes. It has no cap, so it never fires early on a slow
+ * link, and never at all where no cover is mounted: only for work that something else also starts when it is needed.
+ */
+export function whenCoverLifted(): Promise<void> {
   return coverHidden
 }
 

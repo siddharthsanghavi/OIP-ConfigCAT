@@ -7,7 +7,7 @@ import type { IRenderView } from '../render/api'
 import { RenderView } from '../render/viewport/view'
 import { createWebGPURenderer, wantsWebGPU } from '../render/viewport/createRenderer'
 import { getPartThumbnails, renderPackageThumbnails } from '../render/viewport/thumbnails'
-import { whenCoverHidden, whenScenePainted } from '../render/renderReady'
+import { whenCoverHidden, whenCoverLifted, whenScenePainted } from '../render/renderReady'
 import { gpuErrorReport } from '../render/gpuErrorWatch'
 import { noteActiveRenderer, renderQuality, shadowMapSize } from '../render/quality'
 import type { PartType } from '../core/types'
@@ -18,6 +18,7 @@ import type { SimClient } from '../sim/client'
 import { getCollabContext } from '../collab/session'
 import { Catalog } from './components/Catalog'
 import { importBehaviorEditor } from './components/behaviorEditorChunk'
+import { CommandPalette } from './components/CommandPalette'
 import { DockColumn } from './components/DockColumn'
 import { DockSlot } from './components/DockSlot'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -142,10 +143,9 @@ const SettingsOverlay = lazy(() => import('./components/SettingsOverlay').then((
 // left half-finished is fetched at once, so that its card is there when the editor is.
 const Tutorial = readyLazy(() => import('./components/TutorialOverlay').then((m) => m.TutorialOverlay))
 if (savedTutorialProgress()) void Tutorial.preload()
-// The PLC panel and the command palette are not on the first frame either. Both are fetched once the loading cover has lifted
-// (App), so opening one does not wait for it.
+// The PLC panel is a background tab on the first frame. It is fetched once the loading cover has lifted (App), so opening it does
+// not wait for it.
 const Plc = readyLazy(() => import('./components/plc/PlcPanel').then((m) => m.PlcPanel))
-const Palette = readyLazy(() => import('./components/CommandPalette').then((m) => m.CommandPalette))
 const ControlPanelWindow = lazy(() => import('./components/panels/ControlPanelWindow').then((m) => ({ default: m.ControlPanelWindow })))
 const GetPartsWindow = lazy(() => import('./components/GetPartsWindow').then((m) => ({ default: m.GetPartsWindow })))
 const PublishPartDialog = PUBLISHING ? lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog }))) : (null as never)
@@ -839,7 +839,7 @@ export function App({ store, sim }: AppProps) {
 
   // After the cover has lifted: a chunk fetched earlier would share the line with the renderer and the scene's models.
   useEffect(() => {
-    void whenCoverHidden().then(() => Promise.all([Plc.preload(), Palette.preload()])).catch((e: unknown) => console.warn('[oip] panel preload failed', e))
+    void whenCoverLifted().then(() => Plc.preload()).catch((e: unknown) => console.warn('[oip] panel preload failed', e))
   }, [])
 
   // Idle background sweep: once the scene has painted, warm the whole catalog through the same warmPart
@@ -1600,7 +1600,7 @@ export function App({ store, sim }: AppProps) {
         </Suspense>
       )}
       {/* every command, searchable - and the only path to the ones with no button (Ctrl+Shift+P) */}
-      {paletteOpen && <Palette.Component store={store} state={state} controller={controller} onClose={() => setPaletteOpen(false)} />}
+      {paletteOpen && <CommandPalette store={store} state={state} controller={controller} onClose={() => setPaletteOpen(false)} />}
       {/* where the program and the PLCs run (PLC > Controller Properties…), and which one parts' tags go to (Assign to Controller…) */}
       <Suspense fallback={null}>
         {controllerPropsOpen && controller && <ControllerDialog store={store} state={state} controller={controller} onClose={() => setControllerPropsOpen(false)} />}
