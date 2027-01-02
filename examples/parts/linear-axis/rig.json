@@ -1,0 +1,320 @@
+{
+  "id": "oip.linear-axis",
+  "name": "Linear Servo Axis",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "beam",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.42,
+            0.08,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "travel",
+              "scale": 1,
+              "add": 0.42
+            },
+            {
+              "axis": 0,
+              "param": "tableLength",
+              "scale": 1,
+              "add": -0.3,
+              "plus": true
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.71,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.09
+          }
+        ]
+      },
+      {
+        "name": "legA",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            0.67,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1,
+              "add": -0.13
+            }
+          ]
+        },
+        "offset": [
+          -0.61,
+          0.335,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "travel",
+            "scale": -0.5,
+            "add": -0.11
+          },
+          {
+            "axis": 0,
+            "param": "tableLength",
+            "scale": -0.5,
+            "add": 0.15,
+            "plus": true
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5,
+            "add": -0.065
+          }
+        ],
+        "hidden": true
+      },
+      {
+        "name": "legB",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            0.67,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1,
+              "add": -0.13
+            }
+          ]
+        },
+        "offset": [
+          0.61,
+          0.335,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "travel",
+            "scale": 0.5,
+            "add": 0.11
+          },
+          {
+            "axis": 0,
+            "param": "tableLength",
+            "scale": 0.5,
+            "add": -0.15,
+            "plus": true
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5,
+            "add": -0.065
+          }
+        ],
+        "hidden": true
+      },
+      {
+        "name": "carriage",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.5,
+          0.8,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "travel",
+            "scale": -0.5
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "name": "table",
+        "parent": "carriage",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.3,
+            0.02,
+            0.3
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "tableLength",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "tableWidth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          -0.01,
+          0
+        ]
+      },
+      {
+        "name": "clamp",
+        "parent": "carriage",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "grip": {
+          "zone": {
+            "size": [
+              0.3,
+              0.6,
+              0.3
+            ],
+            "offset": [
+              0,
+              0.3,
+              0
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "tableLength"
+              },
+              {
+                "axis": 2,
+                "param": "tableWidth"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "joints": [
+      {
+        "name": "x",
+        "link": "carriage",
+        "type": "prismatic",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 10,
+        "maxParam": {
+          "param": "travel"
+        },
+        "servo": {
+          "maxVelocity": 12,
+          "maxAccel": 100
+        }
+      }
+    ],
+    "bounds": {
+      "length": 1.42,
+      "width": 0.3,
+      "top": 0.8,
+      "params": [
+        {
+          "field": "length",
+          "param": "travel",
+          "add": 0.42
+        },
+        {
+          "field": "length",
+          "param": "tableLength",
+          "add": -0.3,
+          "plus": true
+        },
+        {
+          "field": "width",
+          "param": "tableWidth"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "alu",
+      "color": [
+        0.52,
+        0.54,
+        0.56
+      ],
+      "metalness": 0.35,
+      "roughness": 0.45
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.022,
+        0.024,
+        0.028
+      ],
+      "metalness": 0.2,
+      "roughness": 0.55
+    },
+    {
+      "id": "steel",
+      "color": [
+        0.62,
+        0.63,
+        0.65
+      ],
+      "metalness": 0.7,
+      "roughness": 0.28
+    },
+    {
+      "id": "plate",
+      "color": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "metalness": 0.25,
+      "roughness": 0.5
+    }
+  ]
+}

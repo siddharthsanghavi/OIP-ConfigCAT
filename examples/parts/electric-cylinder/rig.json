@@ -1,0 +1,262 @@
+{
+  "id": "oip.electric-cylinder",
+  "name": "Electric Cylinder",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.31,
+            0.058,
+            0.058
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "stroke",
+              "scale": 1,
+              "add": 0.16
+            },
+            {
+              "axis": 1,
+              "param": "flange",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "flange",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          -0.155,
+          0.9,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stroke",
+            "scale": -0.5,
+            "add": -0.08
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "name": "post",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            0.9,
+            0.08
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          -0.08,
+          0.45,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "name": "rod",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.9,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "name": "rodBar",
+        "parent": "rod",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.238,
+            0.024,
+            0.024
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "stroke",
+              "scale": 1,
+              "add": 0.088
+            }
+          ]
+        },
+        "offset": [
+          -0.081,
+          0,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stroke",
+            "scale": -0.5,
+            "add": -0.006
+          }
+        ]
+      },
+      {
+        "name": "plate",
+        "parent": "rod",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.02,
+            0.1,
+            0.2
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "plateHeight",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "plateWidth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0.048,
+          0,
+          0
+        ]
+      }
+    ],
+    "joints": [
+      {
+        "name": "rod",
+        "link": "rod",
+        "type": "prismatic",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 1.5,
+        "maxParam": {
+          "param": "stroke"
+        },
+        "servo": {
+          "maxVelocity": 2,
+          "maxAccel": 20
+        }
+      }
+    ],
+    "bounds": {
+      "length": 0.368,
+      "centerX": -0.126,
+      "width": 0.2,
+      "top": 0.97,
+      "params": [
+        {
+          "field": "length",
+          "param": "stroke",
+          "add": 0.218
+        },
+        {
+          "field": "centerX",
+          "param": "stroke",
+          "scale": -0.5,
+          "add": -0.051
+        },
+        {
+          "field": "width",
+          "param": "plateWidth"
+        },
+        {
+          "field": "top",
+          "param": "height",
+          "add": 0.07
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "alu",
+      "color": [
+        0.52,
+        0.54,
+        0.56
+      ],
+      "metalness": 0.35,
+      "roughness": 0.45
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.022,
+        0.024,
+        0.028
+      ],
+      "metalness": 0.2,
+      "roughness": 0.55
+    },
+    {
+      "id": "steel",
+      "color": [
+        0.62,
+        0.63,
+        0.65
+      ],
+      "metalness": 0.7,
+      "roughness": 0.28
+    },
+    {
+      "id": "plate",
+      "color": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "metalness": 0.25,
+      "roughness": 0.5
+    }
+  ]
+}

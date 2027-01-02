@@ -60,6 +60,8 @@ export const ORDER: string[] = [
   'oip.six-axis-robot',
   'oip.diverter',
   'oip.blade-stop',
+  'oip.air-cylinder',
+  'oip.air-pick-and-place',
   'oip.safety-gate',
   'oip.stack-light',
   'oip.diffuse-sensor',
@@ -67,6 +69,7 @@ export const ORDER: string[] = [
   'oip.laser-sensor',
   'oip.vision-camera',
   'oip.push-button',
+  'oip.valve-manifold',
   'oip.box-spawner',
   'oip.despawner',
   'oip.belt-conveyor',
@@ -92,6 +95,9 @@ export const ORDER: string[] = [
   'oip.stretch-wrapper',
   'oip.fence',
   'oip.gantry',
+  'oip.linear-axis',
+  'oip.electric-cylinder',
+  'oip.rotary-table',
   'oip.agv',
 ]
 

@@ -17,7 +17,6 @@ import { resolveKeyAction } from '../core/keymap'
 import type { SimClient } from '../sim/client'
 import { getCollabContext } from '../collab/session'
 import { Catalog } from './components/Catalog'
-import { CommandPalette } from './components/CommandPalette'
 import { importBehaviorEditor } from './components/behaviorEditorChunk'
 import { DockColumn } from './components/DockColumn'
 import { DockSlot } from './components/DockSlot'
@@ -38,7 +37,6 @@ import { PilotTouchControls } from './components/PilotTouchControls'
 import { PilotFab } from './components/PilotFab'
 import { ResizeCorner, ResizeGutter, type ResizeTrack } from './components/ResizeGutter'
 import { SceneTree } from './components/SceneTree'
-import { PlcPanel } from './components/plc/PlcPanel'
 import type { SettingsTab } from './components/SettingsOverlay'
 import { FolderLinkBannerHost } from './components/FolderLinkBannerHost'
 import { beginFolderLink, restoreFolderLink, saveProjectToFolderHandle, unlinkProjectFolder } from './project/projectFolderLink'
@@ -47,8 +45,8 @@ import { splitFiling } from './project/projectSplit'
 import { connectDesktopOpenRequests } from './desktop/desktopProjectBridge'
 import { connectDesktopFileOpens } from './desktop/desktopFileOpen'
 import { importProjectFile } from './project/importProjectFile'
-import { TutorialOverlay } from './components/TutorialOverlay'
 import { useLessonCode } from './tutorial/lessonCode'
+import { savedTutorialProgress } from './tutorial/session'
 import { PHONE_QUERY } from './demo/phoneDemo'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { DesktopUpdateToast } from './components/DesktopUpdateToast'
@@ -124,6 +122,7 @@ import { commandEnabled, runCommand, setCommandCtx, type CommandUi } from './com
 import type { EditorStore } from './store/store'
 import type { ProjectJSON } from '../core/project/project'
 import { RestoreIcon } from './components/toolbarIcons'
+import { readyLazy } from './readyLazy'
 import { importPartFiles, partFilesOf } from './parts/importPartFiles'
 import { handToPartsDock, readPartDrop } from './parts/partDrop'
 import { defineMessages, t } from '../core/i18n'
@@ -139,6 +138,14 @@ const AssignControllerDialog = lazy(() => import('./components/plc/AssignControl
 // Settings and the test results are opened on demand too; lazy, they kept the eager-JS budget (scripts/lib/eager-js.mjs)
 // from a raise when the flow-facts and rig-gizmo work grew the first frame
 const SettingsOverlay = lazy(() => import('./components/SettingsOverlay').then((m) => ({ default: m.SettingsOverlay })))
+// The tour is not in the first frame either. readyLazy (readyLazy.tsx) keeps it from waiting out a Suspense fallback. One
+// left half-finished is fetched at once, so that its card is there when the editor is.
+const Tutorial = readyLazy(() => import('./components/TutorialOverlay').then((m) => m.TutorialOverlay))
+if (savedTutorialProgress()) void Tutorial.preload()
+// The PLC panel and the command palette are not on the first frame either. Both are fetched once the loading cover has lifted
+// (App), so opening one does not wait for it.
+const Plc = readyLazy(() => import('./components/plc/PlcPanel').then((m) => m.PlcPanel))
+const Palette = readyLazy(() => import('./components/CommandPalette').then((m) => m.CommandPalette))
 const ControlPanelWindow = lazy(() => import('./components/panels/ControlPanelWindow').then((m) => ({ default: m.ControlPanelWindow })))
 const GetPartsWindow = lazy(() => import('./components/GetPartsWindow').then((m) => ({ default: m.GetPartsWindow })))
 const PublishPartDialog = PUBLISHING ? lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog }))) : (null as never)
@@ -830,6 +837,11 @@ export function App({ store, sim }: AppProps) {
     return () => { cancelled = true }
   }, [])
 
+  // After the cover has lifted: a chunk fetched earlier would share the line with the renderer and the scene's models.
+  useEffect(() => {
+    void whenCoverHidden().then(() => Promise.all([Plc.preload(), Palette.preload()])).catch((e: unknown) => console.warn('[oip] panel preload failed', e))
+  }, [])
+
   // Idle background sweep: once the scene has painted, warm the whole catalog through the same warmPart
   // path hover uses, so every part is preloaded shortly after load.
   // Held until scene paint + an idle slice (never competes with first interaction); the sweep is itself
@@ -1197,7 +1209,7 @@ export function App({ store, sim }: AppProps) {
           />
         )
       case 'st':
-        return controller ? <PlcPanel store={store} state={state} controller={controller} docked onPopoutDocked={() => popoutDock('st')} /> : null
+        return controller ? <Plc.Component store={store} state={state} controller={controller} docked onPopoutDocked={() => popoutDock('st')} /> : null
       case 'history':
         return <HistoryPanel store={store} state={state} />
       case 'problems':
@@ -1473,7 +1485,7 @@ export function App({ store, sim }: AppProps) {
           {mobilePanel === 'st' && controller && showMobilePlc && (
             <div className="mobile-drawer st">
               {/* the tasks it runs on are in the panel's organizer, drawn over the code on a phone */}
-              <PlcPanel store={store} state={state} controller={controller} docked viewOnly />
+              <Plc.Component store={store} state={state} controller={controller} docked viewOnly />
             </div>
           )}
           <MobileTabBar
@@ -1491,7 +1503,7 @@ export function App({ store, sim }: AppProps) {
           it's another one, a fixed-position window at z-index 30 would float over the panel that
           is supposed to own the screen. Restoring brings this window back where it was. */}
       {!isMobile && controller && isFloating(dockLayout, 'st') && !maxPanel && (
-        <PlcPanel
+        <Plc.Component
           store={store}
           state={state}
           controller={controller}
@@ -1525,7 +1537,7 @@ export function App({ store, sim }: AppProps) {
             returnPopout('st')
           }}
         >
-          <PlcPanel
+          <Plc.Component
             store={store}
             state={state}
             controller={controller}
@@ -1588,14 +1600,14 @@ export function App({ store, sim }: AppProps) {
         </Suspense>
       )}
       {/* every command, searchable - and the only path to the ones with no button (Ctrl+Shift+P) */}
-      {paletteOpen && <CommandPalette store={store} state={state} controller={controller} onClose={() => setPaletteOpen(false)} />}
+      {paletteOpen && <Palette.Component store={store} state={state} controller={controller} onClose={() => setPaletteOpen(false)} />}
       {/* where the program and the PLCs run (PLC > Controller Properties…), and which one parts' tags go to (Assign to Controller…) */}
       <Suspense fallback={null}>
         {controllerPropsOpen && controller && <ControllerDialog store={store} state={state} controller={controller} onClose={() => setControllerPropsOpen(false)} />}
         {assignControllerOpen && <AssignControllerDialog store={store} state={state} onClose={() => setAssignControllerOpen(false)} />}
       </Suspense>
       {/* active onboarding tour - desktop only (it drives the catalog + PLC panel, absent on mobile) */}
-      {!isMobile && controller && <TutorialOverlay store={store} state={state} controller={controller} view={view} />}
+      {!isMobile && controller && <Tutorial.Component store={store} state={state} controller={controller} view={view} />}
       {/* in-browser behavior-script editor (Monaco) - one shared mount, opened from anywhere via the store */}
       {state.behaviorEditTarget && (
         <Suspense fallback={null}>

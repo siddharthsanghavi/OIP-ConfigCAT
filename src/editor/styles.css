@@ -17,6 +17,7 @@
 @import './styles/viewport.css';
 @import './styles/inspector.css';
 @import './styles/inspector-program.css';
+@import './styles/servo-setup.css';
 @import './styles/inspector-transform-color.css';
 @import './styles/mobile.css';
 @import './styles/tutorial.css';

@@ -1,0 +1,12 @@
+{
+  "name": "Carries parts across and pushes off every second one",
+  "duration": 30,
+  "checks": [
+    { "eventually": true, "until": 10, "tag": "PartHeld", "equals": true },
+    { "at": 30, "tag": "Placed", "min": 3 },
+    { "eventually": true, "tag": "PushOut", "equals": true },
+    { "eventually": true, "tag": "Passed", "min": 1 },
+    { "eventually": true, "tag": "PushedOff", "min": 1 },
+    { "at": 30, "tag": "PushBack", "equals": true }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 7,
+  "name": "Pneumatic Station",
+  "scene": "scene.json",
+  "program": [
+    "plc/program.st"
+  ],
+  "tests": [
+    "tests/station.test.json"
+  ],
+  "packages": [
+    "parts/oip.belt-conveyor",
+    "parts/oip.box-spawner",
+    "parts/oip.box",
+    "parts/oip.air-pick-and-place",
+    "parts/oip.diffuse-sensor",
+    "parts/oip.air-cylinder",
+    "parts/oip.valve-manifold",
+    "parts/oip.despawner"
+  ]
+}

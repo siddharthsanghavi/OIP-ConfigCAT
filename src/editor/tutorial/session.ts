@@ -132,14 +132,22 @@ export function consumeTourOnBoot(): boolean {
 // re-renders that opening the tutorial should not trigger.
 const listeners = new Set<() => void>()
 
-/** ask the mounted overlay to open the tour (resuming saved progress if there is any) */
+/** a request made before the overlay's chunk arrived, which its first subscription answers */
+let asked = false
+
+/** ask the overlay to open the tour (resuming saved progress if there is any), now or once it has mounted */
 export function requestTutorial(): void {
+  if (listeners.size === 0) asked = true
   for (const cb of listeners) cb()
 }
 
 /** subscribe to open requests; returns an unsubscribe */
 export function onTutorialRequest(cb: () => void): () => void {
   listeners.add(cb)
+  if (asked) {
+    asked = false
+    cb()
+  }
   return () => listeners.delete(cb)
 }
 
@@ -205,12 +213,21 @@ export function markProjectTutorialsOffered(sceneId: string): void {
 
 const projectListeners = new Set<(tutorial: string | undefined) => void>()
 
-/** ask the mounted overlay to start the project's tutorial `tutorial` (an id), or with none to list them */
+/** as `asked`, for a project's tutorial */
+let askedProject: { tutorial: string | undefined } | null = null
+
+/** ask the overlay to start the project's tutorial `tutorial` (an id), or with none to list them */
 export function requestProjectTutorial(tutorial?: string): void {
+  if (projectListeners.size === 0) askedProject = { tutorial }
   for (const cb of projectListeners) cb(tutorial)
 }
 
 export function onProjectTutorialRequest(cb: (tutorial: string | undefined) => void): () => void {
   projectListeners.add(cb)
+  if (askedProject) {
+    const { tutorial } = askedProject
+    askedProject = null
+    cb(tutorial)
+  }
   return () => projectListeners.delete(cb)
 }

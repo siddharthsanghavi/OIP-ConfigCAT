@@ -1,0 +1,328 @@
+{
+  "id": "oip.air-cylinder",
+  "name": "Air Cylinder",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "plateBody",
+        "parent": "plate",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.16,
+            0.1,
+            0.01
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "plateWidth",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "plateHeight",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0,
+          0.005
+        ]
+      },
+      {
+        "name": "barrelBody",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.0476,
+            0.0476,
+            0.29
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "bore",
+              "scale": 0.0013,
+              "add": 0.006
+            },
+            {
+              "axis": 1,
+              "param": "bore",
+              "scale": 0.0013,
+              "add": 0.006
+            },
+            {
+              "axis": 2,
+              "param": "stroke",
+              "scale": 1,
+              "add": 0.09
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0,
+          0.185
+        ],
+        "offsetParams": [
+          {
+            "axis": 2,
+            "param": "stroke",
+            "scale": 0.5,
+            "add": 0.085
+          }
+        ]
+      },
+      {
+        "name": "outLed",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.006,
+            0.003,
+            0.006
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0,
+          0.0323,
+          0.08499999999999999
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "bore",
+            "scale": 0.00065,
+            "add": 0.0115
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.05
+            ],
+            "offColor": [
+              0.06,
+              0.04,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "inLed",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.006,
+            0.003,
+            0.006
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0,
+          0.0323,
+          0.285
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "bore",
+            "scale": 0.00065,
+            "add": 0.0115
+          },
+          {
+            "axis": 2,
+            "param": "stroke",
+            "scale": 1,
+            "add": 0.085
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.05
+            ],
+            "offColor": [
+              0.06,
+              0.04,
+              0.01
+            ]
+          }
+        ]
+      }
+    ],
+    "joints": [
+      {
+        "name": "rod",
+        "link": "plate",
+        "type": "prismatic",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "min": 0,
+        "max": 1,
+        "maxParam": {
+          "param": "stroke"
+        }
+      }
+    ],
+    "bounds": {
+      "length": 0.16,
+      "width": 0.38,
+      "centerZ": 0.19,
+      "top": 0.1,
+      "bottom": -0.9,
+      "params": [
+        {
+          "field": "length",
+          "param": "plateWidth",
+          "min": 0.14
+        },
+        {
+          "field": "width",
+          "param": "stroke",
+          "add": 0.18
+        },
+        {
+          "field": "centerZ",
+          "param": "stroke",
+          "scale": 0.5,
+          "add": 0.09
+        },
+        {
+          "field": "top",
+          "param": "plateHeight",
+          "scale": 0.5,
+          "min": 0.1
+        },
+        {
+          "field": "bottom",
+          "param": "standHeight",
+          "scale": -1
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "barrel",
+      "color": [
+        0.62,
+        0.64,
+        0.66
+      ],
+      "metalness": 0.6,
+      "roughness": 0.38
+    },
+    {
+      "id": "cap",
+      "color": [
+        0.33,
+        0.35,
+        0.37
+      ],
+      "metalness": 0.5,
+      "roughness": 0.5
+    },
+    {
+      "id": "rod",
+      "color": [
+        0.8,
+        0.81,
+        0.83
+      ],
+      "metalness": 0.9,
+      "roughness": 0.2
+    },
+    {
+      "id": "plate",
+      "color": [
+        0.55,
+        0.56,
+        0.58
+      ],
+      "metalness": 0.4,
+      "roughness": 0.45
+    },
+    {
+      "id": "pad",
+      "color": [
+        0.012,
+        0.012,
+        0.013
+      ],
+      "metalness": 0,
+      "roughness": 0.85
+    },
+    {
+      "id": "tube",
+      "color": [
+        0.02,
+        0.16,
+        0.55
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "stand",
+      "color": [
+        0.1,
+        0.11,
+        0.12
+      ],
+      "metalness": 0.3,
+      "roughness": 0.55
+    }
+  ],
+  "snap": {
+    "mounts": [
+      {
+        "at": [
+          0,
+          0,
+          0.04
+        ],
+        "accepts": "conveyorGuard",
+        "face": "out",
+        "yOffset": 0.1,
+        "outwardOffset": 0.05,
+        "opens": true
+      }
+    ]
+  },
+  "origin": {
+    "app": "v2:12565:11d1km6v3uz"
+  },
+  "sdk": {
+    "level": 34,
+    "of": "v2:12565:11d1km6v3uz"
+  }
+}
