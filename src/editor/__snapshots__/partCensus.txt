@@ -966,6 +966,25 @@ lamps [] animates=false
   link lens {shape:cylinder}
   link eye {camera:true,shape:frame}
 
+## oip.xts-track (rig)
+class {}
+footprint {hx:0.8000,hz:0.2550,y0:-0.9000,y1:0.0100}
+plugs []
+params reserved=[speed] tags=[present1Tag:out:BOOL,mover1Tag:out:INT,release1Tag:in:BOOL,present2Tag:out:BOOL,mover2Tag:out:INT,release2Tag:in:BOOL,present3Tag:out:BOOL,mover3Tag:out:INT,release3Tag:in:BOOL,present4Tag:out:BOOL,mover4Tag:out:INT,release4Tag:in:BOOL,present5Tag:out:BOOL,mover5Tag:out:INT,release5Tag:in:BOOL,present6Tag:out:BOOL,mover6Tag:out:INT,release6Tag:in:BOOL,speedTag:in:REAL,enableTag:in:BOOL,movingTag:out:BOOL,loopTag:out:REAL,target1Tag:in:REAL,actual1Tag:out:REAL,target2Tag:in:REAL,actual2Tag:out:REAL,target3Tag:in:REAL,actual3Tag:out:REAL,target4Tag:in:REAL,actual4Tag:out:REAL,target5Tag:in:REAL,actual5Tag:out:REAL,target6Tag:in:REAL,actual6Tag:out:REAL,target7Tag:in:REAL,actual7Tag:out:REAL,target8Tag:in:REAL,actual8Tag:out:REAL,target9Tag:in:REAL,actual9Tag:out:REAL,target10Tag:in:REAL,actual10Tag:out:REAL,target11Tag:in:REAL,actual11Tag:out:REAL,target12Tag:in:REAL,actual12Tag:out:REAL]
+lamps [] animates=false
+  link mover {body:true,gripZone:true,shape:box}
+  link base {body:true,look:frame,shape:box}
+  link postA {body:true,look:frame,shape:box}
+  link postB {body:true,look:frame,shape:box}
+  link footA {body:true,look:frame,shape:box}
+  link footB {body:true,look:frame,shape:box}
+  drawn[0] {material:motor}
+  drawn[1] {material:rail}
+  drawn[2] {material:dark}
+  drawn[3] {material:mark}
+  drawn[4] {material:dark,rides:mover}
+  drawn[5] {material:body,rides:mover}
+
 ## oip.zoned-roller-conveyor (rig)
 class {conveyor:true,straight:{length:3.0000,width:0.6000},tailOrigin:false,worldPhaseRollers:true}
 footprint {hx:1.5000,hz:0.3000,y0:-0.4000,y1:0.0500}

@@ -1,0 +1,10 @@
+{
+  "name": "Movers are loaded, worked on and unloaded in turn, and no product is dropped",
+  "duration": 40,
+  "checks": [
+    { "eventually": true, "until": 15, "tag": "Unloaded", "min": 1 },
+    { "at": 40, "tag": "Unloaded", "min": 10 },
+    { "always": true, "max": 0, "probe": { "count": { "zone": { "min": [-3, 0, -3], "max": [3, 0.85, 3] } } } },
+    { "always": true, "max": 5, "probe": { "count": { "zone": { "min": [-3, 0.85, -3], "max": [3, 3, 3] } } } }
+  ]
+}

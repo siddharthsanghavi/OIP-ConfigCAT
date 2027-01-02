@@ -34,8 +34,11 @@ import { readPartDrop, receivePartDrops, type PartDrop } from '../parts/partDrop
 import { ImportRunning } from './ImportRunning'
 import { isModelFile, isRobotArchive, isUrdfFile, MODEL_ACCEPT, newPartFromModel, partNameFromFile } from '../parts/modelPartImport'
 import { RobotOptionsDialog } from './RobotOptionsDialog'
-import { ProductImportDialog } from './ProductImportDialog'
+import { readyLazy } from '../readyLazy'
 import { addProduct, readProductModel, type ProductModel } from '../parts/productImport'
+
+// opened by a dropped model, so not in the first frame
+const ProductImport = readyLazy(() => import('./ProductImportDialog').then((m) => m.ProductImportDialog))
 
 const M = defineMessages('catalog', {
   title: 'Parts',
@@ -903,7 +906,7 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
       </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
       {productModel && store && (
-        <ProductImportDialog
+        <ProductImport.Component
           file={productModel.file}
           pieces={productModel.pieces}
           order={productModel.order}

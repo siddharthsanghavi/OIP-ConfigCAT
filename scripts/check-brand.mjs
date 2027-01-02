@@ -28,7 +28,7 @@ export const NAMES = [
   /EtherCAT/i,
   /\bCoE\b|\bFSoE\b/,
   // vendors, their products and the protocols only they speak
-  /Beckhoff|TwinCAT|TcAdsDll|XPlanar/i,
+  /Beckhoff|TwinCAT|TcAdsDll|XPlanar|\bXTS\b/i,
   // servo products by their order codes
   /\b(AA3[01]|AL8[01]|AM8[01]|AX8[12]|AX1[12])\d\d\b|\bAG(2250|3210)\b|\bELM?72\d\d\b/,
   /\b(EPCS|ELGS|EMMT|EMGA|CMMT|JXCE1|LE[FY]S?\d\d|LER\d\d)\b|\bLE(FS|R)\d\dE/,
