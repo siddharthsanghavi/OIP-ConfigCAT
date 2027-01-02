@@ -35,7 +35,7 @@ import { typeNamesOf, type OrganizerFacts } from '../../program/plcOrganizer'
 import { PanelLadder, PanelOrganizer, renameDeclaration, type PlcFace, type PlcPanelCtx } from './plcPanelParts'
 import { usePlcPanelWindow } from './plcPanelWindow'
 import { usePlcFaults } from './plcFaults'
-import { CompiledProgram } from './CompiledProgram'
+import { readyLazy } from '../../readyLazy'
 import { PlcFileMenu } from './PlcFileMenu'
 import { providePlcReading } from '../../program/plcReading'
 import { CheckIcon, CopyIcon, DockIcon, ExternalLinkIcon, FoldIcon, MaximizeIcon } from '../toolbarIcons'
@@ -142,6 +142,8 @@ const M = defineMessages('stEditor', {
 // a reader opens the PLC panel. The handle is reached through `editorRef.current?.` everywhere, with the persisted
 // source as the fallback, so the frames before the chunk lands behave exactly like the frames before mount did.
 const StCodeEditor = lazy(() => import('./StCodeEditor').then((m) => ({ default: m.StCodeEditor })))
+// shown only while the project runs a compiled program
+const Compiled = readyLazy(() => import('./CompiledProgram').then((m) => m.CompiledProgram))
 // (the organizer tree beside the code and the ladder face are lazy too: plcPanelParts.tsx)
 
 /** Which face to open a program on, and on which ladder section: the POU its controller runs first decides
@@ -1193,7 +1195,7 @@ export function StEditor({ store, state, controller, docked = false, viewOnly = 
                 only - one CodeMirror document over the whole program, so the shared Y.Text binding and the undo
                 history behave exactly as they would for typing - and every command it has is a single document
                 replacement through the same path, or one table commit through the store. */}
-            {compiled && <CompiledProgram state={state} textShown={textBeside} onToggleText={() => setTextBeside((on) => !on)} viewOnly={viewOnly} />}
+            {compiled && <Compiled.Component state={state} textShown={textBeside} onToggleText={() => setTextBeside((on) => !on)} viewOnly={viewOnly} />}
             {/* (hidden, not unmounted: the text editor owns the buffer, its undo history and a room's binding) */}
             <div ref={workRef} style={codeShown ? workRow : { ...workRow, display: 'none' }}>
               {organizerShown && (

@@ -7,7 +7,7 @@
 //
 // This is the part's source. `npm run build-parts` writes behavior.ts and rig.json.
 
-import { drawMotor, finishServo, followServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
+import { drawMotor, finishServo, followServo, MIRROR_MODE, mirrorServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
 
 const r8 = (n) => +n.toFixed(8)
 const BEAM_H = 0.08
@@ -51,15 +51,16 @@ definePart({
     clampOn: { type: 'boolean', default: false, label: 'Clamp closed', group: 'Start state', desc: 'Hold what stands on the table. A clamp tag takes over once one is named.' },
     mode: {
       type: 'enum', default: 'positions', label: 'Mode', group: 'Comms',
-      desc: 'How the program drives the axis. Taught positions: set the command tag to a row and pulse Execute. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan, for a program that runs its own motion control.',
+      desc: 'How the program drives the axis. Taught positions: set the command tag to a row and pulse Execute. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan, for a program that runs its own motion control. Show a real axis: the table stands where an axis on a PLC stands.',
       options: [
         { value: 'positions', label: 'Taught positions (axis plans the move)' },
         { value: 'position', label: 'Move to a target (axis plans the move)' },
         { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' },
+        MIRROR_MODE,
       ],
     },
     commandTag: { type: 'tag', dir: 'in', stType: 'INT', default: '', label: 'Command tag (row of the positions)', group: 'Comms', visibleWhen: { param: 'mode', is: 'positions' }, desc: 'Which row of the positions to move to, counting from 0. Set it before pulsing Execute. A row that does not exist is ignored.' },
-    ...servoTags({ unit: 'm', target: 'Where to move, in metres from the start of the travel. A move past the travel stops at its end and raises Fault. In follow mode the axis waits at the end instead.' }),
+    ...servoTags({ modes: ['positions', 'position', 'follow'], unit: 'm', per: 1000, each: 'metre', target: 'Where to move, in metres from the start of the travel. A move past the travel stops at its end and raises Fault. In follow mode the axis waits at the end instead.' }),
     clampTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Clamp tag', group: 'Comms', desc: 'Hold or release what stands on the table, for as long as it is true.' },
     positions: { type: 'numberList', columns: ['x m'], arity: 1, default: DEFAULT_POSITIONS, visibleWhen: { param: 'mode', is: 'positions' }, label: 'Positions', group: 'Motion', desc: 'Taught positions in metres from the start of the travel, one a row. A row past the travel stops at its end.' },
     servoSetup: { type: 'string', default: '', hidden: true, label: 'Motor and drive' },
@@ -119,7 +120,8 @@ definePart({
   step(ctx) {
     const P = ctx.params, s = ctx.servos.x
     powerServo(ctx, st, s)
-    if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
+    if (P.mode === 'mirror') mirrorServo(ctx, st, s, { unit: 1, min: 0, max: P.travel })
+    else if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
     else if (ctx.rising(P.executeTag) && !st.moving) {
       let target = null
       if (P.mode === 'position') target = ctx.readNumber(P.targetTag)

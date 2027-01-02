@@ -122,3 +122,22 @@ describe('the symbol table as the PLC connections window lists it', () => {
     expect(listed.sort()).toEqual(adsTagNames(table))
   })
 })
+
+describe('motion axes in the symbol table', () => {
+  const axis = (name: string, typeName: string) => ({ name, typeName, adsType: 65, size: 1000 })
+
+  it("offers each axis's position by the name the runtime answers to, and it binds", () => {
+    const names = adsTagNames([
+      axis('MAIN.Axis1', 'AXIS_REF'),
+      axis('MAIN.Axis1.NcToPlc', 'Tc2_MC2.NCTOPLC_AXIS_REF'),
+      axis('GVL.Movers', 'ARRAY [1..3] OF Tc2_MC2.AXIS_REF'),
+      axis('MAIN.Other', 'ST_Recipe'),
+      axis('MAIN.Low', 'ARRAY [-1..1] OF AXIS_REF'),
+    ])
+    expect(names).toEqual(['GVL.Movers[1].NcToPlc.ActPos', 'GVL.Movers[2].NcToPlc.ActPos', 'GVL.Movers[3].NcToPlc.ActPos', 'MAIN.Axis1.NcToPlc.ActPos'])
+    const { points, problems } = adsPointsFromTags(names.map((name) => ({ name, writers: [], readers: ['x'], type: 'REAL' as const, hold: true as const })))
+    expect(problems).toEqual([])
+    expect(points.every((p) => p.hold)).toBe(true)
+    expect(bindAdsPoint(points[0]!, 5, 8, 'LREAL')).toMatchObject({ binding: { hold: true, typeName: 'LREAL' } })
+  })
+})

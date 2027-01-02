@@ -188,4 +188,27 @@ describe('XPlanar Table', () => {
     run(world, 40, () => seen.add(tags(world!)['at1']))
     expect([...seen].sort()).toEqual([0, 1, 2, 3, 4, 5, 6])
   })
+
+  it('shows real movers where their PLC says they stand, with what they carry, and none before it has answered', () => {
+    const w = (world = table({ control: 'mirror', movers: 2, zeroX: 100, ...names('posX'), ...names('posY'), ...names('posC') }, [[-0.6, 0.36]]))
+    w.setBehaviorDrivenTags(['posX1', 'posY1', 'posC1', 'posX2', 'posY2', 'posC2'])
+    const mover = (i: number): { position: number[]; rotation: number[] } => w.frame().subPoses!['pm']!['mover155x155']!.instances![i] as never
+    run(w, 0.1)
+    expect(mover(0).position[1]).toBeLessThan(-10)
+    // from tile 1, 1 at the front left, 1 m along X and 0.5 m along Y at 0.5 m/s, turning a quarter with it
+    for (let i = 0; i <= 120; i++) {
+      const k = i / 120
+      w.setBehaviorInputTags({ posX1: 220 + 1000 * k, posY1: 120 + 500 * k, posC1: 350 + 90 * k - (350 + 90 * k >= 360 ? 360 : 0) })
+      w.step()
+    }
+    run(w, 1)
+    const m = mover(0)
+    expect(m.position[0]).toBeCloseTo(1.12 - 0.72, 6)
+    expect(m.position[2]).toBeCloseTo(0.48 - 0.62, 6) // Y runs away from the front, which is +Z
+    expect(Math.sin(m.rotation[1]!)).toBeCloseTo(Math.sin((80 * Math.PI) / 180), 6)
+    const [x, , z] = w.frame().positions
+    expect(x).toBeCloseTo(m.position[0]!, 2) // the box came along
+    expect(z).toBeCloseTo(m.position[2]!, 2)
+    expect(mover(1).position[1]).toBeLessThan(-10)
+  })
 })

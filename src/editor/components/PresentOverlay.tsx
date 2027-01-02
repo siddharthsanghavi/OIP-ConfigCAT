@@ -21,12 +21,16 @@ import type { TagValue } from '../../plc'
 import type { EditorController } from '../controller'
 import type { EditorState, EditorStore } from '../store/store'
 import { declaredTypeSets, typeOfKey } from '../program/plcValueText'
-import { PresentValues, type DisplayCandidate } from './PresentValues'
+import type { DisplayCandidate } from './PresentValues'
+import { readyLazy } from '../readyLazy'
 import { addDisplayed, canEditDisplay, displayedValues, moveDisplayed, setDisplayed } from '../program/displayValues'
 import { listTags } from '../../plc/tags'
 import { deviceTags } from '../../plc/bindings'
 import { defineMessages, t } from '../../core/i18n'
 import { watchKeysOf } from '../../core/watchTable'
+
+// The list is out of the first frame: it shows only where the owner picked values, or is picking them
+const Values = readyLazy(() => import('./PresentValues').then((m) => m.PresentValues))
 
 const M = defineMessages('present', {
   watching: 'Watching {name}',
@@ -179,7 +183,7 @@ export function PresentOverlay({ store, state, controller }: { store: EditorStor
         </div>
       )}
       {listing && (
-        <PresentValues
+        <Values.Component
           names={names}
           image={image}
           typeOf={typeOf}

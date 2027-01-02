@@ -1714,6 +1714,7 @@ never share one. There is no `ctx.state`.
 | Lamps | `lamps.name = bool` (`setEmissive(name, on)` for a computed name) |
 | PLC tags | `readTag` (BOOL) / `readNumber` (INT/REAL), `writeTag` (a boolean or a number; `writeNumber` takes only a number), `readText` / `writeText` (a `STRING` tag), `rising` / `falling` edges |
 | Ownership | `tagDriven(name)`: is the tag an attached program's output (a controller owns it)? |
+| Readings | `tagKnown(name)`: has a value come for the tag yet? For a `holdOnLoss` tag, one that says where a real thing is: it has no value before the PLC first answers, and keeps the last one when the PLC goes away |
 | Interaction | `used()`: one-tick pulse on pilot Use |
 | Reactive parts | `again()`: in `react`, call me on the next tick too |
 | Encoder | `countTravel({ speed, encoderTag?, pulseTag?, pulseEvery? })`: the host counts a surface's travel on every tick until the next call (see `react` below) |

@@ -9,7 +9,9 @@
 //   position  the program gives each mover a target position, and the track runs the move at the set speed and acceleration.
 //   follow    the program plans the motion itself (an MC_MoveAbsolute per mover on its own AXIS_REF) and streams each
 //             set position. A mover goes to it at once, up to the set speed.
-// In all of them a mover never runs into the one ahead: it stops short of where that one could stop.
+//   mirror    each mover stands where a real one stands: its PLC gives the position (_shared/axisMirror.js). The real
+//             movers keep themselves apart, so nothing here holds one back.
+// In all the others a mover never runs into the one ahead: it stops short of where that one could stop.
 //
 // A POSITION is metres along the loop from the start of the front straight (+Z side, left end), counted in the direction
 // of travel. It does not wrap: a mover that has gone once round stands one loop length further on, so a program sends
@@ -20,6 +22,37 @@
 //
 // This is the part's source. `npm run build-parts` writes behavior.ts (this script as the app ships it, with
 // `manifest` / `rig()` left out) and rig.json (the manifest, with the rig compiled from rig()).
+
+// ---- from examples/parts/_shared/axisMirror.js ----
+const WINDOW = 0.1
+
+const mirrorState = () => ({ seen: [], next: 0, last: NaN })
+
+// One tick: `reading` in the part's own unit, or null while there is none yet. Returns where to show the axis, or null.
+// `period` is what the position wraps at (a turn, a loop), 0 for an axis that does not wrap. The result is not wrapped.
+function mirrorAxis(m, reading, period, dt) {
+  if (reading === null || !Number.isFinite(reading)) return m.seen.length ? meanOf(m.seen) : null
+  // a wrapping axis is taken the short way round, whether its controller wraps the position or counts on
+  m.last = period > 0 && m.seen.length ? m.last + (reading - m.last - period * Math.round((reading - m.last) / period)) : reading
+  const n = Math.max(1, Math.round(WINDOW / dt))
+  if (!m.seen.length) for (let i = 0; i < n; i++) m.seen.push(m.last)
+  m.seen[m.next % m.seen.length] = m.last
+  m.next = (m.next + 1) % m.seen.length
+  return meanOf(m.seen)
+}
+
+// The mean, taken about the first value, so a standing axis gives its position exactly.
+function meanOf(seen) {
+  let sum = 0
+  for (let i = 1; i < seen.length; i++) sum += seen[i] - seen[0]
+  return seen[0] + sum / seen.length
+}
+
+// A position tag in the part's unit: the axis's own reading less `zero`, over how many of its units make one of the
+// part's. Null until the controller has answered. A negative `perUnit` is an axis that counts the other way.
+function axisReading(ctx, tag, perUnit, zero) {
+  return tag && ctx.tagKnown(tag) ? (ctx.readNumber(tag) - zero) / (perUnit || 1) : null
+}
 
 const MODULE = 0.25 //       a straight motor module's length
 const CURVE = 0.5 //         a 180 degree curve's length along the track
@@ -39,6 +72,7 @@ const MOVER_L = 0.07 //      a mover's own length
 const MOVER_GAP = 0.002 //   the least distance between two movers
 const MAX_MOVERS = 12
 const STATIONS = 6
+const SETTLED = 0.25 //      seconds a mirrored mover stands before its product is let go
 const WAKE = 0.6 //          seconds from Play until the movers set off: the drives coming on
 const PARK = -40 //          where a mover the loop has no room for stands: under the floor
 
@@ -92,6 +126,8 @@ const pos = [], v = [] //    each mover's position (m, not wrapped) and speed (m
 const stood = [] //          stations: how long it has stood at its station (s), -1 while on its way
 const aim = [] //            stations: the position of the station it is going to
 const done = [] //           it stands where it was going
+const mirror = [] //         mirror: each mover's readings
+const still = [] //          mirror: how long it has stood (s)
 let ran = 0 //               sim seconds since Play
 
 // the fastest a mover may go this tick and still brake to rest within `room` metres
@@ -102,6 +138,8 @@ function speedWithin(room, accel, dt) {
 const nth = (count, make) => Object.assign({}, ...Array.from({ length: count }, (_, i) => make(i + 1)))
 const stationsOnly = { visibleWhen: { param: 'control', is: 'stations' } }
 const byProgram = { visibleWhen: { param: 'control', is: ['position', 'follow'] } }
+const reported = { visibleWhen: { param: 'control', is: ['position', 'follow', 'mirror'] } }
+const mirrored = { visibleWhen: { param: 'control', is: 'mirror' } }
 
 definePart({
   params: {
@@ -110,10 +148,12 @@ definePart({
     plateLength: { type: 'number', default: 0.1, min: 0.05, max: 0.4, step: 0.01, label: 'Carrier length (m)', group: 'Size', desc: 'Length of the carrier plate along the track. A plate longer than the 70 mm mover keeps the movers further apart.' },
     plateWidth: { type: 'number', default: 0.12, min: 0.05, max: 0.4, step: 0.01, label: 'Carrier width (m)', group: 'Size', desc: 'Width of the carrier plate, measured outward from the centre line of the track.' },
     plateColor: { type: 'color', default: '#c8ccd2', label: 'Carrier color', desc: 'Color of the carrier plates.' },
-    control: { type: 'enum', default: 'stations', label: 'Control', group: 'Motion', options: [{ value: 'stations', label: 'Stations (runs on its own)' }, { value: 'run', label: 'Keep moving (no stops)' }, { value: 'position', label: 'Target position for each mover' }, { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' }], desc: 'Who decides where each mover goes. Stations: every mover stops at each station in turn. Keep moving: they go round without stopping. Target position: the program writes where each mover should be and the track makes the move. Follow: the program streams each mover\'s set position every scan.' },
+    control: { type: 'enum', default: 'stations', label: 'Control', group: 'Motion', options: [{ value: 'stations', label: 'Stations (runs on its own)' }, { value: 'run', label: 'Keep moving (no stops)' }, { value: 'position', label: 'Target position for each mover' }, { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' }, { value: 'mirror', label: 'Show real movers (their PLC gives the positions)' }], desc: 'Who decides where each mover goes. Stations: every mover stops at each station in turn. Keep moving: they go round without stopping. Target position: the program writes where each mover should be and the track makes the move. Follow: the program streams each mover\'s set position every scan. Show real movers: each stands where a mover of a real or simulated track stands, and nothing is commanded.' },
     speed: { type: 'number', unit: 'm/s', default: 1, min: 0, max: 4, step: 0.05, label: 'Speed', group: 'Motion', desc: 'The fastest a mover travels. 4 m/s is the published limit of the motor modules.' },
     accel: { type: 'number', unit: 'm/s²', default: 10, min: 0.5, max: 98, step: 0.5, label: 'Acceleration', group: 'Motion', desc: 'How hard a mover speeds up and brakes. 98 m/s² (10 g) is the published limit with an empty mover, and a heavy load allows less. When following setpoints the program sets this itself.' },
     hold: { type: 'boolean', default: true, label: 'Hold the product', group: 'Motion', desc: 'Grip what stands on a carrier while its mover travels or queues, as a fixture does, and let go when it stands at a station or on its target. Off, the product rides on friction alone and can slide off.' },
+    axisScale: { type: 'number', default: 1000, min: -1e7, max: 1e7, step: 1, label: 'Axis units per metre', group: 'Motion', ...mirrored, desc: 'How far a real mover\'s own position counts for one metre. A negative number is a track that counts the other way round.' },
+    axisZero: { type: 'number', default: 0, min: -1e7, max: 1e7, step: 1, label: 'Axis position at the start of the front straight', group: 'Motion', ...mirrored, desc: 'What a real mover\'s own position reads where this track counts from.' },
     stations: { type: 'numberList', columns: ['position m', 'dwell s'], arity: 2, default: [[0.25, 1], [0.75, 1], [2, 1]], label: 'Stations', group: 'Stations', ...stationsOnly, desc: 'Where the movers stop, in metres from the start of the front straight, and how long each one waits there. Only the first six rows are used.' },
     ...nth(STATIONS, (n) => ({
       [`present${n}Tag`]: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: `Station ${n} present tag`, group: 'Stations', ...stationsOnly, desc: 'True while a mover stands at this station.' },
@@ -127,7 +167,8 @@ definePart({
     loopTag: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: 'Loop length tag', unit: 'm', group: 'Comms', desc: 'The length of the whole loop. Add it to a position to send a mover there by going once more round.' },
     ...nth(MAX_MOVERS, (n) => ({
       [`target${n}Tag`]: { type: 'tag', dir: 'in', stType: 'REAL', default: '', label: `Mover ${n} target tag`, unit: 'm', group: 'Movers', ...byProgram, desc: 'Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag.' },
-      [`actual${n}Tag`]: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: `Mover ${n} position tag`, unit: 'm', group: 'Movers', ...byProgram, desc: 'Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is.' },
+      [`axis${n}Tag`]: { type: 'tag', dir: 'in', stType: 'REAL', holdOnLoss: true, default: '', label: `Mover ${n} axis position tag`, group: 'Movers', ...mirrored, desc: 'Where the real mover stands, by its name on the PLC. It may wrap at the loop\'s length or count on. The mover is not shown until the PLC has answered, and stays where it is when the PLC goes away.' },
+      [`actual${n}Tag`]: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: `Mover ${n} position tag`, unit: 'm', group: 'Movers', ...reported, desc: 'Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is.' },
     })),
   },
   geometry(g, p) {
@@ -186,7 +227,7 @@ definePart({
   step(ctx) {
     const p = ctx.params, dt = ctx.dt, A = p.accel
     const loop = loopOf(p.straightLength), pitch = pitchOf(p), n = fitting(p)
-    if (pos.length === 0) for (let i = 0; i < n; i++) { pos.push((i * loop) / n); v.push(0); stood.push(-1); aim.push(NaN); done.push(false) }
+    if (pos.length === 0) for (let i = 0; i < n; i++) { pos.push((i * loop) / n); v.push(0); mirror.push(mirrorState()); still.push(0); stood.push(-1); aim.push(NaN); done.push(false) }
     const limit = Math.max(0, p.speedTag ? ctx.readNumber(p.speedTag) : p.speed)
     const enabled = !ctx.tagDriven(p.enableTag) || ctx.readTag(p.enableTag)
     const awake = ran >= WAKE && enabled
@@ -208,7 +249,18 @@ definePart({
     const stationHere = (i) => at.findIndex((s) => { const d = (((s - pos[i]) % loop) + loop) % loop; return d < 1e-5 || d > loop - 1e-5 })
 
     // Last mover first: each has only its neighbours' present state to keep clear of, and the one ahead has already moved.
-    for (let i = n - 1; i >= 0; i--) {
+    const mirroring = p.control === 'mirror'
+    for (let i = n - 1; mirroring && i >= 0; i--) {
+      const first = mirror[i].seen.length === 0
+      const to = mirrorAxis(mirror[i], axisReading(ctx, p[`axis${i + 1}Tag`], p.axisScale, p.axisZero), loop, dt)
+      if (to === null) continue
+      v[i] = first ? 0 : (to - pos[i]) / dt
+      pos[i] = to
+      if (Math.abs(v[i]) < 1e-4) v[i] = 0
+      still[i] = v[i] === 0 ? still[i] + dt : 0
+      done[i] = still[i] >= SETTLED
+    }
+    for (let i = n - 1; !mirroring && i >= 0; i--) {
       // where the neighbours could stop, less the room between two movers
       const ahead = i === n - 1 ? 0 : i + 1, behind = i === 0 ? n - 1 : i - 1
       const top = pos[ahead] + (i === n - 1 ? loop : 0) - pitch, bottom = pos[behind] - (i === 0 ? loop : 0) + pitch
@@ -247,7 +299,7 @@ definePart({
 
     let moving = false
     for (let i = 0; i < ctx.arrayCount('mover'); i++) {
-      if (i >= n) { ctx.setSubPose('mover', { position: [0, PARK - i, 0] }, i); continue }
+      if (i >= n || (mirroring && mirror[i].seen.length === 0)) { ctx.setSubPose('mover', { position: [0, PARK - i, 0] }, i); continue }
       const c = pointAt(p.straightLength, pos[i]), o = p.plateWidth / 2
       ctx.setSubPose('mover', { position: [c.x + Math.sin(c.yaw) * o, -PLATE_T / 2, c.z + Math.cos(c.yaw) * o], rotation: [0, c.yaw, 0] }, i)
       if (v[i] !== 0) moving = true

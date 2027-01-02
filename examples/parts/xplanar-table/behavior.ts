@@ -8,10 +8,44 @@
 // claims the ones ahead of it before it drives onto them. Two movers can then never overlap, whatever their speed. A
 // mover claims only as far ahead as it needs to brake, so it runs through a clear stretch without slowing.
 //
+// Or the movers only show where real ones stand ('control' = mirror): their PLC gives each position, and the routing and
+// the traffic here are left out, since the real system does both.
+//
 // Tile and mover sizes, loads, the 2 m/s and the 10 m/s2 are Beckhoff's published ones (docs/xplanar-table.md). The shapes
 // are drawn here, not taken from a maker's model.
 //
 // This is the part's source. `npm run build-parts` writes behavior.ts and rig.json from it.
+
+// ---- from examples/parts/_shared/axisMirror.js ----
+const WINDOW = 0.1
+
+const mirrorState = () => ({ seen: [], next: 0, last: NaN })
+
+// One tick: `reading` in the part's own unit, or null while there is none yet. Returns where to show the axis, or null.
+// `period` is what the position wraps at (a turn, a loop), 0 for an axis that does not wrap. The result is not wrapped.
+function mirrorAxis(m, reading, period, dt) {
+  if (reading === null || !Number.isFinite(reading)) return m.seen.length ? meanOf(m.seen) : null
+  // a wrapping axis is taken the short way round, whether its controller wraps the position or counts on
+  m.last = period > 0 && m.seen.length ? m.last + (reading - m.last - period * Math.round((reading - m.last) / period)) : reading
+  const n = Math.max(1, Math.round(WINDOW / dt))
+  if (!m.seen.length) for (let i = 0; i < n; i++) m.seen.push(m.last)
+  m.seen[m.next % m.seen.length] = m.last
+  m.next = (m.next + 1) % m.seen.length
+  return meanOf(m.seen)
+}
+
+// The mean, taken about the first value, so a standing axis gives its position exactly.
+function meanOf(seen) {
+  let sum = 0
+  for (let i = 1; i < seen.length; i++) sum += seen[i] - seen[0]
+  return seen[0] + sum / seen.length
+}
+
+// A position tag in the part's unit: the axis's own reading less `zero`, over how many of its units make one of the
+// part's. Null until the controller has answered. A negative `perUnit` is an axis that counts the other way.
+function axisReading(ctx, tag, perUnit, zero) {
+  return tag && ctx.tagKnown(tag) ? (ctx.readNumber(tag) - zero) / (perUnit || 1) : null
+}
 
 const TILE = 0.24
 const TILE_H = 0.067
@@ -44,6 +78,8 @@ const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]]
 const RETRY = 0.1 // s between route searches while a mover is held up
 const STEP_ASIDE = 0.5 // s a mover that made way stays there, so the one it let through is gone before it returns
 const BLOCKED_AFTER = 2 // s held up before the blocked tag says so
+const SETTLED = 0.25 // s a mirrored mover stands before its load is let go
+const PARK = -40 // where a mirrored mover with no position yet stands: under the floor
 const TURN_COST = 1.5 // tiles a corner is worth: a mover stops on it
 const BUSY_COST = 3 // tiles it is worth going round one that is on the move and about to clear
 
@@ -51,6 +87,7 @@ let nx = 0
 let nz = 0
 let own = [] // tile -> the mover holding it, or -1
 let movers = null
+let mirrors = null // mirror: what each mover last read, and how long it has stood
 
 const colOf = (c) => c % nx
 const rowOf = (c) => Math.floor(c / nx)
@@ -226,13 +263,41 @@ function claim(m) {
   return true
 }
 
+// Mirror: every mover where its real one stands. The real system's Y runs to the left of its X seen from above, and its
+// C turns from X toward Y, so Y runs toward -Z here.
+function mirrorMovers(ctx, link) {
+  const p = ctx.params
+  const dt = ctx.dt
+  if (!mirrors) mirrors = Array.from({ length: ctx.arrayCount(link) }, () => ({ x: mirrorState(), y: mirrorState(), c: mirrorState(), at: null, still: 0 }))
+  const w = count(p.tilesX, MAX_TILES) * TILE
+  const d = count(p.tilesY, MAX_TILES) * TILE
+  mirrors.forEach((m, i) => {
+    const n = i + 1
+    const x = mirrorAxis(m.x, axisReading(ctx, p['posX' + n + 'Tag'], 1000, p.zeroX), 0, dt)
+    const y = mirrorAxis(m.y, axisReading(ctx, p['posY' + n + 'Tag'], 1000, p.zeroY), 0, dt)
+    const c = mirrorAxis(m.c, axisReading(ctx, p['posC' + n + 'Tag'], 1 / D2R, 0), 2 * Math.PI, dt) || 0
+    if (x === null || y === null) { ctx.setSubPose(link, { position: [0, PARK - i, 0] }, i); return }
+    const at = [x, y, c]
+    const stands = m.at !== null && at.every((v, k) => Math.abs(v - m.at[k]) < 1e-4 * dt)
+    m.at = at
+    m.still = stands ? m.still + dt : 0
+    ctx.setSubPose(link, { position: [x - w / 2, p.flyHeight + MOVER_H / 2, d / 2 - y], rotation: [0, c, 0] }, i)
+    ctx.setGrip(link, p.holdLoad && m.still < SETTLED, i)
+  })
+}
+
+const mirrored = { visibleWhen: { param: 'control', is: 'mirror' } }
+const sent = { visibleWhen: { param: 'control', is: 'stations' } }
 const moverParams = {}
 for (let i = 1; i <= MAX_MOVERS; i++) {
   const group = 'Comms/Mover ' + i
-  moverParams['go' + i + 'Tag'] = { type: 'tag', dir: 'in', stType: 'INT', default: '', label: 'Mover ' + i + ' go to station tag', group, desc: 'The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent.' }
-  moverParams['at' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'INT', default: '', label: 'Mover ' + i + ' at station tag', group, desc: 'The number of the station it stands at, turned to that station\'s angle. 0 while it travels. It has arrived when this equals the number it was sent.' }
-  moverParams['x' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'REAL', unit: 'mm', default: '', label: 'Mover ' + i + ' X tag', group, desc: 'Its centre along the table, measured from the outer corner of tile 1, 1.' }
-  moverParams['y' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'REAL', unit: 'mm', default: '', label: 'Mover ' + i + ' Y tag', group, desc: 'Its centre across the table, measured from the outer corner of tile 1, 1.' }
+  moverParams['go' + i + 'Tag'] = { type: 'tag', dir: 'in', stType: 'INT', default: '', label: 'Mover ' + i + ' go to station tag', group, ...sent, desc: 'The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent.' }
+  moverParams['at' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'INT', default: '', label: 'Mover ' + i + ' at station tag', group, ...sent, desc: 'The number of the station it stands at, turned to that station\'s angle. 0 while it travels. It has arrived when this equals the number it was sent.' }
+  moverParams['x' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'REAL', unit: 'mm', default: '', label: 'Mover ' + i + ' X tag', group, ...sent, desc: 'Its centre along the table, measured from the outer corner of tile 1, 1.' }
+  moverParams['y' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'REAL', unit: 'mm', default: '', label: 'Mover ' + i + ' Y tag', group, ...sent, desc: 'Its centre across the table, measured from the outer corner of tile 1, 1.' }
+  for (const [k, what] of [['X', 'X position, in millimetres'], ['Y', 'Y position, in millimetres'], ['C', 'turn about the vertical (C), in degrees']]) {
+    moverParams['pos' + k + i + 'Tag'] = { type: 'tag', dir: 'in', stType: 'REAL', holdOnLoss: true, unit: k === 'C' ? '°' : 'mm', default: '', label: 'Mover ' + i + ' real ' + k + ' tag', group, ...mirrored, desc: 'The real mover\'s ' + what + ', by its name on the PLC. ' + (k === 'C' ? 'Leave it empty for a mover that does not turn.' : 'The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away.') }
+  }
 }
 
 definePart({
@@ -242,16 +307,26 @@ definePart({
     standHeight: { type: 'number', unit: 'm', default: 0.9, min: 0.1, max: 2.5, step: 0.01, label: 'Stand height', rest: 'surfaceBelow', desc: 'Height of the tile surface above the floor.' },
     movers: { type: 'number', default: 4, min: 1, max: MAX_MOVERS, step: 1, label: 'Movers', desc: 'How many movers run on the table. Each starts on the station with its own number. Leave at least one tile free, or none of them can move.' },
     moverSize: { type: 'enum', default: '155x155', options: SIZES.map((s) => ({ value: s.value, label: s.x * 1000 + ' x ' + s.z * 1000 + ' mm, ' + s.kg + ' kg load' })), label: 'Mover size', desc: 'Size of every mover, with the load it is rated for. The load is not checked. The two largest sizes turn only while the tiles around them are clear, and keep those tiles to themselves while they stand at an angle that is not a multiple of 90 degrees.' },
-    speed: { type: 'number', unit: 'm/s', default: 1, min: 0.05, max: 2, step: 0.05, label: 'Speed', group: 'Motion', desc: 'Top speed of every mover.' },
-    accel: { type: 'number', unit: 'm/s²', default: 5, min: 0.5, max: 10, step: 0.5, label: 'Acceleration', group: 'Motion', desc: 'How hard movers speed up and brake. A mover stops on each corner of its route, so this sets much of the travel time on a small table.' },
-    turnSpeed: { type: 'number', unit: '°/s', default: 180, min: 10, max: 720, step: 10, label: 'Turn speed', group: 'Motion', desc: 'How fast a mover turns to the angle of its station, after it has arrived.' },
+    control: {
+      type: 'enum', default: 'stations', label: 'Control', group: 'Motion',
+      desc: 'Who decides where the movers go. Stations: the program names a station and the table finds the way. Show real movers: each stands where a mover of a real or simulated table stands, and nothing is commanded.',
+      options: [
+        { value: 'stations', label: 'Go to stations' },
+        { value: 'mirror', label: 'Show real movers (their PLC gives the positions)' },
+      ],
+    },
+    zeroX: { type: 'number', unit: 'mm', default: 0, min: -1e6, max: 1e6, step: 1, label: 'X at the corner', group: 'Motion', ...mirrored, desc: 'What a real mover\'s X reads at the corner of the table it is counted from: the left end, at the front. X runs along the table from there, and Y away from the front.' },
+    zeroY: { type: 'number', unit: 'mm', default: 0, min: -1e6, max: 1e6, step: 1, label: 'Y at the corner', group: 'Motion', ...mirrored, desc: 'What a real mover\'s Y reads at that corner.' },
+    speed: { type: 'number', ...sent, unit: 'm/s', default: 1, min: 0.05, max: 2, step: 0.05, label: 'Speed', group: 'Motion', desc: 'Top speed of every mover.' },
+    accel: { type: 'number', ...sent, unit: 'm/s²', default: 5, min: 0.5, max: 10, step: 0.5, label: 'Acceleration', group: 'Motion', desc: 'How hard movers speed up and brake. A mover stops on each corner of its route, so this sets much of the travel time on a small table.' },
+    turnSpeed: { type: 'number', ...sent, unit: '°/s', default: 180, min: 10, max: 720, step: 10, label: 'Turn speed', group: 'Motion', desc: 'How fast a mover turns to the angle of its station, after it has arrived.' },
     flyHeight: { type: 'number', unit: 'm', default: 0.002, min: 0.001, max: 0.005, step: 0.0005, label: 'Flying height', group: 'Motion', desc: 'The gap a mover floats above the tiles.' },
     holdLoad: { type: 'boolean', default: true, label: 'Hold the load while travelling', desc: 'Movers carry a nest that holds the load from setting off until arrival. Off, the load only rests on the mover and slides when it speeds up too hard.' },
-    stations: { type: 'numberList', columns: ['station', 'tile along', 'tile across', '°'], arity: 4, default: DEFAULT_STATIONS, label: 'Stations', group: 'Motion', desc: 'The places movers are sent to: the number a program sends a mover to it by (1 or more), the tile, counted from 1, and the angle to stand at.' },
-    cycle: { type: 'boolean', default: true, label: 'Run by itself', desc: 'Movers no program drives go round the stations in order. Off, they wait where they start.' },
+    stations: { type: 'numberList', ...sent, columns: ['station', 'tile along', 'tile across', '°'], arity: 4, default: DEFAULT_STATIONS, label: 'Stations', group: 'Motion', desc: 'The places movers are sent to: the number a program sends a mover to it by (1 or more), the tile, counted from 1, and the angle to stand at.' },
+    cycle: { type: 'boolean', ...sent, default: true, label: 'Run by itself', desc: 'Movers no program drives go round the stations in order. Off, they wait where they start.' },
     dwell: { type: 'number', unit: 's', default: 1, min: 0, max: 60, step: 0.5, label: 'Stop time', visibleWhen: { param: 'cycle', is: true }, desc: 'How long a mover running by itself stands at each station.' },
-    enableTag: { type: 'tag', dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag', group: 'Comms', desc: 'Movers travel only while this is true. Drop it and they brake and hold their place, and carry on when it comes back. Until a program drives it, they are enabled.' },
-    blockedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Blocked tag', group: 'Comms', desc: 'True while a mover has been unable to go on for more than two seconds, usually because another one stands on its station or across the only way there.' },
+    enableTag: { type: 'tag', ...sent, dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag', group: 'Comms', desc: 'Movers travel only while this is true. Drop it and they brake and hold their place, and carry on when it comes back. Until a program drives it, they are enabled.' },
+    blockedTag: { type: 'tag', ...sent, dir: 'out', stType: 'BOOL', default: '', label: 'Blocked tag', group: 'Comms', desc: 'True while a mover has been unable to go on for more than two seconds, usually because another one stands on its station or across the only way there.' },
     ...moverParams,
   },
   geometry(g, p) {
@@ -300,6 +375,7 @@ definePart({
     const dt = ctx.dt
     const size = sizeOf(p.moverSize)
     const link = 'mover' + size.value
+    if (p.control === 'mirror') { mirrorMovers(ctx, link); return }
     if (!movers) {
       nx = count(p.tilesX, MAX_TILES)
       nz = count(p.tilesY, MAX_TILES)

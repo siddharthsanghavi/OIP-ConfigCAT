@@ -6,24 +6,70 @@
 //
 // This is the part's source. `npm run build-parts` writes behavior.ts and rig.json.
 
+// ---- from examples/parts/_shared/axisMirror.js ----
+const WINDOW = 0.1
+
+const mirrorState = () => ({ seen: [], next: 0, last: NaN })
+
+// One tick: `reading` in the part's own unit, or null while there is none yet. Returns where to show the axis, or null.
+// `period` is what the position wraps at (a turn, a loop), 0 for an axis that does not wrap. The result is not wrapped.
+function mirrorAxis(m, reading, period, dt) {
+  if (reading === null || !Number.isFinite(reading)) return m.seen.length ? meanOf(m.seen) : null
+  // a wrapping axis is taken the short way round, whether its controller wraps the position or counts on
+  m.last = period > 0 && m.seen.length ? m.last + (reading - m.last - period * Math.round((reading - m.last) / period)) : reading
+  const n = Math.max(1, Math.round(WINDOW / dt))
+  if (!m.seen.length) for (let i = 0; i < n; i++) m.seen.push(m.last)
+  m.seen[m.next % m.seen.length] = m.last
+  m.next = (m.next + 1) % m.seen.length
+  return meanOf(m.seen)
+}
+
+// The mean, taken about the first value, so a standing axis gives its position exactly.
+function meanOf(seen) {
+  let sum = 0
+  for (let i = 1; i < seen.length; i++) sum += seen[i] - seen[0]
+  return seen[0] + sum / seen.length
+}
+
+// A position tag in the part's unit: the axis's own reading less `zero`, over how many of its units make one of the
+// part's. Null until the controller has answered. A negative `perUnit` is an axis that counts the other way.
+function axisReading(ctx, tag, perUnit, zero) {
+  return tag && ctx.tagKnown(tag) ? (ctx.readNumber(tag) - zero) / (perUnit || 1) : null
+}
+
 // ---- from examples/parts/_shared/servoDevice.js ----
 // A move reports busy for at least this long, so a program sees Done drop even for a move of no length.
 const MIN_BUSY = 0.1
 
-// The signals every one of these parts has. `o` gives the unit of the position tags and the words for it.
-function servoTags(o) {
+// The option of the Mode param that mirrors an axis, and the fields it needs. `o.per` is how many of the axis's units make
+// one `o.each`, as most controllers are set up.
+const MIRROR_MODE = { value: 'mirror', label: 'Show a real axis (its PLC gives the position)' }
+const mirrored = { visibleWhen: { param: 'mode', is: 'mirror' } }
+function mirrorParams(o) {
   return {
-    enableTag: { type: 'tag', dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag', group: 'Comms', desc: 'Powers the drive. Drop it and the axis stops where it is and abandons its move. Until a program drives it, or with it empty, the drive is always on.' },
+    axisTag: { type: 'tag', dir: 'in', stType: 'REAL', holdOnLoss: true, default: '', label: 'Axis position tag', group: 'Comms', ...mirrored, desc: 'Where the axis stands, by its name on the PLC. The part only reads it and never commands the axis. It waits until the PLC answers, and stays where it is when the PLC goes away.' },
+    axisScale: { type: 'number', default: o.per, min: -1e7, max: 1e7, step: 1, label: `Axis units per ${o.each}`, group: 'Comms', ...mirrored, desc: `How far the axis's own position counts for one ${o.each}. A negative number is an axis that counts the other way.` },
+    axisZero: { type: 'number', default: 0, min: -1e7, max: 1e7, step: 1, label: 'Axis position at zero', group: 'Comms', ...mirrored, desc: `What the axis's own position reads when the part is at 0.` },
+  }
+}
+
+// The signals every one of these parts has. `o.modes` are the modes that command the axis, and the rest of `o` gives
+// the unit of the position tags and the words for it.
+function servoTags(o) {
+  const commanded = { visibleWhen: { param: 'mode', is: o.modes } }
+  return {
+    enableTag: { type: 'tag', dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag', group: 'Comms', ...commanded, desc: 'Powers the drive. Drop it and the axis stops where it is and abandons its move. Until a program drives it, or with it empty, the drive is always on.' },
     targetTag: { type: 'tag', dir: 'in', stType: 'REAL', default: '', label: 'Target tag', unit: o.unit, group: 'Comms', visibleWhen: { param: 'mode', is: ['position', 'follow'] }, desc: o.target },
-    executeTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Execute tag', group: 'Comms', ...(o.executeWhen ? { visibleWhen: { param: 'mode', is: o.executeWhen } } : {}), desc: 'A false-to-true edge starts a move, so drop it and raise it again for each one. In follow mode, hold it true for as long as the axis should track the target.' },
-    doneTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Done tag', group: 'Comms', desc: 'True while the axis is idle and ready for the next move. In follow mode: true while the axis sits on its setpoint.' },
-    faultTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Fault tag', group: 'Comms', desc: 'True when the last move was refused (the drive not enabled) or ended at the end of the travel. The next move clears it.' },
+    executeTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Execute tag', group: 'Comms', visibleWhen: { param: 'mode', is: o.executeWhen || o.modes }, desc: 'A false-to-true edge starts a move, so drop it and raise it again for each one. In follow mode, hold it true for as long as the axis should track the target.' },
+    doneTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Done tag', group: 'Comms', desc: 'True while the axis is idle and ready for the next move. In follow mode, and showing a real axis: true while it sits on the position it was given.' },
+    faultTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Fault tag', group: 'Comms', desc: 'True when the last move was refused (the drive not enabled) or ended at the end of the travel. The next move clears it. Showing a real axis: true while that axis stands past the end of this one.' },
     actualTag: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: 'Actual position tag', unit: o.unit, group: 'Comms', desc: 'Where the axis is now, every scan, in the same unit as the target.' },
+    ...mirrorParams(o),
   }
 }
 
 function servoState() {
-  return { moving: false, busy: 0, fault: false, id: 0, followed: NaN }
+  return { moving: false, busy: 0, fault: false, id: 0, followed: NaN, mirror: mirrorState() }
 }
 
 // Power the drive from the Enable tag. Returns false while it is off, which abandons a move.
@@ -57,6 +103,20 @@ function followServo(ctx, st, s, target) {
   } else if (s.state === 'continuous') s.halt()
 }
 
+// Mirror mode, one tick. `unit` is one of the axis's `each` in the joint's unit, `min` and `max` the joint's ends, or
+// `turn` what it wraps at.
+function mirrorServo(ctx, st, s, o) {
+  const P = ctx.params
+  st.moving = false
+  s.power(true) // whether the real drive is on shows in its position
+  const read = axisReading(ctx, P.axisTag, P.axisScale, P.axisZero)
+  const at = mirrorAxis(st.mirror, read === null ? null : read * o.unit, o.turn || 0, ctx.dt)
+  if (at === null) return
+  st.fault = !o.turn && (at < o.min - 1e-6 || at > o.max + 1e-6)
+  st.followed = o.turn ? ((at % o.turn) + o.turn) % o.turn : ctx.clamp(at, o.min, o.max)
+  s.follow(st.followed)
+}
+
 // The end of a tick: see a move through and publish the signals. `actual` is the position in the tags' unit.
 function finishServo(ctx, st, s, actual) {
   const P = ctx.params
@@ -68,7 +128,7 @@ function finishServo(ctx, st, s, actual) {
     } else if (st.busy >= MIN_BUSY && s.done(st.id)) st.moving = false
   }
   // the position read here is where the axis stood before this tick, so it is compared with the last setpoint
-  const done = P.mode === 'follow' ? Math.abs(s.position - st.followed) <= 1e-6 : !st.moving
+  const done = P.mode === 'follow' || P.mode === 'mirror' ? Math.abs(s.position - st.followed) <= 1e-6 : !st.moving
   if (P.doneTag) ctx.writeTag(P.doneTag, done)
   if (P.faultTag) ctx.writeTag(P.faultTag, st.fault)
   if (P.actualTag) ctx.writeNumber(P.actualTag, actual)
@@ -106,15 +166,16 @@ definePart({
     accel: { type: 'number', default: 2, min: 0.1, max: 20, step: 0.1, label: 'Acceleration (m/s²)', group: 'Motion', desc: 'How hard the rod speeds up and brakes. A load it pushes runs on when it brakes hard.' },
     mode: {
       type: 'enum', default: 'extend', label: 'Mode', group: 'Comms',
-      desc: 'How the program drives the cylinder. Extend and retract: one signal, like an air cylinder. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan.',
+      desc: 'How the program drives the cylinder. Extend and retract: one signal, like an air cylinder. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan. Show a real axis: the rod stands where an axis on a PLC stands.',
       options: [
         { value: 'extend', label: 'Extend and retract (one signal)' },
         { value: 'position', label: 'Move to a target (cylinder plans the move)' },
         { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' },
+        MIRROR_MODE,
       ],
     },
     extendTag: { type: 'tag', dir: 'in', stType: 'BOOL', autoWhenDriven: true, default: '', label: 'Extend tag', group: 'Comms', visibleWhen: { param: 'mode', is: 'extend' }, desc: 'True sends the rod out, false brings it back.' },
-    ...servoTags({ unit: 'm', executeWhen: ['position', 'follow'], target: 'How far out to send the rod, in metres. A move past the stroke stops at its end and raises Fault. In follow mode the rod waits at the end instead.' }),
+    ...servoTags({ modes: ['extend', 'position', 'follow'], unit: 'm', per: 1000, each: 'metre', executeWhen: ['position', 'follow'], target: 'How far out to send the rod, in metres. A move past the stroke stops at its end and raises Fault. In follow mode the rod waits at the end instead.' }),
     extendedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Extended tag', group: 'Comms', desc: 'True while the rod is fully out.' },
     retractedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Retracted tag', group: 'Comms', desc: 'True while the rod is fully in.' },
     servoSetup: { type: 'string', default: '', hidden: true, label: 'Motor and drive' },
@@ -161,7 +222,8 @@ definePart({
       }
     } else {
       sent = null
-      if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
+      if (P.mode === 'mirror') mirrorServo(ctx, st, s, { unit: 1, min: 0, max: P.stroke })
+      else if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
       else if (ctx.rising(P.executeTag) && !st.moving) startMove(st, s, ctx.readNumber(P.targetTag), move)
     }
     if (P.extendedTag) ctx.writeTag(P.extendedTag, s.position >= P.stroke - AT_END)

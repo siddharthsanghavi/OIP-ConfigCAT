@@ -6,7 +6,7 @@
 //
 // This is the part's source. `npm run build-parts` writes behavior.ts and rig.json.
 
-import { drawMotor, finishServo, followServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
+import { drawMotor, finishServo, followServo, MIRROR_MODE, mirrorServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
 
 const TURN = +(2 * Math.PI).toFixed(8)
 const D2R = Math.PI / 180
@@ -38,14 +38,15 @@ definePart({
     clampOn: { type: 'boolean', default: false, label: 'Clamp closed', group: 'Start state', desc: 'Hold what stands on the table. A clamp tag takes over once one is named.' },
     mode: {
       type: 'enum', default: 'index', label: 'Mode', group: 'Comms',
-      desc: 'How the program drives the table. Index: each Execute turns it one station on. Target: write an angle and pulse Execute; it goes the short way round. Follow setpoints: hold Execute and stream the angle every scan.',
+      desc: 'How the program drives the table. Index: each Execute turns it one station on. Target: write an angle and pulse Execute; it goes the short way round. Follow setpoints: hold Execute and stream the angle every scan. Show a real axis: the table stands where an axis on a PLC stands.',
       options: [
         { value: 'index', label: 'Index one station (table plans the move)' },
         { value: 'position', label: 'Move to an angle (table plans the move)' },
         { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' },
+        MIRROR_MODE,
       ],
     },
-    ...servoTags({ unit: '°', target: 'The angle to turn to, in degrees. An angle past a full turn counts round again.' }),
+    ...servoTags({ modes: ['index', 'position', 'follow'], unit: '°', per: 360, each: 'turn', target: 'The angle to turn to, in degrees. An angle past a full turn counts round again.' }),
     stationTag: { type: 'tag', dir: 'out', stType: 'INT', default: '', label: 'Station tag', group: 'Comms', visibleWhen: { param: 'mode', is: 'index' }, desc: 'Which station the table is at or turning to, counting from 0.' },
     clampTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Clamp tag', group: 'Comms', desc: 'Hold or release what stands on the table, for as long as it is true.' },
     servoSetup: { type: 'string', default: '', hidden: true, label: 'Motor and drive' },
@@ -106,7 +107,8 @@ definePart({
     const on = powerServo(ctx, st, s)
     const move = { velocity: P.speed * D2R, accel: P.accel * D2R }
     const n = Math.max(1, Math.round(P.stations))
-    if (P.mode === 'follow') followServo(ctx, st, s, wrap(ctx.readNumber(P.targetTag) * D2R))
+    if (P.mode === 'mirror') mirrorServo(ctx, st, s, { unit: TURN, turn: TURN })
+    else if (P.mode === 'follow') followServo(ctx, st, s, wrap(ctx.readNumber(P.targetTag) * D2R))
     else if (ctx.rising(P.executeTag) && !st.moving) {
       if (P.mode === 'position') startMove(st, s, wrap(ctx.readNumber(P.targetTag) * D2R), move)
       else if (!on) startMove(st, s, s.position, move) // refused: the drive is off, and the station stays

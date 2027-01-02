@@ -29,9 +29,9 @@ import { buildSceneTagIndex, firstTagKey, sharedSpecs } from './inspector/paramL
 import type { SceneTagIndex, SelectionKindSpecs } from './inspector/paramLogic'
 import { HoldsSection } from './inspector/holds'
 import { PartActions, PartInfoFields, PartStatus } from './inspector/rig'
-import { AssemblySection } from './inspector/assembly'
 import { importRigNodePanel, preloadRigNodePanel } from './inspector/rigNodeChunk'
 import { InspectorHeader } from './inspector/header'
+import { readyLazy } from '../readyLazy'
 import { partCreditLine } from '../parts/partCredit'
 import { placedCopiesOf } from '../treeNode'
 import { titleCase } from './inspector/shared'
@@ -68,6 +68,9 @@ const M = defineMessages('inspector', {
 
 // the servo products, which the unbranded build leaves out (scripts/lib/edition-plugin.mjs)
 const ServoSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/servoSetup').then((m) => ({ default: m.ServoSetupSection }))) : (null as never)
+
+// Only the Inspector of a part's own definition shows it
+const Assembly = readyLazy(() => import('./inspector/assembly').then((m) => m.AssemblySection))
 
 // the rig-node editor, out of the first frame (inspector/rigNodeChunk.ts)
 const RigNodePanel = lazy(() => importRigNodePanel().then((m) => ({ default: m.RigNodePanel })))
@@ -542,7 +545,7 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
         <PartInfoFields packageId={(part as SdkPart).packageId} builtIn={state.bundledPackages.some((b) => b.id === (part as SdkPart).packageId)} controller={controller} />
       )}
       {definitionCopy && (
-        <AssemblySection packageId={(part as SdkPart).packageId} builtIn={state.bundledPackages.some((b) => b.id === (part as SdkPart).packageId)} controller={controller} />
+        <Assembly.Component packageId={(part as SdkPart).packageId} builtIn={state.bundledPackages.some((b) => b.id === (part as SdkPart).packageId)} controller={controller} />
       )}
       {!multi && !definitionCopy && (
         <TextField
