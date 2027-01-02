@@ -21,6 +21,161 @@ lamps [beacon] animates=false
   link tineR {body:true,hidden:true,shape:box}
   link gripper {gripZone:true,shape:frame}
 
+## oip.atro-palletizer (rig)
+class {}
+footprint {hx:0.6950,hz:0.3300,y0:0,y1:0.9200}
+plugs []
+params reserved=[speed] tags=[commandTag:in:INT,executeTag:in:BOOL,doneTag:out:BOOL,readyTag:out:BOOL,busyTag:out:BOOL,homeTag:out:BOOL,faultTag:out:BOOL,resetTag:in:BOOL,enableTag:in:BOOL,gripperTag:in:BOOL,in1Tag:in:BOOL,out1Tag:out:BOOL,in2Tag:in:BOOL,out2Tag:out:BOOL,in3Tag:in:BOOL,out3Tag:out:BOOL,in4Tag:in:BOOL,out4Tag:out:BOOL]
+lamps [vacuumLamp] animates=true
+  link module1 {shape:frame}
+  link module1Body {body:true,shape:frame}
+  link axis1 {shape:frame}
+  link module2 {shape:frame}
+  link module2Body {body:true,shape:frame}
+  link module2Leg {body:true,shape:frame}
+  link axis2 {shape:frame}
+  link module3 {shape:frame}
+  link module3Body {body:true,shape:frame}
+  link module3Leg {body:true,shape:frame}
+  link module3End {shape:frame}
+  link module4 {shape:frame}
+  link module4Body {body:true,shape:frame}
+  link module4Leg {body:true,shape:frame}
+  link axis3 {shape:frame}
+  link module5 {shape:frame}
+  link module5Body {body:true,shape:frame}
+  link module5Leg {body:true,shape:frame}
+  link module5End {shape:frame}
+  link module6 {shape:frame}
+  link module6Body {body:true,shape:frame}
+  link module6Leg {body:true,shape:frame}
+  link axis4 {shape:frame}
+  link module7 {shape:frame}
+  link module7Body {body:true,shape:frame}
+  link module7Leg {body:true,shape:frame}
+  link axis5 {shape:frame}
+  link module8 {shape:frame}
+  link module8Body {body:true,shape:frame}
+  link flange {shape:frame}
+  link toolMount {shape:frame}
+  link gripper {gripZone:true,shape:frame}
+  link fingerA {shape:frame}
+  link fingerB {shape:frame}
+  drawn[0] {material:armShell,rides:module1}
+  drawn[1] {material:armMetal,rides:module1}
+  drawn[2] {material:armDark,rides:module1}
+  drawn[3] {material:armRing,rides:module1}
+  drawn[4] {material:armShell,rides:module2}
+  drawn[5] {material:armMetal,rides:module2}
+  drawn[6] {material:armDark,rides:module2}
+  drawn[7] {material:armRing,rides:module2}
+  drawn[8] {material:armShell,rides:module3}
+  drawn[9] {material:armMetal,rides:module3}
+  drawn[10] {material:armShell,rides:module4}
+  drawn[11] {material:armMetal,rides:module4}
+  drawn[12] {material:armDark,rides:module4}
+  drawn[13] {material:armRing,rides:module4}
+  drawn[14] {material:armShell,rides:module5}
+  drawn[15] {material:armMetal,rides:module5}
+  drawn[16] {material:armShell,rides:module6}
+  drawn[17] {material:armMetal,rides:module6}
+  drawn[18] {material:armDark,rides:module6}
+  drawn[19] {material:armRing,rides:module6}
+  drawn[20] {material:armShell,rides:module7}
+  drawn[21] {material:armMetal,rides:module7}
+  drawn[22] {material:armDark,rides:module7}
+  drawn[23] {material:armRing,rides:module7}
+  drawn[24] {material:armMetal,rides:module8}
+  drawn[25] {material:armDark,rides:module8}
+  drawn[26] {material:eoatPaint,rides:toolMount}
+  drawn[27] {material:eoatRail,rides:toolMount}
+  drawn[28] {material:eoatSteel,rides:toolMount}
+  drawn[29] {look:bolt,rides:toolMount}
+  drawn[30] {material:eoatPlastic,rides:toolMount}
+  drawn[31] {lamp:vacuumLamp,material:eoatLens,rides:toolMount}
+  drawn[32] {instances:4.0000,material:eoatCup,rides:toolMount}
+
+## oip.atro-robot (rig)
+class {}
+footprint {hx:0.6050,hz:0.2650,y0:0,y1:0.8100}
+plugs []
+params reserved=[speed] tags=[commandTag:in:INT,executeTag:in:BOOL,doneTag:out:BOOL,readyTag:out:BOOL,busyTag:out:BOOL,homeTag:out:BOOL,faultTag:out:BOOL,resetTag:in:BOOL,enableTag:in:BOOL,gripperTag:in:BOOL,in1Tag:in:BOOL,out1Tag:out:BOOL,in2Tag:in:BOOL,out2Tag:out:BOOL,in3Tag:in:BOOL,out3Tag:out:BOOL,in4Tag:in:BOOL,out4Tag:out:BOOL]
+lamps [vacuumLamp] animates=true
+  link module1 {shape:frame}
+  link module1Body {body:true,shape:frame}
+  link axis1 {shape:frame}
+  link module2 {shape:frame}
+  link module2Body {body:true,shape:frame}
+  link module2Leg {body:true,shape:frame}
+  link axis2 {shape:frame}
+  link module3 {shape:frame}
+  link module3Body {body:true,shape:frame}
+  link module3Leg {body:true,shape:frame}
+  link module3End {shape:frame}
+  link module4 {shape:frame}
+  link module4Body {body:true,shape:frame}
+  link module4Leg {body:true,shape:frame}
+  link axis3 {shape:frame}
+  link module5 {shape:frame}
+  link module5Body {body:true,shape:frame}
+  link module5Leg {body:true,shape:frame}
+  link axis4 {shape:frame}
+  link module6 {shape:frame}
+  link module6Body {body:true,shape:frame}
+  link module6End {shape:frame}
+  link module7 {shape:frame}
+  link module7Body {body:true,shape:frame}
+  link module7Leg {body:true,shape:frame}
+  link axis5 {shape:frame}
+  link module8 {shape:frame}
+  link module8Body {body:true,shape:frame}
+  link module8Leg {body:true,shape:frame}
+  link axis6 {shape:frame}
+  link module9 {shape:frame}
+  link module9Body {body:true,shape:frame}
+  link flange {shape:frame}
+  link toolMount {shape:frame}
+  link gripper {gripZone:true,shape:frame}
+  link fingerA {shape:frame}
+  link fingerB {shape:frame}
+  drawn[0] {material:armShell,rides:module1}
+  drawn[1] {material:armMetal,rides:module1}
+  drawn[2] {material:armDark,rides:module1}
+  drawn[3] {material:armRing,rides:module1}
+  drawn[4] {material:armShell,rides:module2}
+  drawn[5] {material:armMetal,rides:module2}
+  drawn[6] {material:armDark,rides:module2}
+  drawn[7] {material:armRing,rides:module2}
+  drawn[8] {material:armShell,rides:module3}
+  drawn[9] {material:armMetal,rides:module3}
+  drawn[10] {material:armShell,rides:module4}
+  drawn[11] {material:armMetal,rides:module4}
+  drawn[12] {material:armDark,rides:module4}
+  drawn[13] {material:armRing,rides:module4}
+  drawn[14] {material:armShell,rides:module5}
+  drawn[15] {material:armMetal,rides:module5}
+  drawn[16] {material:armDark,rides:module5}
+  drawn[17] {material:armRing,rides:module5}
+  drawn[18] {material:armShell,rides:module6}
+  drawn[19] {material:armMetal,rides:module6}
+  drawn[20] {material:armShell,rides:module7}
+  drawn[21] {material:armMetal,rides:module7}
+  drawn[22] {material:armDark,rides:module7}
+  drawn[23] {material:armRing,rides:module7}
+  drawn[24] {material:armShell,rides:module8}
+  drawn[25] {material:armMetal,rides:module8}
+  drawn[26] {material:armDark,rides:module8}
+  drawn[27] {material:armRing,rides:module8}
+  drawn[28] {material:armMetal,rides:module9}
+  drawn[29] {material:armDark,rides:module9}
+  drawn[30] {material:eoatPaint,rides:toolMount}
+  drawn[31] {material:eoatRail,rides:toolMount}
+  drawn[32] {material:eoatSteel,rides:toolMount}
+  drawn[33] {look:bolt,rides:toolMount}
+  drawn[34] {material:eoatPlastic,rides:toolMount}
+  drawn[35] {lamp:vacuumLamp,material:eoatLens,rides:toolMount}
+  drawn[36] {instances:4.0000,material:eoatCup,rides:toolMount}
+
 ## oip.barcode-scanner (rig)
 class {}
 footprint {hx:0.5850,hz:0.1000,y0:0,y1:1.6600}

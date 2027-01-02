@@ -1,0 +1,847 @@
+{
+  "id": "oip.atro-robot",
+  "name": "ATRO 6-Axis Robot",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "module1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "module1Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.083,
+          0
+        ],
+        "parent": "module1",
+        "collision": {
+          "box": [
+            0.132,
+            0.166,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "axis1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.166,
+          0
+        ],
+        "parent": "module1"
+      },
+      {
+        "name": "module2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis1"
+      },
+      {
+        "name": "module2Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0561,
+          0
+        ],
+        "parent": "module2",
+        "collision": {
+          "box": [
+            0.132,
+            0.1122,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "module2Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0231,
+          0.1122,
+          0
+        ],
+        "parent": "module2",
+        "collision": {
+          "box": [
+            0.1782,
+            0.132,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "axis2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.1122,
+          0.1122,
+          0
+        ],
+        "parent": "module2",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis2",
+        "quat": [
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "module3Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0495,
+          0
+        ],
+        "parent": "module3",
+        "collision": {
+          "box": [
+            0.132,
+            0.099,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "module3Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.167,
+          0.099,
+          0
+        ],
+        "parent": "module3",
+        "collision": {
+          "box": [
+            0.466,
+            0.132,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "module3End",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.4,
+          0.099,
+          0
+        ],
+        "parent": "module3",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "module3End"
+      },
+      {
+        "name": "module4Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0459,
+          0
+        ],
+        "parent": "module4",
+        "collision": {
+          "box": [
+            0.108,
+            0.0918,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "module4Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0189,
+          0.0918,
+          0
+        ],
+        "parent": "module4",
+        "collision": {
+          "box": [
+            0.1458,
+            0.108,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "axis3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0918,
+          0.0918,
+          0
+        ],
+        "parent": "module4",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis3",
+        "quat": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ]
+      },
+      {
+        "name": "module5Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0459,
+          0
+        ],
+        "parent": "module5",
+        "collision": {
+          "box": [
+            0.108,
+            0.0918,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "module5Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0189,
+          0.0918,
+          0
+        ],
+        "parent": "module5",
+        "collision": {
+          "box": [
+            0.1458,
+            0.108,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "axis4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0918,
+          0.0918,
+          0
+        ],
+        "parent": "module5",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis4"
+      },
+      {
+        "name": "module6Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.125,
+          0
+        ],
+        "parent": "module6",
+        "collision": {
+          "box": [
+            0.108,
+            0.25,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "module6End",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.25,
+          0
+        ],
+        "parent": "module6"
+      },
+      {
+        "name": "module7",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "module6End"
+      },
+      {
+        "name": "module7Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0374,
+          0
+        ],
+        "parent": "module7",
+        "collision": {
+          "box": [
+            0.088,
+            0.0748,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "module7Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0154,
+          0.0748,
+          0
+        ],
+        "parent": "module7",
+        "collision": {
+          "box": [
+            0.1188,
+            0.088,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "axis5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0748,
+          0.0748,
+          0
+        ],
+        "parent": "module7",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module8",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis5",
+        "quat": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ]
+      },
+      {
+        "name": "module8Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0374,
+          0
+        ],
+        "parent": "module8",
+        "collision": {
+          "box": [
+            0.088,
+            0.0748,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "module8Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0154,
+          0.0748,
+          0
+        ],
+        "parent": "module8",
+        "collision": {
+          "box": [
+            0.1188,
+            0.088,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "axis6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0748,
+          0.0748,
+          0
+        ],
+        "parent": "module8",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module9",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis6"
+      },
+      {
+        "name": "module9Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.015,
+          0
+        ],
+        "parent": "module9",
+        "collision": {
+          "box": [
+            0.088,
+            0.03,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "flange",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.03,
+          0
+        ],
+        "parent": "module9"
+      },
+      {
+        "name": "toolMount",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "flange",
+        "quat": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "gripper",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          -0.156672,
+          0
+        ],
+        "parent": "toolMount",
+        "grip": {
+          "zone": {
+            "size": [
+              0.16,
+              0.2,
+              0.16
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "toolSizeX"
+              },
+              {
+                "axis": 2,
+                "param": "toolSizeZ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "fingerA",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "toolMount"
+      },
+      {
+        "name": "fingerB",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "toolMount"
+      }
+    ],
+    "joints": [
+      {
+        "name": "j1",
+        "link": "axis1",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j2",
+        "link": "axis2",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j3",
+        "link": "axis3",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j4",
+        "link": "axis4",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j5",
+        "link": "axis5",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j6",
+        "link": "axis6",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "toolGrip",
+        "link": "fingerA",
+        "type": "prismatic",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -0.05,
+        "max": 0.05,
+        "cosmetic": true
+      },
+      {
+        "name": "toolGrip2",
+        "link": "fingerB",
+        "type": "prismatic",
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "min": -0.05,
+        "max": 0.05,
+        "mimic": {
+          "joint": "toolGrip"
+        }
+      }
+    ],
+    "posable": true,
+    "bounds": {
+      "length": 1.21,
+      "width": 0.53,
+      "top": 0.81
+    }
+  },
+  "materials": [
+    {
+      "id": "armShell",
+      "color": [
+        0.72,
+        0.73,
+        0.74
+      ],
+      "metalness": 0.1,
+      "roughness": 0.42
+    },
+    {
+      "id": "armMetal",
+      "color": [
+        0.4,
+        0.41,
+        0.43
+      ],
+      "metalness": 0.85,
+      "roughness": 0.38
+    },
+    {
+      "id": "armDark",
+      "color": [
+        0.025,
+        0.026,
+        0.028
+      ],
+      "metalness": 0.1,
+      "roughness": 0.55
+    },
+    {
+      "id": "armRing",
+      "color": [
+        0.02,
+        0.35,
+        0.09
+      ],
+      "metalness": 0,
+      "roughness": 0.35
+    },
+    {
+      "id": "eoatPaint",
+      "color": [
+        0.639,
+        0.116,
+        0.0066
+      ],
+      "metalness": 0,
+      "roughness": 0.55
+    },
+    {
+      "id": "eoatRail",
+      "color": [
+        0.04,
+        0.04,
+        0.045
+      ],
+      "metalness": 0.7,
+      "roughness": 0.35
+    },
+    {
+      "id": "eoatSteel",
+      "color": [
+        0.18,
+        0.18,
+        0.19
+      ],
+      "metalness": 0.85,
+      "roughness": 0.45
+    },
+    {
+      "id": "eoatCup",
+      "color": [
+        0.024,
+        0.104,
+        0.4
+      ],
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    {
+      "id": "eoatPlastic",
+      "color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "eoatLens",
+      "color": [
+        0.03,
+        0.06,
+        0.03
+      ],
+      "metalness": 0,
+      "roughness": 0.25
+    }
+  ]
+}

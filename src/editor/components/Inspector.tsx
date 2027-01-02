@@ -48,6 +48,7 @@ import { selectionSet } from '../store/selectionSet'
 
 // (the unbranded build leaves the module out: scripts/lib/edition-plugin.mjs)
 const DriveSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/driveSetup').then((m) => ({ default: m.DriveSetupSection }))) : (null as never)
+const AtroModulesSection = VENDOR_LINKS ? lazy(() => import('./AtroRobot').then((m) => ({ default: m.AtroModulesSection }))) : (null as never)
 
 const M = defineMessages('inspector', {
   partsSelected: { one: '{count} part selected', other: '{count} parts selected' },
@@ -575,6 +576,11 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
       {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'driveSetup') && (
         <Suspense fallback={null}>
           <DriveSetupSection part={part} specs={partParamSpecs(part)} update={update} />
+        </Suspense>
+      )}
+      {VENDOR_LINKS && !multi && pkg?.params.modules && (
+        <Suspense fallback={null}>
+          <AtroModulesSection key={part.id} part={part} store={store} readOnly={state.readOnly} />
         </Suspense>
       )}
       {/* the filter searches the params below it, so a part with none (a group) has no filter */}

@@ -1,5 +1,5 @@
 # golden.edge-mount-rail: 168 snapped probes
-# golden.two-mount-sensor: 10488 snapped probes
+# golden.two-mount-sensor: 10856 snapped probes
 # oip.belt-conveyor: 296 snapped probes
 # oip.belt-conveyor~incline: 296 snapped probes
 # oip.blade-stop: 552 snapped probes
@@ -20,8 +20,8 @@
 # oip.laser-sensor: 1092 snapped probes
 # oip.platform: 180 snapped probes
 # oip.platform~tall: 184 snapped probes
-# oip.push-button: 10485 snapped probes
-# oip.rack: 3836 snapped probes
+# oip.push-button: 10853 snapped probes
+# oip.rack: 3996 snapped probes
 # oip.roller-conveyor: 218 snapped probes
 # oip.roller-conveyor~short-narrow: 498 snapped probes
 # oip.roller-conveyor~tilt12: 218 snapped probes
@@ -40,6 +40,8 @@ golden.two-mount-sensor onto golden.edge-mount-rail: 184 b132a93891e360d9
 golden.two-mount-sensor onto golden.guard-stand: 184 13d8e5483f798a5b
 golden.two-mount-sensor onto golden.two-mount-sensor: 184 00dd0e54aea065fa
 golden.two-mount-sensor onto oip.agv: 184 cfc852f98c69937b
+golden.two-mount-sensor onto oip.atro-palletizer: 184 e539ecc9a272ebbe
+golden.two-mount-sensor onto oip.atro-robot: 184 a90cbe8d0378175e
 golden.two-mount-sensor onto oip.barcode-scanner: 184 d64aedb5a59e1b9c
 golden.two-mount-sensor onto oip.belt-conveyor: 184 132b99728002ba3f
 golden.two-mount-sensor onto oip.belt-conveyor~incline: 184 35bd04b2eca65dfc
@@ -223,6 +225,8 @@ oip.push-button onto golden.edge-mount-rail: 184 32fc0ceed28595ea
 oip.push-button onto golden.guard-stand: 184 8157f7a5dd101605
 oip.push-button onto golden.two-mount-sensor: 184 4ecae7835ed7dc25
 oip.push-button onto oip.agv: 184 b136f44074d3e0e6
+oip.push-button onto oip.atro-palletizer: 184 89d35bdbcdc26645
+oip.push-button onto oip.atro-robot: 184 dac99d39e2ab4354
 oip.push-button onto oip.barcode-scanner: 184 09c604678ada1a63
 oip.push-button onto oip.belt-conveyor: 184 07626884c4106736
 oip.push-button onto oip.belt-conveyor~incline: 184 7c599158bdc95157
@@ -279,6 +283,8 @@ oip.rack onto golden.edge-mount-rail: 92 b701e53d067a61d8
 oip.rack onto golden.guard-stand: 80 c01c8b185cb4899d
 oip.rack onto golden.two-mount-sensor: 92 de947669dfa9d689
 oip.rack onto oip.agv: 80 d7fb3a6e37f1610d
+oip.rack onto oip.atro-palletizer: 80 f4fefaa072557fc0
+oip.rack onto oip.atro-robot: 80 1c5079df22b9d1b2
 oip.rack onto oip.barcode-scanner: 92 be6d754b30df9e21
 oip.rack onto oip.belt-conveyor: 16 15c1ccacf53b8ebd
 oip.rack onto oip.belt-conveyor~incline: 16 dc39913c3c8a12c7

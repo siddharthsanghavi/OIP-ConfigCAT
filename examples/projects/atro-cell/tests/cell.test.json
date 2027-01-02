@@ -1,0 +1,10 @@
+{
+  "name": "Both robots carry every box, and eight stand on the pallet",
+  "duration": 85,
+  "checks": [
+    { "eventually": true, "until": 84, "tag": "Finished", "equals": true },
+    { "always": true, "tag": "MoverFault", "equals": false },
+    { "always": true, "tag": "StackerFault", "equals": false },
+    { "at": 85, "tag": "Moved", "equals": 8 }
+  ]
+}

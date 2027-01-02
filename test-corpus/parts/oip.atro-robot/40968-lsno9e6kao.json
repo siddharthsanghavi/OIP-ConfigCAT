@@ -1,0 +1,1461 @@
+{
+  "format": 6,
+  "id": "oip.atro-robot",
+  "name": "ATRO 6-Axis Robot",
+  "params": {
+    "speed": {
+      "type": "number",
+      "default": 90,
+      "min": 1,
+      "max": 360,
+      "step": 1,
+      "label": "Joint speed (°/s)",
+      "group": "Motion",
+      "desc": "Top speed along the joint-space path, in degrees per second (millimetres for a sliding joint). Every joint is driven from one path, so they start and arrive together."
+    },
+    "accel": {
+      "type": "number",
+      "default": 360,
+      "min": 10,
+      "max": 3000,
+      "step": 10,
+      "label": "Joint accel (°/s²)",
+      "group": "Motion",
+      "desc": "How hard the arm ramps to and from the joint speed."
+    },
+    "jointSpeeds": {
+      "type": "numberList",
+      "rows": 1,
+      "columns": [
+        "J1 °",
+        "J2 °",
+        "J3 °",
+        "J4 °",
+        "J5 °",
+        "J6 °"
+      ],
+      "arity": 6,
+      "default": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "label": "Speed per joint (°/s)",
+      "group": "Motion",
+      "desc": "A top speed for each joint, where the arm has joints slower or faster than the rest. 0 leaves a joint at the Joint speed. A move runs as fast as its slowest joint allows."
+    },
+    "jointAccels": {
+      "type": "numberList",
+      "rows": 1,
+      "columns": [
+        "J1 °",
+        "J2 °",
+        "J3 °",
+        "J4 °",
+        "J5 °",
+        "J6 °"
+      ],
+      "arity": 6,
+      "default": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "label": "Accel per joint (°/s²)",
+      "group": "Motion",
+      "desc": "An acceleration for each joint. 0 leaves a joint at the Joint accel."
+    },
+    "blendDeg": {
+      "type": "number",
+      "unit": "°",
+      "default": 10,
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "label": "Corner blend",
+      "group": "Motion",
+      "desc": "How far before a via point the arm starts cutting the corner. The arm caps it at a third of the move."
+    },
+    "waypoints": {
+      "type": "numberList",
+      "columns": [
+        "J1 °",
+        "J2 °",
+        "J3 °",
+        "J4 °",
+        "J5 °",
+        "J6 °"
+      ],
+      "arity": 6,
+      "default": [
+        [
+          -71.6,
+          -15.7,
+          180.1,
+          0,
+          15.8,
+          -0.3
+        ]
+      ],
+      "rowNames": "waypointNames",
+      "label": "Waypoints",
+      "group": "Motion",
+      "desc": "The poses this robot knows, one row of joint positions each. Pose the arm with the viewport gizmo and use Capture Pose to add one."
+    },
+    "waypointNames": {
+      "type": "string",
+      "default": "Home",
+      "hidden": true,
+      "label": "Waypoint names"
+    },
+    "blendWaypoints": {
+      "type": "numberList",
+      "rowsOf": "waypoints",
+      "arity": 1,
+      "default": [],
+      "label": "Pass-through waypoints (robots without jobs)",
+      "group": "Motion",
+      "desc": "For a robot with no jobs: the waypoints the arm only passes through, rounding the corner instead of stopping."
+    },
+    "jobs": {
+      "type": "numberList",
+      "arity": 5,
+      "default": [],
+      "program": {
+        "names": "jobNames",
+        "ops": [
+          {
+            "code": 1,
+            "label": "Move",
+            "desc": "Move the arm to a waypoint. Stop arrives exactly and stands still; Blend rounds the corner and carries on into the next move. Speed is a percent of the joint speed: lower it to come down onto a pick or a place.",
+            "args": [
+              {
+                "kind": "row",
+                "of": "waypoints",
+                "label": "To"
+              },
+              {
+                "kind": "choice",
+                "label": "Corner",
+                "options": [
+                  {
+                    "value": 0,
+                    "label": "Stop"
+                  },
+                  {
+                    "value": 1,
+                    "label": "Blend"
+                  }
+                ]
+              },
+              {
+                "kind": "number",
+                "label": "Speed",
+                "unit": "%",
+                "min": 1,
+                "max": 100,
+                "step": 5,
+                "default": 100
+              }
+            ]
+          },
+          {
+            "code": 2,
+            "label": "Grip",
+            "desc": "Close or open the gripper. The load is held from the step it closes to the step it opens. With Must hold, a closing grip that has nothing in it after a moment is a fault and the job stops there.",
+            "args": [
+              {
+                "kind": "choice",
+                "options": [
+                  {
+                    "value": 1,
+                    "label": "On"
+                  },
+                  {
+                    "value": 0,
+                    "label": "Off"
+                  }
+                ]
+              },
+              {
+                "kind": "choice",
+                "label": "Check",
+                "options": [
+                  {
+                    "value": 0,
+                    "label": "No check"
+                  },
+                  {
+                    "value": 1,
+                    "label": "Must hold"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": 3,
+            "label": "Wait",
+            "desc": "Stand still for a time. The clock stops while the robot is not enabled.",
+            "args": [
+              {
+                "kind": "number",
+                "unit": "s",
+                "min": 0,
+                "step": 0.1,
+                "default": 0.5
+              }
+            ]
+          },
+          {
+            "code": 4,
+            "label": "Wait for",
+            "desc": "Hold here until one of the robot inputs reads on (or off): a part in place, a zone clear. With a limit above 0, waiting longer than that is a fault and the job stops there.",
+            "args": [
+              {
+                "kind": "choice",
+                "options": [
+                  {
+                    "value": 0,
+                    "label": "Input 1",
+                    "param": "in1Tag"
+                  },
+                  {
+                    "value": 1,
+                    "label": "Input 2",
+                    "param": "in2Tag"
+                  },
+                  {
+                    "value": 2,
+                    "label": "Input 3",
+                    "param": "in3Tag"
+                  },
+                  {
+                    "value": 3,
+                    "label": "Input 4",
+                    "param": "in4Tag"
+                  }
+                ]
+              },
+              {
+                "kind": "choice",
+                "options": [
+                  {
+                    "value": 1,
+                    "label": "On"
+                  },
+                  {
+                    "value": 0,
+                    "label": "Off"
+                  }
+                ]
+              },
+              {
+                "kind": "number",
+                "label": "Limit",
+                "unit": "s",
+                "min": 0,
+                "step": 0.5,
+                "default": 0
+              }
+            ]
+          },
+          {
+            "code": 5,
+            "label": "Set",
+            "desc": "Switch one of the robot outputs, to tell the PLC what the job has reached.",
+            "args": [
+              {
+                "kind": "choice",
+                "options": [
+                  {
+                    "value": 0,
+                    "label": "Output 1",
+                    "param": "out1Tag"
+                  },
+                  {
+                    "value": 1,
+                    "label": "Output 2",
+                    "param": "out2Tag"
+                  },
+                  {
+                    "value": 2,
+                    "label": "Output 3",
+                    "param": "out3Tag"
+                  },
+                  {
+                    "value": 3,
+                    "label": "Output 4",
+                    "param": "out4Tag"
+                  }
+                ]
+              },
+              {
+                "kind": "choice",
+                "options": [
+                  {
+                    "value": 1,
+                    "label": "On"
+                  },
+                  {
+                    "value": 0,
+                    "label": "Off"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "label": "Jobs",
+      "desc": "The robot's own programs. The PLC runs one by number (the command tag) and the robot does the whole thing: moves, grip, waits, and the signals it sends back."
+    },
+    "jobNames": {
+      "type": "string",
+      "default": "",
+      "hidden": true,
+      "label": "Job names"
+    },
+    "pose": {
+      "type": "numberList",
+      "rows": 1,
+      "columns": [
+        "J1 °",
+        "J2 °",
+        "J3 °",
+        "J4 °",
+        "J5 °",
+        "J6 °"
+      ],
+      "arity": 6,
+      "default": [
+        [
+          -71.6,
+          -15.7,
+          180.1,
+          0,
+          15.8,
+          -0.3
+        ]
+      ],
+      "label": "Idle pose",
+      "group": "Start state",
+      "desc": "The pose the robot rests in until its first command."
+    },
+    "commandTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Command tag (job number)",
+      "group": "Comms",
+      "desc": "Which job to run: 1 is the first job. With no tag here, Execute runs job 1. A robot with no jobs takes a waypoint row here instead (0 is the first). Set it before pulsing Execute."
+    },
+    "executeTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Execute tag (rising edge runs it)",
+      "group": "Comms",
+      "desc": "Pulse this false to true to start the job. Holding it true does not repeat it."
+    },
+    "doneTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Done tag (the last job has ended)",
+      "group": "Comms",
+      "desc": "True once a job or a move has ended, until the robot takes the next Execute. False before the first one and while the robot is in fault. To hold a start until the robot can take it, read Ready."
+    },
+    "readyTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Ready tag",
+      "group": "Comms/Status",
+      "desc": "True while the robot would take an Execute now: enabled, idle and not in fault."
+    },
+    "busyTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Busy tag",
+      "group": "Comms/Status",
+      "desc": "True from the Execute the robot takes until its job or move is over."
+    },
+    "homeTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "At home tag",
+      "group": "Comms/Status",
+      "desc": "True while the arm stands still at its first waypoint."
+    },
+    "faultTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Fault tag",
+      "group": "Comms/Status",
+      "desc": "True once a step of a job has failed: a Move whose waypoint is gone, a Wait for past its limit, a Grip set to Must hold that closed on nothing. The job stops at that step, Done and Ready read false, and Execute is ignored until Reset."
+    },
+    "resetTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Reset tag (rising edge clears a fault)",
+      "group": "Comms/Status",
+      "desc": "Pulse this false to true to clear a fault. The robot stays where it stopped, so run a job that takes it home. With no tag here, the next Execute clears the fault and starts."
+    },
+    "enableTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Enable tag",
+      "group": "Comms",
+      "desc": "The robot moves only while this is true: drop it and the arm brakes to a stop and the job holds. Until a program drives it the robot is always enabled.",
+      "onlyWhenDriven": true
+    },
+    "gripperTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Grip tag",
+      "group": "Comms",
+      "desc": "For a robot with no jobs: close the gripper while this is true. A robot with jobs grips with its Grip steps."
+    },
+    "in1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Input 1 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job can wait on (a Wait for step)."
+    },
+    "out1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Output 1 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job switches (a Set step)."
+    },
+    "in2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Input 2 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job can wait on (a Wait for step)."
+    },
+    "out2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Output 2 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job switches (a Set step)."
+    },
+    "in3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Input 3 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job can wait on (a Wait for step)."
+    },
+    "out3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Output 3 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job switches (a Set step)."
+    },
+    "in4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Input 4 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job can wait on (a Wait for step)."
+    },
+    "out4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Output 4 tag",
+      "group": "Comms/Robot signals",
+      "desc": "A signal a job switches (a Set step)."
+    },
+    "tool": {
+      "type": "enum",
+      "default": "vacuum",
+      "label": "Tool",
+      "group": "Tool",
+      "desc": "What the robot carries on its flange: a vacuum plate that lifts what is under it, or a clamp gripper whose two paddles close on the sides of a load. Both pick a load of the tool size below.",
+      "options": [
+        {
+          "value": "vacuum",
+          "label": "Vacuum plate"
+        },
+        {
+          "value": "gripper",
+          "label": "Clamp gripper"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    "toolSizeX": {
+      "type": "number",
+      "default": 0.16,
+      "min": 0.1,
+      "max": 3,
+      "step": 0.01,
+      "label": "Tool size X (m)",
+      "group": "Tool",
+      "desc": "Length of the vacuum plate, or the width of the load the clamp closes on. Size it to the product you pick: it is also the grab reach."
+    },
+    "toolSizeZ": {
+      "type": "number",
+      "default": 0.16,
+      "min": 0.1,
+      "max": 3,
+      "step": 0.01,
+      "label": "Tool size Z (m)",
+      "group": "Tool",
+      "desc": "Width of the vacuum plate, or how deep the clamp paddles are."
+    },
+    "cupPitchX": {
+      "type": "number",
+      "default": 0.08,
+      "min": 0.01,
+      "max": 0.5,
+      "step": 0.005,
+      "label": "Cup pitch X (m)",
+      "group": "Tool",
+      "desc": "Centre-to-centre spacing of the suction cups along the plate length."
+    },
+    "cupPitchZ": {
+      "type": "number",
+      "default": 0.08,
+      "min": 0.01,
+      "max": 0.5,
+      "step": 0.005,
+      "label": "Cup pitch Z (m)",
+      "group": "Tool",
+      "desc": "Centre-to-centre spacing of the suction cups across the plate width."
+    },
+    "cupMarginX": {
+      "type": "number",
+      "default": 0.03,
+      "min": 0,
+      "max": 0.5,
+      "step": 0.005,
+      "label": "Cup margin X (m)",
+      "group": "Tool",
+      "desc": "Inset from each end of the plate before the first cup."
+    },
+    "cupMarginZ": {
+      "type": "number",
+      "default": 0.03,
+      "min": 0,
+      "max": 0.5,
+      "step": 0.005,
+      "label": "Cup margin Z (m)",
+      "group": "Tool",
+      "desc": "Inset from each side of the plate before the first cup."
+    },
+    "cupsEnabled": {
+      "type": "boolean",
+      "default": true,
+      "label": "Suction cups",
+      "group": "Tool",
+      "desc": "Draw the cup grid under the plate. Appearance only."
+    },
+    "modules": {
+      "type": "string",
+      "default": "rm3392 rm1332 rl1310:400:180 rm1222 rm1221::90 rl2200:250 rm111 rm111::90 rs1194",
+      "hidden": true,
+      "label": "Modules"
+    }
+  },
+  "behavior": "// Written from the module list in src/core/hardware/packs/atro.ts: change that, then run\n// `npx vitest run src/sim/atroRobot.test.ts --update` and `npm run parts:record`.\n//\n// ATRO 6-Axis Robot - a robot. The controller is the app's: it runs the jobs and waypoints set in the Inspector, takes the\n// PLC's job number and Execute, and moves the arm. This script declares the robot and the settings it reads.\nconst PIECES = [\n  {\"link\":\"module1\",\"kind\":\"turnBase\",\"r\":0.066,\"a\":0.166,\"b\":0,\"near\":false},\n  {\"link\":\"module2\",\"kind\":\"motor\",\"r\":0.066,\"a\":0.1122,\"b\":0.1122,\"near\":false},\n  {\"link\":\"module3\",\"kind\":\"angle\",\"r\":0.066,\"a\":0.099,\"b\":0.4,\"near\":false},\n  {\"link\":\"module4\",\"kind\":\"motor\",\"r\":0.054,\"a\":0.0918,\"b\":0.0918,\"near\":false},\n  {\"link\":\"module5\",\"kind\":\"motor\",\"r\":0.054,\"a\":0.0918,\"b\":0.0918,\"near\":false},\n  {\"link\":\"module6\",\"kind\":\"straight\",\"r\":0.054,\"a\":0.25,\"b\":0,\"near\":false},\n  {\"link\":\"module7\",\"kind\":\"motor\",\"r\":0.044,\"a\":0.0748,\"b\":0.0748,\"near\":false},\n  {\"link\":\"module8\",\"kind\":\"motor\",\"r\":0.044,\"a\":0.0748,\"b\":0.0748,\"near\":false},\n  {\"link\":\"module9\",\"kind\":\"flange\",\"r\":0.044,\"a\":0.03,\"b\":0,\"near\":false},\n]\n\n// a turned piece along +Y from y0 to y1, its edges eased, and the same laid along +X at height y\nconst turned = (g, r, y0, y1, e = 0.004) => g.lathe([[0, y0], [r - e, y0], [r, y0 + e], [r, y1 - e], [r - e, y1], [0, y1]], { segments: 40 })\nconst laid = (g, desc, y) => g.transform(desc, { rotate: [0, 0, -Math.SQRT1_2, Math.SQRT1_2], translate: [0, y, 0] })\nconst circle = (r) => Array.from({ length: 32 }, (_, i) => [r * Math.cos((i * Math.PI) / 16), r * Math.sin((i * Math.PI) / 16)])\nconst bolts = (g, n, at, r, y0, y1) => Array.from({ length: n }, (_, i) => g.lathe([[0, y0], [r, y0], [r, y1], [0, y1]], { segments: 6, smooth: false, center: [at * Math.cos((2 * Math.PI * (i + 0.5)) / n), 0, at * Math.sin((2 * Math.PI * (i + 0.5)) / n)] }))\nconst COLLAR = 0.014 // the clamping ring at a face\nconst LIGHT = 0.006 // the status light round a joint\n\nfunction drawModule(g, p) {\n  const { kind, r, a, b, near } = p\n  const shell = []\n  const metal = []\n  const dark = []\n  const ring = []\n  if (kind === 'base' || kind === 'turnBase') {\n    metal.push(turned(g, r * 1.55, 0, 0.018))\n    dark.push(...bolts(g, 8, r * 1.33, 0.006, 0.018, 0.025))\n    shell.push(g.lathe([[0, 0.018], [r * 1.16, 0.018], [r * 1.08, 0.04], [r, a * 0.6], [r, a - COLLAR], [0, a - COLLAR]], { segments: 40 }))\n    // the plug for supply and data\n    dark.push(g.bevelBox([0.03, 0.04, 0.05], [-r * 1.1 - 0.008, 0.045, 0], 0.004))\n    metal.push(turned(g, r * 0.96, a - COLLAR, a, 0.002))\n    if (kind === 'turnBase') ring.push(turned(g, r * 1.015, a - COLLAR - LIGHT, a - COLLAR, 0.001))\n  } else if (kind === 'motor') {\n    // the housing lies along the joint's axis, the joint at its far end, and a neck runs from the other face to it\n    const [housing, neck] = near ? [a, b] : [b, a]\n    const onHousing = near\n      ? (d) => g.transform(d, { rotate: [0, 0, 1, 0], translate: [0, a, 0] })\n      : (d) => laid(g, d, a)\n    const onNeck = near ? (d) => g.transform(d, { rotate: [0, 0, Math.SQRT1_2, Math.SQRT1_2], translate: [b, a, 0] }) : (d) => d\n    const light = housing - COLLAR - LIGHT\n    shell.push(onHousing(turned(g, r * 1.04, -r * 0.9, light, 0.006)), onNeck(turned(g, r * 0.94, COLLAR, neck, 0.002)))\n    dark.push(onHousing(g.lathe([[0, -r * 1.12], [r * 0.7, -r * 1.12], [r * 0.98, -r * 0.98], [r * 0.98, -r * 0.9], [0, -r * 0.9]], { segments: 40 })))\n    ring.push(onHousing(turned(g, r * 1.055, light, light + LIGHT, 0.001)))\n    metal.push(onHousing(turned(g, r * 0.96, light + LIGHT, housing, 0.002)), onNeck(turned(g, r, 0, COLLAR, 0.002)))\n  } else if (kind === 'angle') {\n    metal.push(turned(g, r, 0, COLLAR, 0.002), laid(g, turned(g, r, b - COLLAR, b, 0.002), a))\n    shell.push(g.sweep(circle(r * 0.9), g.fillet([[0, COLLAR / 2, 0], [0, a, 0], [b - COLLAR / 2, a, 0]], Math.min(a, b) * 0.85, 10), { caps: true, frame: 'transport' }))\n  } else if (kind === 'straight') {\n    metal.push(turned(g, r, 0, COLLAR, 0.002), turned(g, r, a - COLLAR, a, 0.002))\n    shell.push(turned(g, r * 0.9, COLLAR, a - COLLAR, 0.002))\n  } else {\n    metal.push(turned(g, r, 0, a, 0.002))\n    dark.push(...bolts(g, 4, r * 0.62, 0.003, a, a + 0.002))\n  }\n  const out = []\n  const put = (list, material) => { if (list.length) out.push({ desc: g.merge(...list), material, link: p.link }) }\n  put(shell, 'armShell')\n  put(metal, 'armMetal')\n  put(dark, 'armDark')\n  put(ring, 'armRing')\n  return out\n}\n\ndefinePart({\n  joints: [\"j1\",\"j2\",\"j3\",\"j4\",\"j5\",\"j6\",\"toolGrip\"],\n  grippers: [\"gripper\"],\n  lamps: [\"vacuumLamp\"],\n  robot: {\"joints\":[\"j1\",\"j2\",\"j3\",\"j4\",\"j5\",\"j6\"],\"gripper\":\"gripper\",\"lamp\":\"vacuumLamp\",\"tool\":\"toolMount\",\"gripJoint\":{\"name\":\"toolGrip\",\"open\":0.05,\"closed\":-0.05}},\n  params: {\n    \"speed\": {\n      \"type\": \"number\",\n      \"default\": 90,\n      \"min\": 1,\n      \"max\": 360,\n      \"step\": 1,\n      \"label\": \"Joint speed (°/s)\",\n      \"group\": \"Motion\",\n      \"desc\": \"Top speed along the joint-space path, in degrees per second (millimetres for a sliding joint). Every joint is driven from one path, so they start and arrive together.\"\n    },\n    \"accel\": {\n      \"type\": \"number\",\n      \"default\": 360,\n      \"min\": 10,\n      \"max\": 3000,\n      \"step\": 10,\n      \"label\": \"Joint accel (°/s²)\",\n      \"group\": \"Motion\",\n      \"desc\": \"How hard the arm ramps to and from the joint speed.\"\n    },\n    \"jointSpeeds\": {\n      \"type\": \"numberList\",\n      \"rows\": 1,\n      \"columns\": [\n        \"J1 °\",\n        \"J2 °\",\n        \"J3 °\",\n        \"J4 °\",\n        \"J5 °\",\n        \"J6 °\"\n      ],\n      \"arity\": 6,\n      \"default\": [\n        [\n          0,\n          0,\n          0,\n          0,\n          0,\n          0\n        ]\n      ],\n      \"label\": \"Speed per joint (°/s)\",\n      \"group\": \"Motion\",\n      \"desc\": \"A top speed for each joint, where the arm has joints slower or faster than the rest. 0 leaves a joint at the Joint speed. A move runs as fast as its slowest joint allows.\"\n    },\n    \"jointAccels\": {\n      \"type\": \"numberList\",\n      \"rows\": 1,\n      \"columns\": [\n        \"J1 °\",\n        \"J2 °\",\n        \"J3 °\",\n        \"J4 °\",\n        \"J5 °\",\n        \"J6 °\"\n      ],\n      \"arity\": 6,\n      \"default\": [\n        [\n          0,\n          0,\n          0,\n          0,\n          0,\n          0\n        ]\n      ],\n      \"label\": \"Accel per joint (°/s²)\",\n      \"group\": \"Motion\",\n      \"desc\": \"An acceleration for each joint. 0 leaves a joint at the Joint accel.\"\n    },\n    \"blendDeg\": {\n      \"type\": \"number\",\n      \"unit\": \"°\",\n      \"default\": 10,\n      \"min\": 0,\n      \"max\": 60,\n      \"step\": 1,\n      \"label\": \"Corner blend\",\n      \"group\": \"Motion\",\n      \"desc\": \"How far before a via point the arm starts cutting the corner. The arm caps it at a third of the move.\"\n    },\n    \"waypoints\": {\n      \"type\": \"numberList\",\n      \"columns\": [\n        \"J1 °\",\n        \"J2 °\",\n        \"J3 °\",\n        \"J4 °\",\n        \"J5 °\",\n        \"J6 °\"\n      ],\n      \"arity\": 6,\n      \"default\": [\n        [\n          -71.6,\n          -15.7,\n          180.1,\n          0,\n          15.8,\n          -0.3\n        ]\n      ],\n      \"rowNames\": \"waypointNames\",\n      \"label\": \"Waypoints\",\n      \"group\": \"Motion\",\n      \"desc\": \"The poses this robot knows, one row of joint positions each. Pose the arm with the viewport gizmo and use Capture Pose to add one.\"\n    },\n    \"waypointNames\": {\n      \"type\": \"string\",\n      \"default\": \"Home\",\n      \"hidden\": true,\n      \"label\": \"Waypoint names\"\n    },\n    \"blendWaypoints\": {\n      \"type\": \"numberList\",\n      \"rowsOf\": \"waypoints\",\n      \"arity\": 1,\n      \"default\": [],\n      \"label\": \"Pass-through waypoints (robots without jobs)\",\n      \"group\": \"Motion\",\n      \"desc\": \"For a robot with no jobs: the waypoints the arm only passes through, rounding the corner instead of stopping.\"\n    },\n    \"jobs\": {\n      \"type\": \"numberList\",\n      \"arity\": 5,\n      \"default\": [],\n      \"program\": {\n        \"names\": \"jobNames\",\n        \"ops\": [\n          {\n            \"code\": 1,\n            \"label\": \"Move\",\n            \"desc\": \"Move the arm to a waypoint. Stop arrives exactly and stands still; Blend rounds the corner and carries on into the next move. Speed is a percent of the joint speed: lower it to come down onto a pick or a place.\",\n            \"args\": [\n              {\n                \"kind\": \"row\",\n                \"of\": \"waypoints\",\n                \"label\": \"To\"\n              },\n              {\n                \"kind\": \"choice\",\n                \"label\": \"Corner\",\n                \"options\": [\n                  {\n                    \"value\": 0,\n                    \"label\": \"Stop\"\n                  },\n                  {\n                    \"value\": 1,\n                    \"label\": \"Blend\"\n                  }\n                ]\n              },\n              {\n                \"kind\": \"number\",\n                \"label\": \"Speed\",\n                \"unit\": \"%\",\n                \"min\": 1,\n                \"max\": 100,\n                \"step\": 5,\n                \"default\": 100\n              }\n            ]\n          },\n          {\n            \"code\": 2,\n            \"label\": \"Grip\",\n            \"desc\": \"Close or open the gripper. The load is held from the step it closes to the step it opens. With Must hold, a closing grip that has nothing in it after a moment is a fault and the job stops there.\",\n            \"args\": [\n              {\n                \"kind\": \"choice\",\n                \"options\": [\n                  {\n                    \"value\": 1,\n                    \"label\": \"On\"\n                  },\n                  {\n                    \"value\": 0,\n                    \"label\": \"Off\"\n                  }\n                ]\n              },\n              {\n                \"kind\": \"choice\",\n                \"label\": \"Check\",\n                \"options\": [\n                  {\n                    \"value\": 0,\n                    \"label\": \"No check\"\n                  },\n                  {\n                    \"value\": 1,\n                    \"label\": \"Must hold\"\n                  }\n                ]\n              }\n            ]\n          },\n          {\n            \"code\": 3,\n            \"label\": \"Wait\",\n            \"desc\": \"Stand still for a time. The clock stops while the robot is not enabled.\",\n            \"args\": [\n              {\n                \"kind\": \"number\",\n                \"unit\": \"s\",\n                \"min\": 0,\n                \"step\": 0.1,\n                \"default\": 0.5\n              }\n            ]\n          },\n          {\n            \"code\": 4,\n            \"label\": \"Wait for\",\n            \"desc\": \"Hold here until one of the robot inputs reads on (or off): a part in place, a zone clear. With a limit above 0, waiting longer than that is a fault and the job stops there.\",\n            \"args\": [\n              {\n                \"kind\": \"choice\",\n                \"options\": [\n                  {\n                    \"value\": 0,\n                    \"label\": \"Input 1\",\n                    \"param\": \"in1Tag\"\n                  },\n                  {\n                    \"value\": 1,\n                    \"label\": \"Input 2\",\n                    \"param\": \"in2Tag\"\n                  },\n                  {\n                    \"value\": 2,\n                    \"label\": \"Input 3\",\n                    \"param\": \"in3Tag\"\n                  },\n                  {\n                    \"value\": 3,\n                    \"label\": \"Input 4\",\n                    \"param\": \"in4Tag\"\n                  }\n                ]\n              },\n              {\n                \"kind\": \"choice\",\n                \"options\": [\n                  {\n                    \"value\": 1,\n                    \"label\": \"On\"\n                  },\n                  {\n                    \"value\": 0,\n                    \"label\": \"Off\"\n                  }\n                ]\n              },\n              {\n                \"kind\": \"number\",\n                \"label\": \"Limit\",\n                \"unit\": \"s\",\n                \"min\": 0,\n                \"step\": 0.5,\n                \"default\": 0\n              }\n            ]\n          },\n          {\n            \"code\": 5,\n            \"label\": \"Set\",\n            \"desc\": \"Switch one of the robot outputs, to tell the PLC what the job has reached.\",\n            \"args\": [\n              {\n                \"kind\": \"choice\",\n                \"options\": [\n                  {\n                    \"value\": 0,\n                    \"label\": \"Output 1\",\n                    \"param\": \"out1Tag\"\n                  },\n                  {\n                    \"value\": 1,\n                    \"label\": \"Output 2\",\n                    \"param\": \"out2Tag\"\n                  },\n                  {\n                    \"value\": 2,\n                    \"label\": \"Output 3\",\n                    \"param\": \"out3Tag\"\n                  },\n                  {\n                    \"value\": 3,\n                    \"label\": \"Output 4\",\n                    \"param\": \"out4Tag\"\n                  }\n                ]\n              },\n              {\n                \"kind\": \"choice\",\n                \"options\": [\n                  {\n                    \"value\": 1,\n                    \"label\": \"On\"\n                  },\n                  {\n                    \"value\": 0,\n                    \"label\": \"Off\"\n                  }\n                ]\n              }\n            ]\n          }\n        ]\n      },\n      \"label\": \"Jobs\",\n      \"desc\": \"The robot's own programs. The PLC runs one by number (the command tag) and the robot does the whole thing: moves, grip, waits, and the signals it sends back.\"\n    },\n    \"jobNames\": {\n      \"type\": \"string\",\n      \"default\": \"\",\n      \"hidden\": true,\n      \"label\": \"Job names\"\n    },\n    \"pose\": {\n      \"type\": \"numberList\",\n      \"rows\": 1,\n      \"columns\": [\n        \"J1 °\",\n        \"J2 °\",\n        \"J3 °\",\n        \"J4 °\",\n        \"J5 °\",\n        \"J6 °\"\n      ],\n      \"arity\": 6,\n      \"default\": [\n        [\n          -71.6,\n          -15.7,\n          180.1,\n          0,\n          15.8,\n          -0.3\n        ]\n      ],\n      \"label\": \"Idle pose\",\n      \"group\": \"Start state\",\n      \"desc\": \"The pose the robot rests in until its first command.\"\n    },\n    \"commandTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"INT\",\n      \"default\": \"\",\n      \"label\": \"Command tag (job number)\",\n      \"group\": \"Comms\",\n      \"desc\": \"Which job to run: 1 is the first job. With no tag here, Execute runs job 1. A robot with no jobs takes a waypoint row here instead (0 is the first). Set it before pulsing Execute.\"\n    },\n    \"executeTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Execute tag (rising edge runs it)\",\n      \"group\": \"Comms\",\n      \"desc\": \"Pulse this false to true to start the job. Holding it true does not repeat it.\"\n    },\n    \"doneTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Done tag (the last job has ended)\",\n      \"group\": \"Comms\",\n      \"desc\": \"True once a job or a move has ended, until the robot takes the next Execute. False before the first one and while the robot is in fault. To hold a start until the robot can take it, read Ready.\"\n    },\n    \"readyTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Ready tag\",\n      \"group\": \"Comms/Status\",\n      \"desc\": \"True while the robot would take an Execute now: enabled, idle and not in fault.\"\n    },\n    \"busyTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Busy tag\",\n      \"group\": \"Comms/Status\",\n      \"desc\": \"True from the Execute the robot takes until its job or move is over.\"\n    },\n    \"homeTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"At home tag\",\n      \"group\": \"Comms/Status\",\n      \"desc\": \"True while the arm stands still at its first waypoint.\"\n    },\n    \"faultTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Fault tag\",\n      \"group\": \"Comms/Status\",\n      \"desc\": \"True once a step of a job has failed: a Move whose waypoint is gone, a Wait for past its limit, a Grip set to Must hold that closed on nothing. The job stops at that step, Done and Ready read false, and Execute is ignored until Reset.\"\n    },\n    \"resetTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Reset tag (rising edge clears a fault)\",\n      \"group\": \"Comms/Status\",\n      \"desc\": \"Pulse this false to true to clear a fault. The robot stays where it stopped, so run a job that takes it home. With no tag here, the next Execute clears the fault and starts.\"\n    },\n    \"enableTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Enable tag\",\n      \"group\": \"Comms\",\n      \"desc\": \"The robot moves only while this is true: drop it and the arm brakes to a stop and the job holds. Until a program drives it the robot is always enabled.\",\n      \"onlyWhenDriven\": true\n    },\n    \"gripperTag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Grip tag\",\n      \"group\": \"Comms\",\n      \"desc\": \"For a robot with no jobs: close the gripper while this is true. A robot with jobs grips with its Grip steps.\"\n    },\n    \"in1Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Input 1 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job can wait on (a Wait for step).\"\n    },\n    \"out1Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Output 1 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job switches (a Set step).\"\n    },\n    \"in2Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Input 2 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job can wait on (a Wait for step).\"\n    },\n    \"out2Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Output 2 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job switches (a Set step).\"\n    },\n    \"in3Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Input 3 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job can wait on (a Wait for step).\"\n    },\n    \"out3Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Output 3 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job switches (a Set step).\"\n    },\n    \"in4Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"in\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Input 4 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job can wait on (a Wait for step).\"\n    },\n    \"out4Tag\": {\n      \"type\": \"tag\",\n      \"dir\": \"out\",\n      \"stType\": \"BOOL\",\n      \"default\": \"\",\n      \"label\": \"Output 4 tag\",\n      \"group\": \"Comms/Robot signals\",\n      \"desc\": \"A signal a job switches (a Set step).\"\n    },\n    \"tool\": {\n      \"type\": \"enum\",\n      \"default\": \"vacuum\",\n      \"label\": \"Tool\",\n      \"group\": \"Tool\",\n      \"desc\": \"What the robot carries on its flange: a vacuum plate that lifts what is under it, or a clamp gripper whose two paddles close on the sides of a load. Both pick a load of the tool size below.\",\n      \"options\": [\n        {\n          \"value\": \"vacuum\",\n          \"label\": \"Vacuum plate\"\n        },\n        {\n          \"value\": \"gripper\",\n          \"label\": \"Clamp gripper\"\n        },\n        {\n          \"value\": \"none\",\n          \"label\": \"None\"\n        }\n      ]\n    },\n    \"toolSizeX\": {\n      \"type\": \"number\",\n      \"default\": 0.16,\n      \"min\": 0.1,\n      \"max\": 3,\n      \"step\": 0.01,\n      \"label\": \"Tool size X (m)\",\n      \"group\": \"Tool\",\n      \"desc\": \"Length of the vacuum plate, or the width of the load the clamp closes on. Size it to the product you pick: it is also the grab reach.\"\n    },\n    \"toolSizeZ\": {\n      \"type\": \"number\",\n      \"default\": 0.16,\n      \"min\": 0.1,\n      \"max\": 3,\n      \"step\": 0.01,\n      \"label\": \"Tool size Z (m)\",\n      \"group\": \"Tool\",\n      \"desc\": \"Width of the vacuum plate, or how deep the clamp paddles are.\"\n    },\n    \"cupPitchX\": {\n      \"type\": \"number\",\n      \"default\": 0.08,\n      \"min\": 0.01,\n      \"max\": 0.5,\n      \"step\": 0.005,\n      \"label\": \"Cup pitch X (m)\",\n      \"group\": \"Tool\",\n      \"desc\": \"Centre-to-centre spacing of the suction cups along the plate length.\"\n    },\n    \"cupPitchZ\": {\n      \"type\": \"number\",\n      \"default\": 0.08,\n      \"min\": 0.01,\n      \"max\": 0.5,\n      \"step\": 0.005,\n      \"label\": \"Cup pitch Z (m)\",\n      \"group\": \"Tool\",\n      \"desc\": \"Centre-to-centre spacing of the suction cups across the plate width.\"\n    },\n    \"cupMarginX\": {\n      \"type\": \"number\",\n      \"default\": 0.03,\n      \"min\": 0,\n      \"max\": 0.5,\n      \"step\": 0.005,\n      \"label\": \"Cup margin X (m)\",\n      \"group\": \"Tool\",\n      \"desc\": \"Inset from each end of the plate before the first cup.\"\n    },\n    \"cupMarginZ\": {\n      \"type\": \"number\",\n      \"default\": 0.03,\n      \"min\": 0,\n      \"max\": 0.5,\n      \"step\": 0.005,\n      \"label\": \"Cup margin Z (m)\",\n      \"group\": \"Tool\",\n      \"desc\": \"Inset from each side of the plate before the first cup.\"\n    },\n    \"cupsEnabled\": {\n      \"type\": \"boolean\",\n      \"default\": true,\n      \"label\": \"Suction cups\",\n      \"group\": \"Tool\",\n      \"desc\": \"Draw the cup grid under the plate. Appearance only.\"\n    },\n    \"modules\": {\n      \"type\": \"string\",\n      \"default\": \"rm3392 rm1332 rl1310:400:180 rm1222 rm1221::90 rl2200:250 rm111 rm111::90 rs1194\",\n      \"hidden\": true,\n      \"label\": \"Modules\"\n    }\n  },\n  geometry(g) {\n    return PIECES.flatMap((p) => drawModule(g, p))\n  },\n  step(ctx) {\n    ctx.robot.step()\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "module1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "module1Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.083,
+          0
+        ],
+        "parent": "module1",
+        "collision": {
+          "box": [
+            0.132,
+            0.166,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "axis1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.166,
+          0
+        ],
+        "parent": "module1"
+      },
+      {
+        "name": "module2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis1"
+      },
+      {
+        "name": "module2Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0561,
+          0
+        ],
+        "parent": "module2",
+        "collision": {
+          "box": [
+            0.132,
+            0.1122,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "module2Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0231,
+          0.1122,
+          0
+        ],
+        "parent": "module2",
+        "collision": {
+          "box": [
+            0.1782,
+            0.132,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "axis2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.1122,
+          0.1122,
+          0
+        ],
+        "parent": "module2",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis2",
+        "quat": [
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "module3Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0495,
+          0
+        ],
+        "parent": "module3",
+        "collision": {
+          "box": [
+            0.132,
+            0.099,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "module3Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.167,
+          0.099,
+          0
+        ],
+        "parent": "module3",
+        "collision": {
+          "box": [
+            0.466,
+            0.132,
+            0.132
+          ]
+        }
+      },
+      {
+        "name": "module3End",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.4,
+          0.099,
+          0
+        ],
+        "parent": "module3",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "module3End"
+      },
+      {
+        "name": "module4Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0459,
+          0
+        ],
+        "parent": "module4",
+        "collision": {
+          "box": [
+            0.108,
+            0.0918,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "module4Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0189,
+          0.0918,
+          0
+        ],
+        "parent": "module4",
+        "collision": {
+          "box": [
+            0.1458,
+            0.108,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "axis3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0918,
+          0.0918,
+          0
+        ],
+        "parent": "module4",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis3",
+        "quat": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ]
+      },
+      {
+        "name": "module5Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0459,
+          0
+        ],
+        "parent": "module5",
+        "collision": {
+          "box": [
+            0.108,
+            0.0918,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "module5Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0189,
+          0.0918,
+          0
+        ],
+        "parent": "module5",
+        "collision": {
+          "box": [
+            0.1458,
+            0.108,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "axis4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0918,
+          0.0918,
+          0
+        ],
+        "parent": "module5",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis4"
+      },
+      {
+        "name": "module6Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.125,
+          0
+        ],
+        "parent": "module6",
+        "collision": {
+          "box": [
+            0.108,
+            0.25,
+            0.108
+          ]
+        }
+      },
+      {
+        "name": "module6End",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.25,
+          0
+        ],
+        "parent": "module6"
+      },
+      {
+        "name": "module7",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "module6End"
+      },
+      {
+        "name": "module7Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0374,
+          0
+        ],
+        "parent": "module7",
+        "collision": {
+          "box": [
+            0.088,
+            0.0748,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "module7Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0154,
+          0.0748,
+          0
+        ],
+        "parent": "module7",
+        "collision": {
+          "box": [
+            0.1188,
+            0.088,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "axis5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0748,
+          0.0748,
+          0
+        ],
+        "parent": "module7",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module8",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis5",
+        "quat": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ]
+      },
+      {
+        "name": "module8Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.0374,
+          0
+        ],
+        "parent": "module8",
+        "collision": {
+          "box": [
+            0.088,
+            0.0748,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "module8Leg",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0154,
+          0.0748,
+          0
+        ],
+        "parent": "module8",
+        "collision": {
+          "box": [
+            0.1188,
+            0.088,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "axis6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.0748,
+          0.0748,
+          0
+        ],
+        "parent": "module8",
+        "quat": [
+          0,
+          0,
+          -0.707107,
+          0.707107
+        ]
+      },
+      {
+        "name": "module9",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "axis6"
+      },
+      {
+        "name": "module9Body",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.015,
+          0
+        ],
+        "parent": "module9",
+        "collision": {
+          "box": [
+            0.088,
+            0.03,
+            0.088
+          ]
+        }
+      },
+      {
+        "name": "flange",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.03,
+          0
+        ],
+        "parent": "module9"
+      },
+      {
+        "name": "toolMount",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "flange",
+        "quat": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "gripper",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          -0.156672,
+          0
+        ],
+        "parent": "toolMount",
+        "grip": {
+          "zone": {
+            "size": [
+              0.16,
+              0.2,
+              0.16
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "toolSizeX"
+              },
+              {
+                "axis": 2,
+                "param": "toolSizeZ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "fingerA",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "toolMount"
+      },
+      {
+        "name": "fingerB",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "parent": "toolMount"
+      }
+    ],
+    "joints": [
+      {
+        "name": "j1",
+        "link": "axis1",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j2",
+        "link": "axis2",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j3",
+        "link": "axis3",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j4",
+        "link": "axis4",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j5",
+        "link": "axis5",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "j6",
+        "link": "axis6",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -6.283185,
+        "max": 6.283185
+      },
+      {
+        "name": "toolGrip",
+        "link": "fingerA",
+        "type": "prismatic",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -0.05,
+        "max": 0.05,
+        "cosmetic": true
+      },
+      {
+        "name": "toolGrip2",
+        "link": "fingerB",
+        "type": "prismatic",
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "min": -0.05,
+        "max": 0.05,
+        "mimic": {
+          "joint": "toolGrip"
+        }
+      }
+    ],
+    "posable": true,
+    "bounds": {
+      "length": 1.21,
+      "width": 0.53,
+      "top": 0.81
+    }
+  },
+  "category": "Equipment",
+  "materials": [
+    {
+      "id": "armShell",
+      "color": [
+        0.72,
+        0.73,
+        0.74
+      ],
+      "metalness": 0.1,
+      "roughness": 0.42
+    },
+    {
+      "id": "armMetal",
+      "color": [
+        0.4,
+        0.41,
+        0.43
+      ],
+      "metalness": 0.85,
+      "roughness": 0.38
+    },
+    {
+      "id": "armDark",
+      "color": [
+        0.025,
+        0.026,
+        0.028
+      ],
+      "metalness": 0.1,
+      "roughness": 0.55
+    },
+    {
+      "id": "armRing",
+      "color": [
+        0.02,
+        0.35,
+        0.09
+      ],
+      "metalness": 0,
+      "roughness": 0.35
+    },
+    {
+      "id": "eoatPaint",
+      "color": [
+        0.639,
+        0.116,
+        0.0066
+      ],
+      "metalness": 0,
+      "roughness": 0.55
+    },
+    {
+      "id": "eoatRail",
+      "color": [
+        0.04,
+        0.04,
+        0.045
+      ],
+      "metalness": 0.7,
+      "roughness": 0.35
+    },
+    {
+      "id": "eoatSteel",
+      "color": [
+        0.18,
+        0.18,
+        0.19
+      ],
+      "metalness": 0.85,
+      "roughness": 0.45
+    },
+    {
+      "id": "eoatCup",
+      "color": [
+        0.024,
+        0.104,
+        0.4
+      ],
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    {
+      "id": "eoatPlastic",
+      "color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "eoatLens",
+      "color": [
+        0.03,
+        0.06,
+        0.03
+      ],
+      "metalness": 0,
+      "roughness": 0.25
+    }
+  ],
+  "sdk": {
+    "level": 34,
+    "of": "v2:30358:1cfwts19t4i"
+  }
+}

@@ -72,6 +72,10 @@ const GATES = [
     why: 'the layout check must stay REACHABLE: `npm run check-layout` needs a repo checkout, so this dialog is the only way the one seam that catches bad placement gets in front of the person who owns the project',
   },
   {
+    script: 'verify-module-robot.mjs',
+    why: 'a robot put together from modules: the window refuses a list that is not an arm, adds the robot to the project, and Change modules swaps the part in place',
+  },
+  {
     script: 'verify-building-visibility.mjs',
     why: "building Floor/Walls/Roof params change pixels - the retained layers (bundle, sub-pass cache) bake visibility",
   },

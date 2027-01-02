@@ -28,7 +28,7 @@ export const NAMES = [
   /EtherCAT/i,
   /\bCoE\b|\bFSoE\b/,
   // vendors, their products and the protocols only they speak
-  /Beckhoff|TwinCAT|TcAdsDll|XPlanar|\bXTS\b/i,
+  /Beckhoff|TwinCAT|TcAdsDll|XPlanar|\bXTS\b|\bATRO\b/i,
   /\bADS\b|\bAMS (port|Net)/,
   /Siemens|SIMATIC|TIA Portal|S7-\d|\bS7 (CPU|PUT|link|uses)|PUT\/GET/,
   /Rockwell|Allen.Bradley|(Control|Compact|Studio|RS)Logix|\bLogix\b|Micro800|Studio 5000|EtherNet\/IP/,
