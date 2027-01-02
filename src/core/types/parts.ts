@@ -3,6 +3,7 @@
 // the scene container. The `Record<PartType, PartDef>` annotation on PART_DEFS is
 // the exhaustiveness gate - a family that forgets to register a type fails the build here.
 import type { PartPackage } from '../parts/partPackage'
+import type { Panel } from '../hardware/panel'
 import type { ScenePlc } from '../scene/scenePlcs'
 import { SCENE_VERSION, num, tagRef, text, type EnumParamSpec, type PartBase, type PartDef, type PartType } from './base'
 import { STRUCTURE_DEFS, type BuildingPart } from './structure'
@@ -108,6 +109,11 @@ export interface SceneJSON {
    * picked there with Show on displays. Absent or empty: a display shows the scene alone.
    */
   display?: string[]
+  /**
+   * The scene's control panels (core/hardware/panel.ts): each enclosure's size and what stands on its plate. Absent: none.
+   * The I/O racks and their addresses are worked out from it, so they are not saved.
+   */
+  panels?: Panel[]
 }
 
 export type SceneUnits = 'imperial' | 'metric'
