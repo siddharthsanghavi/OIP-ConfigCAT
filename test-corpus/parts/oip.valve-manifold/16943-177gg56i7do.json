@@ -1,0 +1,1635 @@
+{
+  "format": 6,
+  "id": "oip.valve-manifold",
+  "name": "Valve Manifold",
+  "params": {
+    "stations": {
+      "type": "number",
+      "default": 8,
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "label": "Stations",
+      "desc": "How many valves are on the base. Each has two coils, so 16 stations fill the 32 bits of the coil word."
+    },
+    "coils": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "label": "Coils on",
+      "group": "Start state",
+      "desc": "Which coils are on, one bit each: station 1 is bits 0 and 1, station 2 bits 2 and 3. A program driving the tag below replaces this value."
+    },
+    "coilTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "DINT",
+      "autoWhenDriven": true,
+      "setpointFor": "coils",
+      "default": "",
+      "label": "Coil word tag",
+      "group": "Comms",
+      "desc": "The program writes all the coils here as one number, a bit a coil, as it would to a fieldbus valve terminal."
+    },
+    "airSetup": {
+      "type": "string",
+      "default": "",
+      "hidden": true,
+      "label": "Air hardware",
+      "desc": "The product chosen for this manifold, by its id in a catalogue."
+    }
+  },
+  "behavior": "// Valve Manifold - a row of solenoid valves on one base with a fieldbus head, as it sits in a machine: one air feed,\n// two outlets and two coils a station, and a lamp for each coil.\n//\n// The program sends the whole row as one number, a bit a coil, the way a fieldbus valve terminal takes it: station 1\n// is bits 0 and 1 (coil A, coil B), station 2 is bits 2 and 3, and so on. The lamps show the coils that are on. The\n// manifold does not feed the cylinders: each cylinder has its own coil tags, which the program sets from the same logic.\n//\n// Frame: the origin is under the middle of the head. The stations run from it along +X and the outlets face +Z.\n//\n// This is the part's source. `npm run build-parts` writes behavior.ts and rig.json from it.\n\nconst MAX = 16 // stations; two coils each fill the 32 bits of the word\nconst PITCH = 0.0125 // station width (m)\nconst HEAD = 0.045 // fieldbus head length\nconst END = 0.012 // end plate length\nconst DEPTH = 0.07\nconst BASE_H = 0.025\nconst VALVE_H = 0.045\nconst LAMPS = Array.from({ length: MAX * 2 }, (_, i) => 'coil' + i)\n\ndefinePart({\n  lamps: LAMPS,\n  params: {\n    stations: { type: 'number', default: 8, min: 2, max: MAX, step: 1, label: 'Stations', desc: 'How many valves are on the base. Each has two coils, so 16 stations fill the 32 bits of the coil word.' },\n    coils: { type: 'number', default: 0, min: 0, max: 4294967295, step: 1, label: 'Coils on', group: 'Start state', desc: 'Which coils are on, one bit each: station 1 is bits 0 and 1, station 2 bits 2 and 3. A program driving the tag below replaces this value.' },\n    coilTag: { type: 'tag', dir: 'in', stType: 'DINT', autoWhenDriven: true, setpointFor: 'coils', default: '', label: 'Coil word tag', group: 'Comms', desc: 'The program writes all the coils here as one number, a bit a coil, as it would to a fieldbus valve terminal.' },\n    airSetup: { type: 'string', default: '', hidden: true, label: 'Air hardware', desc: 'The product chosen for this manifold, by its id in a catalogue.' },\n  },\n  geometry(g, p) {\n    const n = Math.round(p.stations)\n    const len = HEAD + END + n * PITCH\n    const x0 = -HEAD / 2\n    const end = x0 + len\n    const base = [g.bevelBox([n * PITCH + END, BASE_H, DEPTH], [x0 + HEAD + (n * PITCH + END) / 2, BASE_H / 2, 0], 0.001), g.bevelBox([END, BASE_H + 0.02, DEPTH], [end - END / 2, (BASE_H + 0.02) / 2, 0], 0.001)]\n    const valves = [], ports = [], rings = []\n    for (let i = 0; i < n; i++) {\n      const x = x0 + HEAD + (i + 0.5) * PITCH\n      valves.push(g.bevelBox([PITCH - 0.001, VALVE_H, DEPTH - 0.01], [x, BASE_H + VALVE_H / 2, -0.005], 0.001))\n      for (const y of [0.0075, 0.0185]) {\n        ports.push(g.cylinder(0.0045, 0.012, [x, y, DEPTH / 2 + 0.005], { axis: 'z', segments: 12 }))\n        rings.push(g.cylinder(0.0038, 0.003, [x, y, DEPTH / 2 + 0.0122], { axis: 'z', segments: 12 }))\n      }\n    }\n    ports.push(g.cylinder(0.008, 0.02, [end, 0.02, 0], { axis: 'x', segments: 16 })) // the air feed\n    const head = [g.bevelBox([HEAD - 0.001, BASE_H + VALVE_H, DEPTH], [x0 + HEAD / 2, (BASE_H + VALVE_H) / 2, 0], 0.002)]\n    // the head's round connectors: fieldbus in, fieldbus out, power\n    for (const [dx, y] of [[-0.011, 0.05], [0.011, 0.05], [0, 0.024]]) ports.push(g.cylinder(0.007, 0.012, [x0 + HEAD / 2 + dx, y, DEPTH / 2 + 0.005], { axis: 'z', segments: 20 }))\n    return [\n      { desc: g.merge(...base), material: 'base' },\n      { desc: g.merge(...valves), material: 'valve' },\n      { desc: g.merge(...head), material: 'head' },\n      { desc: g.merge(...ports), material: 'brass' },\n      { desc: g.merge(...rings), material: 'ring' },\n    ]\n  },\n  react(ctx) {\n    const n = Math.round(ctx.params.stations) * 2\n    const auto = ctx.tagDriven(ctx.params.coilTag)\n    const word = Math.round(auto ? ctx.readNumber(ctx.params.coilTag) : ctx.params.coils)\n    ctx.report('coils', word >>> 0) // bit 31 makes a DINT negative\n    for (let i = 0; i < LAMPS.length; i++) ctx.lamps[LAMPS[i]] = i < n && ((word >>> i) & 1) === 1\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.157,
+            0.07,
+            0.07
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "stations",
+              "scale": 0.0125,
+              "add": 0.057
+            }
+          ]
+        },
+        "offset": [
+          0.056,
+          0.035,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.00625,
+            "add": 0.006
+          }
+        ]
+      },
+      {
+        "name": "coil0",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.028749999999999998,
+          0.07,
+          -0.024
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.028749999999999998,
+          0.07,
+          -0.016
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.04125,
+          0.07,
+          -0.024
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil3",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.04125,
+          0.07,
+          -0.016
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil4",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.05375,
+          0.07,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.05375
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.04,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil5",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.05375,
+          0.07,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.05375
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.04,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil6",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.06625,
+          0.07,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.06625
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.03,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil7",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.06625,
+          0.07,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.06625
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.03,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil8",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.07875,
+          0.07,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.07875
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.02,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil9",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.07875,
+          0.07,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.07875
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.02,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil10",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.09125,
+          0.07,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.09125
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.01,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil11",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.09125,
+          0.07,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.09125
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": 0.01,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil12",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.10375,
+          0.07,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.10375000000000001
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil13",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.10375,
+          0.07,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.10375000000000001
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil14",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.07,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.11624999999999999
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.01,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil15",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.07,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.11624999999999999
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.01,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil16",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.12875
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.02,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil17",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.12875
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.02,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil18",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.14125000000000001
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.03,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil19",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.14125000000000001
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.03,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil20",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.15375
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.04,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil21",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.15375
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.04,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil22",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.16625
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.05,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil23",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.16625
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.05,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil24",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.17875
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.06,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil25",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.17875
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.06,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil26",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.19125
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.07,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil27",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.19125
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.07,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil28",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.20375000000000001
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.08,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil29",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625,
+            "max": 0.20375000000000001
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.08,
+            "min": 0.060000000000000005,
+            "max": 0.07
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil30",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.024
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.09,
+            "min": 0.060000000000000005
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "coil31",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.005,
+            0.002,
+            0.004
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.11625,
+          0.06,
+          -0.016
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "stations",
+            "scale": 0.0125,
+            "add": 0.01625
+          },
+          {
+            "axis": 1,
+            "param": "stations",
+            "scale": 0.01,
+            "add": -0.09,
+            "min": 0.060000000000000005
+          }
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.5,
+              0.04
+            ],
+            "offColor": [
+              0.07,
+              0.05,
+              0.02
+            ]
+          }
+        ]
+      }
+    ],
+    "bounds": {
+      "length": 0.157,
+      "centerX": 0.056,
+      "width": 0.07,
+      "top": 0.07,
+      "params": [
+        {
+          "field": "length",
+          "param": "stations",
+          "scale": 0.0125,
+          "add": 0.057
+        },
+        {
+          "field": "centerX",
+          "param": "stations",
+          "scale": 0.00625,
+          "add": 0.006
+        }
+      ]
+    },
+    "joints": []
+  },
+  "category": "Devices",
+  "snap": {
+    "mounts": [
+      {
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "accepts": "face",
+        "face": "out",
+        "attach": true
+      }
+    ]
+  },
+  "materials": [
+    {
+      "id": "base",
+      "color": [
+        0.55,
+        0.57,
+        0.59
+      ],
+      "metalness": 0.5,
+      "roughness": 0.42
+    },
+    {
+      "id": "valve",
+      "color": [
+        0.36,
+        0.38,
+        0.4
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "head",
+      "color": [
+        0.03,
+        0.033,
+        0.037
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "brass",
+      "color": [
+        0.6,
+        0.62,
+        0.64
+      ],
+      "metalness": 0.8,
+      "roughness": 0.3
+    },
+    {
+      "id": "ring",
+      "color": [
+        0.02,
+        0.16,
+        0.55
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    }
+  ],
+  "sdk": {
+    "level": 34,
+    "of": "v2:16055:6mhzjvos0d"
+  }
+}

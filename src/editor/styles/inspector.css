@@ -1065,3 +1065,46 @@
   font-style: italic;
 }
 
+
+/* a pneumatic part's cylinders, gripper or valve terminal (inspector/airSetup.tsx) */
+.air-setup {
+  margin: 10px 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.air-setup h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.air-setup select {
+  width: 100%;
+  min-width: 0;
+}
+.air-setup-slot + .air-setup-slot,
+.air-setup-slot + .prop-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+/* a product's full name does not fit beside its label */
+.air-setup [data-air='cylinder'] .field,
+.air-setup [data-air='slide'] .field,
+.air-setup [data-air='lift'] .field,
+.air-setup [data-air='grip'] .field,
+.air-setup [data-air='terminal'] .field {
+  display: block;
+}
+.air-setup [data-air='cylinder'] .field-control,
+.air-setup [data-air='slide'] .field-control,
+.air-setup [data-air='lift'] .field-control,
+.air-setup [data-air='grip'] .field-control,
+.air-setup [data-air='terminal'] .field-control {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.air-setup-problem {
+  margin: 6px 2px;
+  color: var(--danger);
+}

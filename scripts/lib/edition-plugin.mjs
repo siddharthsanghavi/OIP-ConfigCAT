@@ -13,6 +13,7 @@ export const SITE_ONLY = ['landing', 'guides', 'llms.txt', 'og-image.jpg', 'oip-
 const CARRIED_TEXT = /\/(docs\/part-authoring-guide\.md|packages\/part-sdk\/(global|index|manifest)\.d\.ts|packages\/part-sdk\/manifest\.schema\.json)(\?|$)/
 
 const NO_DIALOG = '\0oip-edition:no-publish-dialog'
+const NO_AIR = '\0oip-edition:no-air-setup'
 
 const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.html': 'text/html', '.txt': 'text/plain' }
 
@@ -58,9 +59,11 @@ export function unbrandedEdition({ root, full, edition }) {
     resolveId(source) {
       if (source === './vendorLinks') return join(root, 'src', 'editor', 'links', 'vendorLinks.none.ts')
       if (source === './components/PublishPartDialog') return NO_DIALOG
+      if (source === './inspector/airSetup') return NO_AIR
       return null
     },
     load(id) {
+      if (id === NO_AIR) return 'export const AirSetupSection = null'
       return id === NO_DIALOG ? 'export const PublishPartDialog = null' : null
     },
     transform: {

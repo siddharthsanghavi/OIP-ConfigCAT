@@ -46,6 +46,9 @@ import { defineMessages, t } from '../../core/i18n'
 import { tNodes } from '../i18nNodes'
 import { selectionSet } from '../store/selectionSet'
 
+// (the unbranded build leaves the module out: scripts/lib/edition-plugin.mjs)
+const AirSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/airSetup').then((m) => ({ default: m.AirSetupSection }))) : (null as never)
+
 const M = defineMessages('inspector', {
   partsSelected: { one: '{count} part selected', other: '{count} parts selected' },
   creditByFrom: 'by {by}, from {from}',
@@ -569,6 +572,11 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
         openCtx={openCtx}
         update={update}
       />
+      {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'airSetup') && (
+        <Suspense fallback={null}>
+          <AirSetupSection part={part} specs={partParamSpecs(part)} update={update} />
+        </Suspense>
+      )}
       {/* the filter searches the params below it, so a part with none (a group) has no filter */}
       {editableSpecs.length > 0 && (
         <div className="inspector-filter-row">

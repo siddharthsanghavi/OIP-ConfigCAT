@@ -4,6 +4,8 @@
   "oip.agv/22397-5skgkx58sh.json": "1222e80da12af5e3",
   "oip.agv/23093-1sa8irnq8fp.json": "1222e80da12af5e3",
   "oip.agv/23742-22i3hkml307.json": "1222e80da12af5e3",
+  "oip.air-cylinder/16276-66k2yvqkxy.json": "70647f26ddbc84c9",
+  "oip.air-pick-and-place/16781-2bfmn9eyul6.json": "ea5c63dd230cbb27",
   "oip.barcode-scanner/11828-24ioewghhpo.json": "1566189044a04288",
   "oip.barcode-scanner/14249-13qk1zth3lk.json": "1566189044a04288",
   "oip.barcode-scanner/14662-2b4zyyudump.json": "1566189044a04288",
@@ -256,6 +258,7 @@
   "oip.unit-load/6976-1ejp8hd7prd.json": "e34bf7174ab86fd2",
   "oip.unit-load/7680-1nf96k9o5sl.json": "e34bf7174ab86fd2",
   "oip.unit-load/8238-19krggn2yqb.json": "e34bf7174ab86fd2",
+  "oip.valve-manifold/16943-177gg56i7do.json": "32929c8e1077c3b4",
   "oip.vision-camera/5594-re1l4asdrh.json": "f1ce0ddfbb87e9e0",
   "oip.vision-camera/5756-c21gg3y5ek.json": "f1ce0ddfbb87e9e0"
 }

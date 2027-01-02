@@ -34,6 +34,7 @@ export const NAMES = [
   /Rockwell|Allen.Bradley|(Control|Compact|Studio|RS)Logix|\bLogix\b|Micro800|Studio 5000|EtherNet\/IP/,
   /Mitsubishi|MELSEC|GX ?Works|\bSLMP\b/,
   /CODESYS|Omron|Sysmac|Keyence|Schneider|Phoenix Contact|\bWAGO\b|Bosch|B&R Automation|\bFanuc\b|\bKUKA\b|\bFesto\b/,
+  /\bSMC [A-Z]|\b(DSNU|DGSL|DHPS|VTUG|CTEU|MHZ2|EX260)\b/,
   /SolidWorks|CATIA|Autodesk|Onshape|Ignition\b/,
 ]
 
