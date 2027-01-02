@@ -33,10 +33,10 @@ import { importPartFiles, partFilesOf } from '../parts/importPartFiles'
 import { readPartDrop, receivePartDrops, type PartDrop } from '../parts/partDrop'
 import { ImportRunning } from './ImportRunning'
 import { isModelFile, isRobotArchive, isUrdfFile, MODEL_ACCEPT, newPartFromModel, partNameFromFile } from '../parts/modelPartImport'
-import { RobotOptionsDialog } from './RobotOptionsDialog'
-import { ProductImportDialog } from './ProductImportDialog'
 import { addProduct, readProductModel, type ProductModel } from '../parts/productImport'
 
+const ProductImportDialog = lazy(() => import('./ProductImportDialog').then((m) => ({ default: m.ProductImportDialog })))
+const RobotOptionsDialog = lazy(() => import('./RobotOptionsDialog').then((m) => ({ default: m.RobotOptionsDialog })))
 const AtroRobotDialog = VENDOR_LINKS ? lazy(() => import('./AtroRobot').then((m) => ({ default: m.AtroRobotDialog }))) : (null as never)
 
 const M = defineMessages('catalog', {
@@ -909,22 +909,24 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
       </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
       {productModel && store && (
-        <ProductImportDialog
-          file={productModel.file}
-          pieces={productModel.pieces}
-          order={productModel.order}
-          initialName={partNameFromFile(productModel.file)}
-          onClose={() => setProductModel(null)}
-          onImport={(plan) => {
-            const model = productModel
-            setProductModel(null)
-            try {
-              addProduct(store, model, plan, plan.finished)
-            } catch (err) {
-              alert(t(M.importProductFailed, { error: err instanceof Error ? err.message : String(err) }))
-            }
-          }}
-        />
+        <Suspense fallback={null}>
+          <ProductImportDialog
+            file={productModel.file}
+            pieces={productModel.pieces}
+            order={productModel.order}
+            initialName={partNameFromFile(productModel.file)}
+            onClose={() => setProductModel(null)}
+            onImport={(plan) => {
+              const model = productModel
+              setProductModel(null)
+              try {
+                addProduct(store, model, plan, plan.finished)
+              } catch (err) {
+                alert(t(M.importProductFailed, { error: err instanceof Error ? err.message : String(err) }))
+              }
+            }}
+          />
+        </Suspense>
       )}
       {VENDOR_LINKS && moduleRobot && store && (
         <Suspense fallback={null}>
@@ -932,16 +934,18 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
         </Suspense>
       )}
       {robotOptions && (
-        <RobotOptionsDialog
-          file={robotOptions.root.split('/').pop() ?? robotOptions.root}
-          switches={robotOptions.switches}
-          onClose={() => setRobotOptions(null)}
-          onImport={(changed) => {
-            const { files, root, args } = robotOptions
-            setRobotOptions(null)
-            void importRobot(files, root, { ...args, ...changed }, true)
-          }}
-        />
+        <Suspense fallback={null}>
+          <RobotOptionsDialog
+            file={robotOptions.root.split('/').pop() ?? robotOptions.root}
+            switches={robotOptions.switches}
+            onClose={() => setRobotOptions(null)}
+            onImport={(changed) => {
+              const { files, root, args } = robotOptions
+              setRobotOptions(null)
+              void importRobot(files, root, { ...args, ...changed }, true)
+            }}
+          />
+        </Suspense>
       )}
     </div>
   )
