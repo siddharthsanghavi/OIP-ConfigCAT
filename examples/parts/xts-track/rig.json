@@ -284,22 +284,22 @@
     {
       "id": "rail",
       "color": [
-        0.55,
-        0.56,
-        0.58
+        0.62,
+        0.63,
+        0.65
       ],
       "metalness": 0.9,
-      "roughness": 0.3
+      "roughness": 0.24
     },
     {
-      "id": "body",
+      "id": "alu",
       "color": [
-        0.42,
-        0.43,
-        0.45
+        0.52,
+        0.54,
+        0.56
       ],
-      "metalness": 0.75,
-      "roughness": 0.42
+      "metalness": 0.35,
+      "roughness": 0.45
     },
     {
       "id": "dark",
@@ -320,6 +320,16 @@
       ],
       "metalness": 0,
       "roughness": 0.55
+    },
+    {
+      "id": "body",
+      "color": [
+        0.42,
+        0.43,
+        0.45
+      ],
+      "metalness": 0.75,
+      "roughness": 0.42
     }
   ]
 }

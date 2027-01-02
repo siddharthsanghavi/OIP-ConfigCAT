@@ -576,6 +576,54 @@ lamps [vacuumLamp] animates=false
   link vacuumLamp {lamps:[vacuumLamp],shape:box}
   link gripper {gripZone:true,shape:frame}
 
+## oip.gfx-tms (rig)
+class {}
+footprint {hx:0.8000,hz:0.2650,y0:-0.9000,y1:0.4100}
+plugs []
+params reserved=[speed] tags=[levelTag:in:INT,carryTag:in:BOOL,slideTag:out:INT,riderTag:out:INT,upperTag:out:INT,present1Tag:out:BOOL,mover1Tag:out:INT,release1Tag:in:BOOL,present2Tag:out:BOOL,mover2Tag:out:INT,release2Tag:in:BOOL,present3Tag:out:BOOL,mover3Tag:out:INT,release3Tag:in:BOOL,present4Tag:out:BOOL,mover4Tag:out:INT,release4Tag:in:BOOL,present5Tag:out:BOOL,mover5Tag:out:INT,release5Tag:in:BOOL,present6Tag:out:BOOL,mover6Tag:out:INT,release6Tag:in:BOOL,speedTag:in:REAL,enableTag:in:BOOL,movingTag:out:BOOL,loopTag:out:REAL,target1Tag:in:REAL,actual1Tag:out:REAL,target2Tag:in:REAL,actual2Tag:out:REAL,target3Tag:in:REAL,actual3Tag:out:REAL,target4Tag:in:REAL,actual4Tag:out:REAL,target5Tag:in:REAL,actual5Tag:out:REAL,target6Tag:in:REAL,actual6Tag:out:REAL,target7Tag:in:REAL,actual7Tag:out:REAL,target8Tag:in:REAL,actual8Tag:out:REAL,target9Tag:in:REAL,actual9Tag:out:REAL,target10Tag:in:REAL,actual10Tag:out:REAL,target11Tag:in:REAL,actual11Tag:out:REAL,target12Tag:in:REAL,actual12Tag:out:REAL]
+lamps [] animates=false
+  link mover {body:true,gripZone:true,shape:box}
+  link slide {shape:frame}
+  link base {body:true,look:frame,shape:box}
+  link upperBase {body:true,look:frame,shape:box}
+  link postA {body:true,look:frame,shape:box}
+  link postB {body:true,look:frame,shape:box}
+  link footA {body:true,look:frame,shape:box}
+  link footB {body:true,look:frame,shape:box}
+  link innerA {body:true,look:frame,shape:box}
+  link innerB {body:true,look:frame,shape:box}
+  drawn[0] {material:motor}
+  drawn[1] {material:rail}
+  drawn[2] {material:alu}
+  drawn[3] {material:dark}
+  drawn[4] {material:mark}
+  drawn[5] {material:motor,rides:slide}
+  drawn[6] {material:rail,rides:slide}
+  drawn[7] {material:alu,rides:slide}
+  drawn[8] {material:dark,rides:slide}
+  drawn[9] {material:rail,rides:mover}
+  drawn[10] {material:dark,rides:mover}
+
+## oip.gfx-track (rig)
+class {}
+footprint {hx:0.9785,hz:0.4785,y0:-0.9000,y1:0.0100}
+plugs []
+params reserved=[speed] tags=[present1Tag:out:BOOL,mover1Tag:out:INT,release1Tag:in:BOOL,present2Tag:out:BOOL,mover2Tag:out:INT,release2Tag:in:BOOL,present3Tag:out:BOOL,mover3Tag:out:INT,release3Tag:in:BOOL,present4Tag:out:BOOL,mover4Tag:out:INT,release4Tag:in:BOOL,present5Tag:out:BOOL,mover5Tag:out:INT,release5Tag:in:BOOL,present6Tag:out:BOOL,mover6Tag:out:INT,release6Tag:in:BOOL,speedTag:in:REAL,enableTag:in:BOOL,movingTag:out:BOOL,loopTag:out:REAL,target1Tag:in:REAL,axis1Tag:in:REAL,actual1Tag:out:REAL,target2Tag:in:REAL,axis2Tag:in:REAL,actual2Tag:out:REAL,target3Tag:in:REAL,axis3Tag:in:REAL,actual3Tag:out:REAL,target4Tag:in:REAL,axis4Tag:in:REAL,actual4Tag:out:REAL,target5Tag:in:REAL,axis5Tag:in:REAL,actual5Tag:out:REAL,target6Tag:in:REAL,axis6Tag:in:REAL,actual6Tag:out:REAL,target7Tag:in:REAL,axis7Tag:in:REAL,actual7Tag:out:REAL,target8Tag:in:REAL,axis8Tag:in:REAL,actual8Tag:out:REAL,target9Tag:in:REAL,axis9Tag:in:REAL,actual9Tag:out:REAL,target10Tag:in:REAL,axis10Tag:in:REAL,actual10Tag:out:REAL,target11Tag:in:REAL,axis11Tag:in:REAL,actual11Tag:out:REAL,target12Tag:in:REAL,axis12Tag:in:REAL,actual12Tag:out:REAL]
+lamps [] animates=false
+  link mover {body:true,gripZone:true,shape:box}
+  link base {body:true,look:frame,shape:box}
+  link postA {body:true,look:frame,shape:box}
+  link postB {body:true,look:frame,shape:box}
+  link footA {body:true,look:frame,shape:box}
+  link footB {body:true,look:frame,shape:box}
+  drawn[0] {material:motor}
+  drawn[1] {material:rail}
+  drawn[2] {material:alu}
+  drawn[3] {material:dark}
+  drawn[4] {material:mark}
+  drawn[5] {material:rail,rides:mover}
+  drawn[6] {material:dark,rides:mover}
+
 ## oip.guard-rail (rig)
 class {}
 footprint {hx:2.0000,hz:0.0400,y0:0,y1:1.0700}

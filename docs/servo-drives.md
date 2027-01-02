@@ -46,11 +46,15 @@ motor.
 - The drive's current limits the motor. The force between a motor's rated and peak current is taken on a straight line.
 - A 48 V motor needs a 48 V drive, and a mains motor a mains one. Mains figures are the makers' at 400 V.
 
+An axis with a belt can also be given a guide and belt, a catalogue unit. It sets the travel per motor turn, and lowers the
+speed and travel to what the unit allows. `checkBeltAxis` then compares the moving mass with the carriage's load and the
+force with the belt's. The unit's printed friction is added to the force, and guide friction is left out for the rest.
+
 A motor with its drive built in has no drive to choose, and no current to check: its torque is the maker's for the two
 together. A stepper takes a stepper drive, never a servo drive. Only its holding torque is counted, with no peak above it,
 and its speed is held to 1000 rpm, since the maker prints no torque at speed. The section says to check the torque curve.
 
-Guide friction, gear losses and how often the axis moves are not counted. The gearheads' product pages give no top input
+Guide friction (but for a catalogue belt axis that prints it), gear losses and how often the axis moves are not counted. The gearheads' product pages give no top input
 speed, so that is not checked either. 
 For an actuator with its own controller, `checkActuator` compares the axis with the limits its maker prints. Any slope
 counts as straight up, since makers rate only level and upright. A table's inertia is counted with the mass at its rim.
@@ -78,3 +82,7 @@ AS1000 steppers, two-channel drives and the other motor families (AM1000, AM8300
 
 Festo's ERMS rotary drive is left out: it turns 0.006 kg m² at most, and the smallest table here needs more with any load
 over 0.3 kg. Electric grippers, the 230 V motors and larger sizes are not in it either.
+
+[packs/beltAxes.ts](../src/core/hardware/packs/beltAxes.ts) lists Hepco's belt axes: PDU2, DLS3, DLS4, SBD15-60, SBD20-80,
+SBD30-100, HDLS-64 and HDLS-95. Loads are the lower of the two directions the catalogue rates, and do not cover an
+off-centre load. Hepco's screw actuators are not in it, because the Linear Servo Axis has no screw drive.

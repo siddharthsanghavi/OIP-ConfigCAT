@@ -364,6 +364,7 @@ and their names appear in this repository. None of them are ours:
   Rockwell Automation, Inc.
 - **CODESYS** - a trademark of CODESYS GmbH.
 - **TwinCAT, XTS, XPlanar, ATRO, Beckhoff** - trademarks of Beckhoff Automation GmbH & Co. KG.
+- **Hepco, HepcoMotion, GFX, PRT2, 1-Trak** - names used by Hepco Slide Systems Ltd. (HepcoMotion) for its products.
 - **TIA Portal, S7-1200, S7-1500, Siemens** - trademarks of Siemens AG.
 - **Mitsubishi Electric, MELSEC, GX Works3, iQ-R, iQ-F** - trademarks of Mitsubishi Electric Corporation.
 - **Ignition** - a trademark of Inductive Automation, LLC.

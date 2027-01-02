@@ -7,6 +7,7 @@ motion, on a real drive or a simulated axis, and the part goes along. The part o
 |---|---|---|
 | Linear Servo Axis, Electric Cylinder, Servo Rotary Table | Mode: Show a real axis | `Axis position tag` |
 | [XTS Track](xts-track.md) | Control: Show real movers | `Mover n axis position tag` |
+| [GFX PRT2 Track](gfx-track.md) | Control: Show real movers | `Mover n axis position tag` |
 | [XPlanar Table](xplanar-table.md) | Control: Show real movers | `Mover n real X tag`, `real Y tag`, `real C tag` |
 
 It works on the links that carry tags by name: ADS, OPC UA and EtherNet/IP

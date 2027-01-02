@@ -63,6 +63,23 @@ export interface ActuatorSet {
   source: string
 }
 
+/** A guide, belt and pulleys sold without a motor. The motor, gearhead and drive are chosen apart from it. */
+export interface BeltAxis {
+  id: string
+  name: string
+  /** m the carriage moves in one turn of the pulley */
+  feed: number
+  /** N the belt can pull with, and N the carriage can carry */
+  force: number
+  load: number
+  maxSpeed: number
+  /** the longest travel in one piece, m. None where the maker prints none. */
+  travel?: number
+  /** N to get the carriage moving */
+  friction?: number
+  source: string
+}
+
 export interface Gearhead {
   id: string
   name: string
@@ -99,6 +116,8 @@ export interface ServoSetup {
   gear: string
   /** BUILT_IN for a motor or an actuator that comes with its own */
   drive: string
+  /** the belt axis the motor turns, if one is chosen. `motor` is then '' until one is. */
+  axis?: string
 }
 
 export interface ServoFit {
@@ -224,6 +243,22 @@ export function checkActuator(axis: ServoAxis, set: ActuatorSet): { problems: st
   return { problems, notes }
 }
 
+/** What stops a belt axis without its motor moving this axis, by the limits its maker prints. */
+export function checkBeltAxis(axis: Exclude<ServoAxis, { kind: 'table' }>, unit: BeltAxis): { problems: string[]; notes: string[] } {
+  const problems: string[] = []
+  const notes: string[] = []
+  const weight = axis.mass * G
+  const pull = weight * axis.rise + axis.mass * axis.accel + (unit.friction ?? 0)
+  if (pull > unit.force) problems.push(`Speeding up pulls the belt with ${say(pull)} N, and ${unit.name} is made for ${say(unit.force)} N. Lower the acceleration or choose a larger one.`)
+  if (weight > unit.load) problems.push(`The moving mass weighs ${say(weight)} N, and the carriage of ${unit.name} takes ${say(unit.load)} N.`)
+  if (axis.speed > unit.maxSpeed * 1.0001) problems.push(`The speed is set to ${say(axis.speed)} m/s, and ${unit.name} is made for ${say(unit.maxSpeed)} m/s.`)
+  if (unit.travel && axis.stroke > unit.travel + 1e-9) problems.push(`The travel is set to ${say(axis.stroke * 1000)} mm, and ${unit.name} reaches ${say(unit.travel * 1000)} mm in one piece.`)
+  if (Math.abs(axis.feed - unit.feed) > 1e-6) problems.push(`Belt travel per pulley turn is set to ${+(axis.feed * 1000).toFixed(1)} mm, and ${unit.name} moves ${+(unit.feed * 1000).toFixed(1)} mm a turn.`)
+  if (!unit.travel) notes.push(`The catalogue gives no longest travel for ${unit.name}.`)
+  notes.push('A load that is not over the middle of the carriage also tips it. Check the catalogue\'s moment loads, and how the motor or gearhead is mounted.')
+  return { problems, notes }
+}
+
 /** The smallest gearhead and drive that run this motor on this axis, or the ones with the least against them. */
 export function suggestServo(axis: ServoAxis, motor: ServoMotor, gears: readonly Gearhead[], drives: readonly ServoDrive[]): ServoSetup {
   const gearing: (Gearhead | null)[] = motor.kind === 'rotary' ? [null, ...gearsFor(motor, gears).sort((a, b) => a.ratio - b.ratio || a.rated - b.rated)] : [null]
@@ -242,9 +277,9 @@ export function suggestServo(axis: ServoAxis, motor: ServoMotor, gears: readonly
 
 export const setupOfActuator = (set: ActuatorSet): ServoSetup => ({ motor: set.id, gear: '', drive: BUILT_IN })
 
-export const formatServoSetup = (s: ServoSetup): string => `${s.motor}/${s.gear}/${s.drive}`
+export const formatServoSetup = (s: ServoSetup): string => `${s.motor}/${s.gear}/${s.drive}${s.axis ? `/${s.axis}` : ''}`
 
 export function parseServoSetup(text: unknown): ServoSetup | null {
-  const bits = typeof text === 'string' ? text.split('/') : []
-  return bits.length === 3 && bits[0] && bits[2] ? { motor: bits[0], gear: bits[1]!, drive: bits[2] } : null
+  const [motor = '', gear = '', drive = '', axis = '', ...rest] = typeof text === 'string' ? text.split('/') : []
+  return rest.length === 0 && ((motor && drive) || (axis && !motor && !drive)) ? { motor, gear, drive, ...(axis ? { axis } : {}) } : null
 }

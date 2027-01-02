@@ -39,6 +39,7 @@ export const NAMES = [
   /CODESYS|Omron|Sysmac|Keyence|Schneider|Phoenix Contact|\bWAGO\b|Bosch|B&R Automation|\bFanuc\b|\bKUKA\b|\bFesto\b/,
   /\bSMC [A-Z]|\b(DSNU|DGSL|DHPS|VTUG|CTEU|MHZ2|EX260)\b/,
   /Interroll|MultiControl|RollerDrive\b|Pulseroller|Senergy|\bEP7402/i,
+  /\bHepco|\bGFX (TMS|PRT2|1-Trak)|\bPRT2\b/i,
   /SolidWorks|CATIA|Autodesk|Onshape|Ignition\b/,
 ]
 

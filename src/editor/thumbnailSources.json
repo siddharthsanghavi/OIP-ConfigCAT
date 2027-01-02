@@ -25,6 +25,8 @@
   "public/thumbnails/pkg/oip.flex-conveyor.webp": "1340990dd4a9c7d7",
   "public/thumbnails/pkg/oip.floor-marking.webp": "4fe5a3823e54ff6c",
   "public/thumbnails/pkg/oip.gantry.webp": "f7115b98e0aa36ee",
+  "public/thumbnails/pkg/oip.gfx-tms.webp": "5414466fbec154e4",
+  "public/thumbnails/pkg/oip.gfx-track.webp": "4e5f44fd7a304852",
   "public/thumbnails/pkg/oip.guard-rail.webp": "77f3b2e4815d2b8b",
   "public/thumbnails/pkg/oip.laser-sensor.webp": "feaf8dc890045f02",
   "public/thumbnails/pkg/oip.light-curtain.webp": "580baab15770d45f",
@@ -50,6 +52,6 @@
   "public/thumbnails/pkg/oip.valve-manifold.webp": "20c6f16dd485c286",
   "public/thumbnails/pkg/oip.vision-camera.webp": "7d0329f3841895aa",
   "public/thumbnails/pkg/oip.xplanar-table.webp": "61c597e9917462b2",
-  "public/thumbnails/pkg/oip.xts-track.webp": "ae22d0cb3ba37250",
+  "public/thumbnails/pkg/oip.xts-track.webp": "93e37cc91128ba23",
   "public/thumbnails/pkg/oip.zoned-roller-conveyor.webp": "1df161e459b230fc"
 }
