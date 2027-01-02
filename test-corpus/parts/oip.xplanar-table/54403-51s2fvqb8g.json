@@ -1,0 +1,1476 @@
+{
+  "format": 6,
+  "id": "oip.xplanar-table",
+  "name": "XPlanar Table",
+  "params": {
+    "tilesX": {
+      "type": "number",
+      "default": 6,
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "label": "Tiles along",
+      "group": "Size",
+      "desc": "Number of 240 x 240 mm motor tiles along the table."
+    },
+    "tilesY": {
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "label": "Tiles across",
+      "group": "Size",
+      "desc": "Number of 240 x 240 mm motor tiles across the table. Movers can pass each other only where the table is at least two tiles wide."
+    },
+    "standHeight": {
+      "type": "number",
+      "unit": "m",
+      "default": 0.9,
+      "min": 0.1,
+      "max": 2.5,
+      "step": 0.01,
+      "label": "Stand height",
+      "rest": "surfaceBelow",
+      "desc": "Height of the tile surface above the floor."
+    },
+    "movers": {
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "label": "Movers",
+      "desc": "How many movers run on the table. Each starts on the station with its own number. Leave at least one tile free, or none of them can move."
+    },
+    "moverSize": {
+      "type": "enum",
+      "default": "155x155",
+      "options": [
+        {
+          "value": "113x113",
+          "label": "113 x 113 mm, 0.6 kg load"
+        },
+        {
+          "value": "115x155",
+          "label": "115 x 155 mm, 0.8 kg load"
+        },
+        {
+          "value": "127x127",
+          "label": "127 x 127 mm, 1 kg load"
+        },
+        {
+          "value": "155x155",
+          "label": "155 x 155 mm, 1.8 kg load"
+        },
+        {
+          "value": "155x235",
+          "label": "155 x 235 mm, 3 kg load"
+        },
+        {
+          "value": "235x235",
+          "label": "235 x 235 mm, 4.5 kg load"
+        }
+      ],
+      "label": "Mover size",
+      "desc": "Size of every mover, with the load it is rated for. The load is not checked. The two largest sizes turn only while the tiles around them are clear, and keep those tiles to themselves while they stand at an angle that is not a multiple of 90 degrees."
+    },
+    "control": {
+      "type": "enum",
+      "default": "stations",
+      "label": "Control",
+      "group": "Motion",
+      "desc": "Who decides where the movers go. Stations: the program names a station and the table finds the way. Show real movers: each stands where a mover of a real or simulated table stands, and nothing is commanded.",
+      "options": [
+        {
+          "value": "stations",
+          "label": "Go to stations"
+        },
+        {
+          "value": "mirror",
+          "label": "Show real movers (their PLC gives the positions)"
+        }
+      ]
+    },
+    "zeroX": {
+      "type": "number",
+      "unit": "mm",
+      "default": 0,
+      "min": -1000000,
+      "max": 1000000,
+      "step": 1,
+      "label": "X at the corner",
+      "group": "Motion",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "What a real mover's X reads at the corner of the table it is counted from: the left end, at the front. X runs along the table from there, and Y away from the front."
+    },
+    "zeroY": {
+      "type": "number",
+      "unit": "mm",
+      "default": 0,
+      "min": -1000000,
+      "max": 1000000,
+      "step": 1,
+      "label": "Y at the corner",
+      "group": "Motion",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "What a real mover's Y reads at that corner."
+    },
+    "speed": {
+      "type": "number",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "unit": "m/s",
+      "default": 1,
+      "min": 0.05,
+      "max": 2,
+      "step": 0.05,
+      "label": "Speed",
+      "group": "Motion",
+      "desc": "Top speed of every mover."
+    },
+    "accel": {
+      "type": "number",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "unit": "m/s²",
+      "default": 5,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.5,
+      "label": "Acceleration",
+      "group": "Motion",
+      "desc": "How hard movers speed up and brake. A mover stops on each corner of its route, so this sets much of the travel time on a small table."
+    },
+    "turnSpeed": {
+      "type": "number",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "unit": "°/s",
+      "default": 180,
+      "min": 10,
+      "max": 720,
+      "step": 10,
+      "label": "Turn speed",
+      "group": "Motion",
+      "desc": "How fast a mover turns to the angle of its station, after it has arrived."
+    },
+    "flyHeight": {
+      "type": "number",
+      "unit": "m",
+      "default": 0.002,
+      "min": 0.001,
+      "max": 0.005,
+      "step": 0.0005,
+      "label": "Flying height",
+      "group": "Motion",
+      "desc": "The gap a mover floats above the tiles."
+    },
+    "holdLoad": {
+      "type": "boolean",
+      "default": true,
+      "label": "Hold the load while travelling",
+      "desc": "Movers carry a nest that holds the load from setting off until arrival. Off, the load only rests on the mover and slides when it speeds up too hard."
+    },
+    "stations": {
+      "type": "numberList",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "columns": [
+        "station",
+        "tile along",
+        "tile across",
+        "°"
+      ],
+      "arity": 4,
+      "default": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          6,
+          1,
+          0
+        ],
+        [
+          4,
+          6,
+          4,
+          90
+        ],
+        [
+          5,
+          3,
+          4,
+          0
+        ],
+        [
+          6,
+          1,
+          4,
+          0
+        ]
+      ],
+      "label": "Stations",
+      "group": "Motion",
+      "desc": "The places movers are sent to: the number a program sends a mover to it by (1 or more), the tile, counted from 1, and the angle to stand at."
+    },
+    "cycle": {
+      "type": "boolean",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "default": true,
+      "label": "Run by itself",
+      "desc": "Movers no program drives go round the stations in order. Off, they wait where they start."
+    },
+    "dwell": {
+      "type": "number",
+      "unit": "s",
+      "default": 1,
+      "min": 0,
+      "max": 60,
+      "step": 0.5,
+      "label": "Stop time",
+      "visibleWhen": {
+        "param": "cycle",
+        "is": true
+      },
+      "desc": "How long a mover running by itself stands at each station."
+    },
+    "enableTag": {
+      "type": "tag",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Enable tag",
+      "group": "Comms",
+      "desc": "Movers travel only while this is true. Drop it and they brake and hold their place, and carry on when it comes back. Until a program drives it, they are enabled."
+    },
+    "blockedTag": {
+      "type": "tag",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Blocked tag",
+      "group": "Comms",
+      "desc": "True while a mover has been unable to go on for more than two seconds, usually because another one stands on its station or across the only way there."
+    },
+    "go1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 1 go to station tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 1 at station tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 1 X tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 1 Y tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 1 real X tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 1 real Y tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 1 real C tag",
+      "group": "Comms/Mover 1",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 2 go to station tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 2 at station tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 2 X tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 2 Y tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 2 real X tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 2 real Y tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 2 real C tag",
+      "group": "Comms/Mover 2",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 3 go to station tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 3 at station tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 3 X tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 3 Y tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 3 real X tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 3 real Y tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 3 real C tag",
+      "group": "Comms/Mover 3",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 4 go to station tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 4 at station tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 4 X tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 4 Y tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 4 real X tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 4 real Y tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 4 real C tag",
+      "group": "Comms/Mover 4",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go5Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 5 go to station tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at5Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 5 at station tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x5Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 5 X tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y5Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 5 Y tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX5Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 5 real X tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY5Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 5 real Y tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC5Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 5 real C tag",
+      "group": "Comms/Mover 5",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go6Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 6 go to station tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at6Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 6 at station tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x6Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 6 X tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y6Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 6 Y tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX6Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 6 real X tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY6Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 6 real Y tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC6Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 6 real C tag",
+      "group": "Comms/Mover 6",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go7Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 7 go to station tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at7Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 7 at station tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x7Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 7 X tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y7Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 7 Y tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX7Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 7 real X tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY7Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 7 real Y tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC7Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 7 real C tag",
+      "group": "Comms/Mover 7",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    },
+    "go8Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 8 go to station tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent."
+    },
+    "at8Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Mover 8 at station tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the station it stands at, turned to that station's angle. 0 while it travels. It has arrived when this equals the number it was sent."
+    },
+    "x8Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 8 X tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre along the table, measured from the outer corner of tile 1, 1."
+    },
+    "y8Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 8 Y tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Its centre across the table, measured from the outer corner of tile 1, 1."
+    },
+    "posX8Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 8 real X tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's X position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posY8Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "mm",
+      "default": "",
+      "label": "Mover 8 real Y tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's Y position, in millimetres, by its name on the PLC. The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away."
+    },
+    "posC8Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "unit": "°",
+      "default": "",
+      "label": "Mover 8 real C tag",
+      "group": "Comms/Mover 8",
+      "visibleWhen": {
+        "param": "control",
+        "is": "mirror"
+      },
+      "desc": "The real mover's turn about the vertical (C), in degrees, by its name on the PLC. Leave it empty for a mover that does not turn."
+    }
+  },
+  "behavior": "// XPlanar Table: a table of square motor tiles with flat magnetic movers floating over it. A mover travels to any\n// station on the table by itself, turns to the station's angle there, and never touches another one.\n//\n// The program's side is two whole numbers a mover: the station it should go to, and the station it stands at (0 while\n// it travels). Everything between the two is the part's: the route, the braking, and who goes first.\n//\n// Traffic works on whole tiles. Every mover size fits inside one tile, so a mover holds the tile it stands on and\n// claims the ones ahead of it before it drives onto them. Two movers can then never overlap, whatever their speed. A\n// mover claims only as far ahead as it needs to brake, so it runs through a clear stretch without slowing.\n//\n// Or the movers only show where real ones stand ('control' = mirror): their PLC gives each position, and the routing and\n// the traffic here are left out, since the real system does both.\n//\n// Tile and mover sizes, loads, the 2 m/s and the 10 m/s2 are Beckhoff's published ones (docs/xplanar-table.md). The shapes\n// are drawn here, not taken from a maker's model.\n//\n// This is the part's source. `npm run build-parts` writes behavior.ts and rig.json from it.\n\n// ---- from examples/parts/_shared/axisMirror.js ----\nconst WINDOW = 0.1\n\nconst mirrorState = () => ({ seen: [], next: 0, last: NaN })\n\n// One tick: `reading` in the part's own unit, or null while there is none yet. Returns where to show the axis, or null.\n// `period` is what the position wraps at (a turn, a loop), 0 for an axis that does not wrap. The result is not wrapped.\nfunction mirrorAxis(m, reading, period, dt) {\n  if (reading === null || !Number.isFinite(reading)) return m.seen.length ? meanOf(m.seen) : null\n  // a wrapping axis is taken the short way round, whether its controller wraps the position or counts on\n  m.last = period > 0 && m.seen.length ? m.last + (reading - m.last - period * Math.round((reading - m.last) / period)) : reading\n  const n = Math.max(1, Math.round(WINDOW / dt))\n  if (!m.seen.length) for (let i = 0; i < n; i++) m.seen.push(m.last)\n  m.seen[m.next % m.seen.length] = m.last\n  m.next = (m.next + 1) % m.seen.length\n  return meanOf(m.seen)\n}\n\n// The mean, taken about the first value, so a standing axis gives its position exactly.\nfunction meanOf(seen) {\n  let sum = 0\n  for (let i = 1; i < seen.length; i++) sum += seen[i] - seen[0]\n  return seen[0] + sum / seen.length\n}\n\n// A position tag in the part's unit: the axis's own reading less `zero`, over how many of its units make one of the\n// part's. Null until the controller has answered. A negative `perUnit` is an axis that counts the other way.\nfunction axisReading(ctx, tag, perUnit, zero) {\n  return tag && ctx.tagKnown(tag) ? (ctx.readNumber(tag) - zero) / (perUnit || 1) : null\n}\n\nconst TILE = 0.24\nconst TILE_H = 0.067\nconst MOVER_H = 0.012\nconst MAX_MOVERS = 8\nconst MAX_TILES = 16\n// The sizes offered, in metres (x, z), with the load each is rated for.\nconst SIZES = [\n  { value: '113x113', x: 0.113, z: 0.113, kg: 0.6 },\n  { value: '115x155', x: 0.115, z: 0.155, kg: 0.8 },\n  { value: '127x127', x: 0.127, z: 0.127, kg: 1 },\n  { value: '155x155', x: 0.155, z: 0.155, kg: 1.8 },\n  { value: '155x235', x: 0.155, z: 0.235, kg: 3 },\n  { value: '235x235', x: 0.235, z: 0.235, kg: 4.5 },\n]\nconst sizeOf = (v) => SIZES.find((s) => s.value === v) || SIZES[3]\nconst count = (v, max) => Math.max(1, Math.min(max, Math.round(v)))\nconst DEFAULT_STATIONS = [\n  [1, 1, 1, 0],\n  [2, 3, 1, 0],\n  [3, 6, 1, 0],\n  [4, 6, 4, 90],\n  [5, 3, 4, 0],\n  [6, 1, 4, 0],\n]\n\nconst D2R = Math.PI / 180\nconst EPS = 1e-6\nconst DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]]\nconst RETRY = 0.1 // s between route searches while a mover is held up\nconst STEP_ASIDE = 0.5 // s a mover that made way stays there, so the one it let through is gone before it returns\nconst BLOCKED_AFTER = 2 // s held up before the blocked tag says so\nconst SETTLED = 0.25 // s a mirrored mover stands before its load is let go\nconst PARK = -40 // where a mirrored mover with no position yet stands: under the floor\nconst TURN_COST = 1.5 // tiles a corner is worth: a mover stops on it\nconst BUSY_COST = 3 // tiles it is worth going round one that is on the move and about to clear\n\nlet nx = 0\nlet nz = 0\nlet own = [] // tile -> the mover holding it, or -1\nlet movers = null\nlet mirrors = null // mirror: what each mover last read, and how long it has stood\n\nconst colOf = (c) => c % nx\nconst rowOf = (c) => Math.floor(c / nx)\nconst xOf = (c) => (colOf(c) - (nx - 1) / 2) * TILE\nconst zOf = (c) => (rowOf(c) - (nz - 1) / 2) * TILE\n// the tile next to `c` in direction d, or -1 off the table\nconst next = (c, d) => {\n  const x = colOf(c) + DIRS[d][0]\n  const z = rowOf(c) + DIRS[d][1]\n  return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x\n}\n// the row of the station with this number\nconst stationOf = (stations, n) => stations.find((r) => Math.round(r[0]) === n)\n// the tile a station stands on, or -1 when it is not on the table\nconst tileOf = (row) => {\n  if (!row) return -1\n  const x = Math.round(row[1]) - 1\n  const z = Math.round(row[2]) - 1\n  return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x\n}\nconst wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))\nconst isSquare = (a) => Math.abs(wrap(a * 4)) < 1e-4 // a multiple of 90 degrees\n\nconst free = (c, m) => own[c] === -1 || own[c] === m.i\nconst moving = (m) => m.end !== m.c\n// standing where it was sent: nothing may push it off, since a machine may be working on its load\nconst settled = (m) => m.goal > 0 && m.at === m.goal\n\n// The cheapest route from a tile to a goal test, counted in tiles and corners. `cost(c)` is what entering a tile costs,\n// or -1 for one it may not enter. Returns the tiles after `from`, or null.\nfunction route(from, dir, isGoal, cost) {\n  const n = nx * nz\n  const best = new Array(n * 4).fill(Infinity)\n  const came = new Array(n * 4).fill(-1)\n  const done = new Array(n * 4).fill(false)\n  const open = []\n  for (let d = 0; d < 4; d++) { best[from * 4 + d] = d === dir ? 0 : TURN_COST; open.push(from * 4 + d) }\n  while (open.length) {\n    let k = 0\n    for (let i = 1; i < open.length; i++) if (best[open[i]] < best[open[k]]) k = i\n    const s = open[k]\n    open[k] = open[open.length - 1]\n    open.pop()\n    if (done[s]) continue\n    done[s] = true\n    const c = s >> 2\n    const d = s & 3\n    if (c !== from && isGoal(c)) {\n      const path = []\n      for (let at = s; at >> 2 !== from; at = came[at]) path.push(at >> 2)\n      return path.reverse()\n    }\n    for (let e = 0; e < 4; e++) {\n      const to = next(c, e)\n      if (to < 0) continue\n      const w = cost(to)\n      if (w < 0) continue\n      const t = best[s] + 1 + w + (e === d ? 0 : TURN_COST)\n      const q = to * 4 + e\n      if (t < best[q]) { best[q] = t; came[q] = s; open.push(q) }\n    }\n  }\n  return null\n}\n\n// Ask a standing mover to make way for `by`: to the nearest clear tile outside `keep`. One standing at its station, or\n// sent off before `by`, stays. When it is boxed in, whoever stands in its way out is asked in turn.\nfunction makeWay(e, by, keep, depth) {\n  if (moving(e) || settled(e) || e.path.length || e.turning || e.order < by.order || e === by) return\n  const clear = route(e.c, e.dir, (c) => !keep[c], (c) => (free(c, e) ? (keep[c] ? 1 : 0) : -1))\n  if (clear) { e.path = clear; e.aside = true; return }\n  if (depth <= 0) return\n  // the way out leads through others: ask the first of them, and keep the tiles up to it clear as well\n  const out = route(e.c, e.dir, (c) => !keep[c] && own[c] === -1, (c) => {\n    if (free(c, e)) return keep[c] ? 1 : 0\n    const o = movers[own[c]]\n    return settled(o) || o.order < by.order ? -1 : BUSY_COST\n  })\n  if (!out) return\n  const wider = keep.slice()\n  wider[e.c] = true\n  for (const c of out) {\n    wider[c] = true\n    if (free(c, e)) continue\n    if (own[c] !== by.i) { makeWay(movers[own[c]], by, wider, depth - 1); return }\n    // the one asking stands in the only way out (the two want each other's tiles): it steps back first\n    for (const k of out) wider[k] = true\n    const back = route(by.c, by.dir, (k) => !wider[k], (k) => (free(k, by) ? (wider[k] ? 1 : 0) : -1))\n    if (back) { by.path = back; by.aside = true }\n    return\n  }\n}\n\n// The tiles around `c` that are on the table, `c` among them\nfunction around(c) {\n  const out = []\n  for (let x = -1; x <= 1; x++) {\n    for (let z = -1; z <= 1; z++) {\n      const cx = colOf(c) + x\n      const cz = rowOf(c) + z\n      if (cx >= 0 && cz >= 0 && cx < nx && cz < nz) out.push(cz * nx + cx)\n    }\n  }\n  return out\n}\n\n// Ask everyone standing on the tiles around a mover to leave them\nfunction clearAround(m) {\n  const near = around(m.c)\n  const keep = new Array(nx * nz).fill(false)\n  for (const c of near) keep[c] = true\n  for (const c of near) if (!free(c, m)) makeWay(movers[own[c]], m, keep, MAX_MOVERS)\n}\n\n// Turn on the spot toward `to`, asking whoever is in the way to move when `ask` is set. A mover wider across its corners than a tile swings over its neighbours, so it takes\n// those tiles first and keeps them until it stands square again. True once it is there.\nfunction turn(m, to, size, rate, dt, ask) {\n  const left = wrap(to - m.angle)\n  if (Math.abs(left) < 1e-4) { m.angle = wrap(to); m.turning = false; return true }\n  if (Math.hypot(size.x, size.z) > TILE) {\n    const near = around(m.c)\n    if (!near.every((c) => free(c, m))) {\n      if (ask && m.retry <= 0) {\n        m.retry = RETRY\n        clearAround(m)\n      }\n      return false\n    }\n    for (const c of near) own[c] = m.i\n  }\n  m.turning = true\n  m.angle = wrap(m.angle + Math.max(-rate * dt, Math.min(rate * dt, left)))\n  return false\n}\n\n// A standing mover with somewhere to go: find its way, or clear it. One that has `turning` to do first and no room\n// here goes by way of the nearest tile with room.\nfunction plan(m, goal, turning) {\n  // round whoever is standing; through whoever is moving, at a price, since they will be gone\n  const cost = (c) => (free(c, m) ? 0 : moving(movers[own[c]]) ? BUSY_COST : -1)\n  if (turning) {\n    const room = route(m.c, m.dir, (c) => around(c).every((k) => free(k, m)), cost)\n    if (room) { m.path = room; return }\n    if (m.c === goal) { clearAround(m); return }\n  }\n  m.path = route(m.c, m.dir, (c) => c === goal, cost) || []\n  if (m.path.length) return\n  const pushable = (c) => (free(c, m) ? 0 : settled(movers[own[c]]) ? -1 : BUSY_COST)\n  const through = route(m.c, m.dir, (c) => c === goal, pushable)\n  if (!through) return\n  const keep = new Array(nx * nz).fill(false)\n  keep[m.c] = true\n  for (const c of through) keep[c] = true\n  for (const c of through) {\n    if (free(c, m)) continue\n    makeWay(movers[own[c]], m, keep, MAX_MOVERS)\n    break\n  }\n}\n\n// Claim the next tile of the route if it lies straight on (or the mover stands still) and nobody holds it.\nfunction claim(m) {\n  if (!m.path.length) return false\n  const to = m.path[0]\n  let d = 0\n  while (d < 4 && next(m.end, d) !== to) d++\n  if (d === 4) { m.path = []; return false }\n  if ((moving(m) && d !== m.dir) || !free(to, m)) return false\n  m.dir = d\n  m.end = to\n  own[to] = m.i\n  m.path.shift()\n  return true\n}\n\n// Mirror: every mover where its real one stands. The real system's Y runs to the left of its X seen from above, and its\n// C turns from X toward Y, so Y runs toward -Z here.\nfunction mirrorMovers(ctx, link) {\n  const p = ctx.params\n  const dt = ctx.dt\n  if (!mirrors) mirrors = Array.from({ length: ctx.arrayCount(link) }, () => ({ x: mirrorState(), y: mirrorState(), c: mirrorState(), at: null, still: 0 }))\n  const w = count(p.tilesX, MAX_TILES) * TILE\n  const d = count(p.tilesY, MAX_TILES) * TILE\n  mirrors.forEach((m, i) => {\n    const n = i + 1\n    const x = mirrorAxis(m.x, axisReading(ctx, p['posX' + n + 'Tag'], 1000, p.zeroX), 0, dt)\n    const y = mirrorAxis(m.y, axisReading(ctx, p['posY' + n + 'Tag'], 1000, p.zeroY), 0, dt)\n    const c = mirrorAxis(m.c, axisReading(ctx, p['posC' + n + 'Tag'], 1 / D2R, 0), 2 * Math.PI, dt) || 0\n    if (x === null || y === null) { ctx.setSubPose(link, { position: [0, PARK - i, 0] }, i); return }\n    const at = [x, y, c]\n    const stands = m.at !== null && at.every((v, k) => Math.abs(v - m.at[k]) < 1e-4 * dt)\n    m.at = at\n    m.still = stands ? m.still + dt : 0\n    ctx.setSubPose(link, { position: [x - w / 2, p.flyHeight + MOVER_H / 2, d / 2 - y], rotation: [0, c, 0] }, i)\n    ctx.setGrip(link, p.holdLoad && m.still < SETTLED, i)\n  })\n}\n\nconst mirrored = { visibleWhen: { param: 'control', is: 'mirror' } }\nconst sent = { visibleWhen: { param: 'control', is: 'stations' } }\nconst moverParams = {}\nfor (let i = 1; i <= MAX_MOVERS; i++) {\n  const group = 'Comms/Mover ' + i\n  moverParams['go' + i + 'Tag'] = { type: 'tag', dir: 'in', stType: 'INT', default: '', label: 'Mover ' + i + ' go to station tag', group, ...sent, desc: 'The number of the station to travel to. The mover sets off when the number changes. 0, or a number with no station on the table, leaves it where it was last sent.' }\n  moverParams['at' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'INT', default: '', label: 'Mover ' + i + ' at station tag', group, ...sent, desc: 'The number of the station it stands at, turned to that station\\'s angle. 0 while it travels. It has arrived when this equals the number it was sent.' }\n  moverParams['x' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'REAL', unit: 'mm', default: '', label: 'Mover ' + i + ' X tag', group, ...sent, desc: 'Its centre along the table, measured from the outer corner of tile 1, 1.' }\n  moverParams['y' + i + 'Tag'] = { type: 'tag', dir: 'out', stType: 'REAL', unit: 'mm', default: '', label: 'Mover ' + i + ' Y tag', group, ...sent, desc: 'Its centre across the table, measured from the outer corner of tile 1, 1.' }\n  for (const [k, what] of [['X', 'X position, in millimetres'], ['Y', 'Y position, in millimetres'], ['C', 'turn about the vertical (C), in degrees']]) {\n    moverParams['pos' + k + i + 'Tag'] = { type: 'tag', dir: 'in', stType: 'REAL', holdOnLoss: true, unit: k === 'C' ? '°' : 'mm', default: '', label: 'Mover ' + i + ' real ' + k + ' tag', group, ...mirrored, desc: 'The real mover\\'s ' + what + ', by its name on the PLC. ' + (k === 'C' ? 'Leave it empty for a mover that does not turn.' : 'The mover is not shown until the PLC has answered for X and Y, and stays where it is when the PLC goes away.') }\n  }\n}\n\ndefinePart({\n  params: {\n    tilesX: { type: 'number', default: 6, min: 1, max: MAX_TILES, step: 1, label: 'Tiles along', group: 'Size', desc: 'Number of 240 x 240 mm motor tiles along the table.' },\n    tilesY: { type: 'number', default: 4, min: 1, max: MAX_TILES, step: 1, label: 'Tiles across', group: 'Size', desc: 'Number of 240 x 240 mm motor tiles across the table. Movers can pass each other only where the table is at least two tiles wide.' },\n    standHeight: { type: 'number', unit: 'm', default: 0.9, min: 0.1, max: 2.5, step: 0.01, label: 'Stand height', rest: 'surfaceBelow', desc: 'Height of the tile surface above the floor.' },\n    movers: { type: 'number', default: 4, min: 1, max: MAX_MOVERS, step: 1, label: 'Movers', desc: 'How many movers run on the table. Each starts on the station with its own number. Leave at least one tile free, or none of them can move.' },\n    moverSize: { type: 'enum', default: '155x155', options: SIZES.map((s) => ({ value: s.value, label: s.x * 1000 + ' x ' + s.z * 1000 + ' mm, ' + s.kg + ' kg load' })), label: 'Mover size', desc: 'Size of every mover, with the load it is rated for. The load is not checked. The two largest sizes turn only while the tiles around them are clear, and keep those tiles to themselves while they stand at an angle that is not a multiple of 90 degrees.' },\n    control: {\n      type: 'enum', default: 'stations', label: 'Control', group: 'Motion',\n      desc: 'Who decides where the movers go. Stations: the program names a station and the table finds the way. Show real movers: each stands where a mover of a real or simulated table stands, and nothing is commanded.',\n      options: [\n        { value: 'stations', label: 'Go to stations' },\n        { value: 'mirror', label: 'Show real movers (their PLC gives the positions)' },\n      ],\n    },\n    zeroX: { type: 'number', unit: 'mm', default: 0, min: -1e6, max: 1e6, step: 1, label: 'X at the corner', group: 'Motion', ...mirrored, desc: 'What a real mover\\'s X reads at the corner of the table it is counted from: the left end, at the front. X runs along the table from there, and Y away from the front.' },\n    zeroY: { type: 'number', unit: 'mm', default: 0, min: -1e6, max: 1e6, step: 1, label: 'Y at the corner', group: 'Motion', ...mirrored, desc: 'What a real mover\\'s Y reads at that corner.' },\n    speed: { type: 'number', ...sent, unit: 'm/s', default: 1, min: 0.05, max: 2, step: 0.05, label: 'Speed', group: 'Motion', desc: 'Top speed of every mover.' },\n    accel: { type: 'number', ...sent, unit: 'm/s²', default: 5, min: 0.5, max: 10, step: 0.5, label: 'Acceleration', group: 'Motion', desc: 'How hard movers speed up and brake. A mover stops on each corner of its route, so this sets much of the travel time on a small table.' },\n    turnSpeed: { type: 'number', ...sent, unit: '°/s', default: 180, min: 10, max: 720, step: 10, label: 'Turn speed', group: 'Motion', desc: 'How fast a mover turns to the angle of its station, after it has arrived.' },\n    flyHeight: { type: 'number', unit: 'm', default: 0.002, min: 0.001, max: 0.005, step: 0.0005, label: 'Flying height', group: 'Motion', desc: 'The gap a mover floats above the tiles.' },\n    holdLoad: { type: 'boolean', default: true, label: 'Hold the load while travelling', desc: 'Movers carry a nest that holds the load from setting off until arrival. Off, the load only rests on the mover and slides when it speeds up too hard.' },\n    stations: { type: 'numberList', ...sent, columns: ['station', 'tile along', 'tile across', '°'], arity: 4, default: DEFAULT_STATIONS, label: 'Stations', group: 'Motion', desc: 'The places movers are sent to: the number a program sends a mover to it by (1 or more), the tile, counted from 1, and the angle to stand at.' },\n    cycle: { type: 'boolean', ...sent, default: true, label: 'Run by itself', desc: 'Movers no program drives go round the stations in order. Off, they wait where they start.' },\n    dwell: { type: 'number', unit: 's', default: 1, min: 0, max: 60, step: 0.5, label: 'Stop time', visibleWhen: { param: 'cycle', is: true }, desc: 'How long a mover running by itself stands at each station.' },\n    enableTag: { type: 'tag', ...sent, dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag', group: 'Comms', desc: 'Movers travel only while this is true. Drop it and they brake and hold their place, and carry on when it comes back. Until a program drives it, they are enabled.' },\n    blockedTag: { type: 'tag', ...sent, dir: 'out', stType: 'BOOL', default: '', label: 'Blocked tag', group: 'Comms', desc: 'True while a mover has been unable to go on for more than two seconds, usually because another one stands on its station or across the only way there.' },\n    ...moverParams,\n  },\n  geometry(g, p) {\n    const w = p.tilesX * TILE\n    const d = p.tilesY * TILE\n    const size = sizeOf(p.moverSize)\n    const link = 'mover' + size.value\n    const at = []\n    for (let x = 0; x < p.tilesX; x++) for (let z = 0; z < p.tilesY; z++) at.push({ position: [(x - (p.tilesX - 1) / 2) * TILE, 0, (z - (p.tilesY - 1) / 2) * TILE] })\n    const box = (sx, sy, sz, x, y, z) => g.box([sx, sy, sz], [x, y, z])\n    const under = -TILE_H\n    const rail = 0.06\n    const frame = []\n    const feet = []\n    const legTop = under - rail\n    for (const s of [-1, 1]) {\n      frame.push(box(w, rail, rail, 0, under - rail / 2, s * (d / 2 - rail / 2)))\n      if (d > 2 * rail) frame.push(box(rail, rail, d - 2 * rail, s * (w / 2 - rail / 2), under - rail / 2, 0))\n    }\n    const bays = Math.max(1, Math.ceil(w / 1.5))\n    if (p.standHeight + legTop > 0.03) {\n      for (let i = 0; i <= bays; i++) {\n        const x = -w / 2 + rail / 2 + ((w - rail) * i) / bays\n        for (const s of [-1, 1]) {\n          const z = s * (d / 2 - rail / 2)\n          frame.push(box(rail, p.standHeight + legTop - 0.02, rail, x, (legTop - p.standHeight + 0.02) / 2, z))\n          feet.push(box(0.09, 0.02, 0.09, x, -p.standHeight + 0.01, z))\n        }\n      }\n    }\n    const out = [\n      // 1 mm joints between the tiles\n      { desc: g.box([TILE - 0.001, 0.003, TILE - 0.001], [0, -0.0015, 0]), material: 'tile', instances: at },\n      { desc: g.box([TILE - 0.003, TILE_H - 0.003, TILE - 0.003], [0, -(TILE_H + 0.003) / 2, 0]), material: 'housing', instances: at },\n      { desc: g.merge(...frame), material: 'frame' },\n      // the mover: a plate in a bumper frame\n      { desc: g.bevelBox([size.x - 0.008, MOVER_H, size.z - 0.008], [0, 0, 0], 0.001), material: 'mover', link },\n      { desc: g.bevelBox([size.x, MOVER_H - 0.003, size.z], [0, -0.0005, 0], 0.002), material: 'bumper', link },\n    ]\n    if (feet.length) out.push({ desc: g.merge(...feet), material: 'foot' })\n    return out\n  },\n  step(ctx) {\n    const p = ctx.params\n    const stations = p.stations\n    const dt = ctx.dt\n    const size = sizeOf(p.moverSize)\n    const link = 'mover' + size.value\n    if (p.control === 'mirror') { mirrorMovers(ctx, link); return }\n    if (!movers) {\n      nx = count(p.tilesX, MAX_TILES)\n      nz = count(p.tilesY, MAX_TILES)\n      own = new Array(nx * nz).fill(-1)\n      movers = []\n      const n = Math.min(ctx.arrayCount(link), nx * nz)\n      for (let i = 0; i < n; i++) {\n        // on the station with its number, else on the first tile nobody has\n        const mine = stationOf(stations, i + 1)\n        let c = tileOf(mine)\n        const home = c >= 0 && own[c] === -1\n        if (!home) c = own.indexOf(-1)\n        own[c] = i\n        movers.push({ i, c, end: c, x: xOf(c), z: zOf(c), v: 0, dir: 0, angle: home ? wrap((mine[3] || 0) * D2R) : 0, goal: home ? i + 1 : 0, at: home ? i + 1 : 0, sent: 0, order: Infinity, path: [], aside: false, turning: false, retry: 0, wait: 0, rest: 0 })\n      }\n    }\n    const enabled = !ctx.tagDriven(p.enableTag) || ctx.readTag(p.enableTag) === true\n    const accel = Math.max(0.1, p.accel)\n    const rate = Math.max(1, p.turnSpeed) * D2R\n\n    const send = (m, station) => {\n      if (station === m.goal || tileOf(stationOf(stations, station)) < 0) return\n      m.goal = station\n      m.at = 0\n      m.order = ctx.simTime + m.i * 1e-4 // first sent goes first\n      if (!m.aside) m.path = [] // the tiles already claimed are driven out, then it looks for the new way\n      m.wait = 0\n      m.retry = 0\n    }\n\n    // where each is to go\n    for (const m of movers) {\n      const tag = p['go' + (m.i + 1) + 'Tag']\n      if (ctx.tagDriven(tag)) {\n        const to = Math.round(ctx.readNumber(tag))\n        if (to !== m.sent) { m.sent = to; send(m, to) }\n      } else if (p.cycle && enabled && stations.length > 1) {\n        if (m.goal === 0) send(m, Math.round(stations[0][0]))\n        else if (settled(m)) {\n          m.rest += dt\n          if (m.rest >= p.dwell) { m.rest = 0; send(m, Math.round(stations[(stations.indexOf(stationOf(stations, m.goal)) + 1) % stations.length][0])) }\n        }\n      }\n    }\n\n    // who goes first: the one sent first. It claims its tiles and clears its way before the others look at theirs\n    const turns = movers.slice().sort((a, b) => a.order - b.order || a.i - b.i)\n    let blocked = false\n    for (const m of turns) {\n      if (!enabled) {\n        // brake where it is, still holding the tiles it had claimed\n        m.v = Math.max(0, m.v - accel * dt)\n      } else {\n        m.retry -= dt\n        const station = stationOf(stations, m.goal)\n        const goal = m.goal > 0 ? tileOf(station) : -1\n        const angle = goal >= 0 ? (station[3] || 0) * D2R : 0\n        if (!moving(m) && !settled(m)) {\n          if (m.aside && !m.path.length) { m.aside = false; m.retry = STEP_ASIDE }\n          const wide = Math.hypot(size.x, size.z) > TILE\n          // a wide mover whose station's angle is square turns to it wherever there is room on the way, since the\n          // movers at the stations beside its own may leave none there\n          const early = wide && !m.aside && goal >= 0 && isSquare(angle) && Math.abs(wrap(angle - m.angle)) > 1e-4\n          if (goal >= 0 && m.c === goal && !m.path.length && !(early && !m.turning && around(m.c).some((c) => !free(c, m)))) {\n            if (turn(m, angle, size, rate, dt, true)) { m.at = m.goal; m.order = Infinity }\n          } else if (m.aside || goal >= 0) {\n            if (early) turn(m, angle, size, rate, dt, false)\n            // a mover too wide to travel at an angle stands square first\n            const square = wide ? Math.round(m.angle / (Math.PI / 2)) * (Math.PI / 2) : m.angle\n            if (!(early && m.turning) && turn(m, square, size, rate, dt, true)) {\n              if (!m.aside && m.retry <= 0) { m.retry = RETRY; plan(m, goal, early) }\n              // making way with the tile it was to take now taken: it is asked again, or goes on its own way\n              if (!claim(m) && m.aside) { m.aside = false; m.path = [] }\n            }\n          }\n        }\n        if (moving(m)) {\n          let left = Math.abs(xOf(m.end) - m.x) + Math.abs(zOf(m.end) - m.z)\n          // claim on while the claimed stretch is too short to keep the speed up\n          while (left < ((m.v + accel * dt) * (m.v + accel * dt)) / (2 * accel) + 2 * m.v * dt && claim(m)) left += TILE\n          m.v = Math.min(m.v + accel * dt, p.speed, Math.sqrt(2 * accel * left))\n        }\n        const held = goal >= 0 && !settled(m) && !moving(m) && !m.turning\n        m.wait = held ? m.wait + dt : 0\n        if (m.wait > BLOCKED_AFTER) blocked = true\n      }\n      if (moving(m)) {\n        const left = Math.abs(xOf(m.end) - m.x) + Math.abs(zOf(m.end) - m.z)\n        const go = Math.min(m.v * dt, left)\n        m.x += DIRS[m.dir][0] * go\n        m.z += DIRS[m.dir][1] * go\n        if (left - go < EPS) { m.c = m.end; m.x = xOf(m.c); m.z = zOf(m.c); m.v = 0 }\n      }\n    }\n\n    // let go of the tiles each has driven off. One standing at an angle too wide for its tile keeps its neighbours\n    for (const m of movers) {\n      if (m.turning || (!moving(m) && Math.hypot(size.x, size.z) > TILE && !isSquare(m.angle))) continue\n      const clear = (TILE + Math.max(size.x, size.z)) / 2\n      for (let c = 0; c < own.length; c++) {\n        if (own[c] !== m.i || c === m.c && !moving(m)) continue\n        const dx = xOf(c) - m.x\n        const dz = zOf(c) - m.z\n        const ahead = moving(m) && dx * DIRS[m.dir][0] + dz * DIRS[m.dir][1] > 0 && Math.abs(dx * DIRS[m.dir][1]) + Math.abs(dz * DIRS[m.dir][0]) < EPS\n        if (!ahead && Math.max(Math.abs(dx), Math.abs(dz)) >= clear) own[c] = -1\n      }\n    }\n\n    for (const m of movers) {\n      const n = m.i + 1\n      ctx.setSubPose(link, { position: [m.x, p.flyHeight + MOVER_H / 2, m.z], rotation: [0, -m.angle, 0] }, m.i)\n      ctx.setGrip(link, p.holdLoad && (moving(m) || m.turning || (m.goal > 0 && !settled(m))), m.i)\n      if (p['at' + n + 'Tag']) ctx.writeNumber(p['at' + n + 'Tag'], m.at)\n      if (p['x' + n + 'Tag']) ctx.writeNumber(p['x' + n + 'Tag'], (m.x + (nx * TILE) / 2) * 1000)\n      if (p['y' + n + 'Tag']) ctx.writeNumber(p['y' + n + 'Tag'], (m.z + (nz * TILE) / 2) * 1000)\n    }\n    if (p.blockedTag) ctx.writeTag(p.blockedTag, blocked)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "table",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.44,
+            0.067,
+            0.96
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "tilesX",
+              "scale": 0.24
+            },
+            {
+              "axis": 2,
+              "param": "tilesY",
+              "scale": 0.24
+            }
+          ]
+        },
+        "offset": [
+          0,
+          -0.0335,
+          0
+        ]
+      },
+      {
+        "name": "mover113x113",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.008,
+          0
+        ],
+        "collision": {
+          "box": [
+            0.113,
+            0.012,
+            0.113
+          ]
+        },
+        "friction": 1,
+        "showParam": "moverSize=113x113",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.24,
+            0,
+            0
+          ],
+          "centered": true,
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.113,
+              0.4,
+              0.113
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "mover115x155",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.008,
+          0
+        ],
+        "collision": {
+          "box": [
+            0.115,
+            0.012,
+            0.155
+          ]
+        },
+        "friction": 1,
+        "showParam": "moverSize=115x155",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.24,
+            0,
+            0
+          ],
+          "centered": true,
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.115,
+              0.4,
+              0.155
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "mover127x127",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.008,
+          0
+        ],
+        "collision": {
+          "box": [
+            0.127,
+            0.012,
+            0.127
+          ]
+        },
+        "friction": 1,
+        "showParam": "moverSize=127x127",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.24,
+            0,
+            0
+          ],
+          "centered": true,
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.127,
+              0.4,
+              0.127
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "mover155x155",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.008,
+          0
+        ],
+        "collision": {
+          "box": [
+            0.155,
+            0.012,
+            0.155
+          ]
+        },
+        "friction": 1,
+        "showParam": "moverSize=155x155",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.24,
+            0,
+            0
+          ],
+          "centered": true,
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.155,
+              0.4,
+              0.155
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "mover155x235",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.008,
+          0
+        ],
+        "collision": {
+          "box": [
+            0.155,
+            0.012,
+            0.235
+          ]
+        },
+        "friction": 1,
+        "showParam": "moverSize=155x235",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.24,
+            0,
+            0
+          ],
+          "centered": true,
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.155,
+              0.4,
+              0.235
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "mover235x235",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.008,
+          0
+        ],
+        "collision": {
+          "box": [
+            0.235,
+            0.012,
+            0.235
+          ]
+        },
+        "friction": 1,
+        "showParam": "moverSize=235x235",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.24,
+            0,
+            0
+          ],
+          "centered": true,
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.235,
+              0.4,
+              0.235
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 1.44,
+      "width": 0.96,
+      "top": 0.05,
+      "bottom": -0.9,
+      "params": [
+        {
+          "field": "length",
+          "param": "tilesX",
+          "scale": 0.24
+        },
+        {
+          "field": "width",
+          "param": "tilesY",
+          "scale": 0.24
+        },
+        {
+          "field": "bottom",
+          "param": "standHeight",
+          "scale": -1
+        }
+      ]
+    }
+  },
+  "category": "Equipment",
+  "materials": [
+    {
+      "id": "tile",
+      "color": [
+        0.035,
+        0.037,
+        0.042
+      ],
+      "metalness": 0.2,
+      "roughness": 0.35
+    },
+    {
+      "id": "housing",
+      "color": [
+        0.3,
+        0.31,
+        0.33
+      ],
+      "metalness": 0.8,
+      "roughness": 0.45
+    },
+    {
+      "id": "frame",
+      "color": [
+        0.42,
+        0.43,
+        0.45
+      ],
+      "metalness": 0.7,
+      "roughness": 0.5
+    },
+    {
+      "id": "foot",
+      "color": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "metalness": 0,
+      "roughness": 0.8
+    },
+    {
+      "id": "mover",
+      "color": [
+        0.62,
+        0.64,
+        0.67
+      ],
+      "metalness": 0.75,
+      "roughness": 0.38
+    },
+    {
+      "id": "bumper",
+      "color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metalness": 0,
+      "roughness": 0.7
+    }
+  ],
+  "sdk": {
+    "level": 35,
+    "of": "v2:30886:1vn64y3d3fs"
+  }
+}

@@ -21,6 +21,13 @@ that no program drives go round the stations by themselves, unless `Run by itsel
 `Hold the load while travelling` grips what stands on a mover from setting off until arrival. It stands in for the nest a
 real mover carries.
 
+## Showing real movers
+
+With `Control` on **Show real movers** each mover stands where a real or simulated one stands
+([real-axes.md](real-axes.md)). Real coordinates are counted from the front left corner: X along the table, Y away from
+the front, and C turning from X toward Y. `X at the corner` and `Y at the corner` shift them. This is not how the X and Y
+tags above are counted, where Y runs toward the front.
+
 ## Keeping apart
 
 Every mover size fits inside one tile. A mover holds the tile it stands on and claims the next ones before it drives onto
@@ -47,7 +54,7 @@ and loads). The 1 to 5 mm flying height is from the XPlanar catalog. The shapes 
 - Free paths: real movers can cut corners, pass closer than a tile apart, tilt and change height as they travel.
 - Force. Speed and acceleration are limits you set, and the load is not checked against the mover's rating.
 - Where on the tiles a full turn is allowed. The tile's data sheet gives 5 degrees either way in general.
-- A connection to a real XPlanar or its software.
+- Commands to a real XPlanar. The table can only show where its movers stand.
 
 [examples/projects/xplanar-cell](../examples/projects/xplanar-cell) is a worked example: four movers taking products from
 loading through two work stations to unloading (`npm run test-project -- examples/projects/xplanar-cell`).

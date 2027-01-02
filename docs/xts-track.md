@@ -21,11 +21,12 @@ after one lap a mover stands at its old position plus the loop length, which the
 | Keep moving | nothing | sends the movers round without stopping |
 | Target position | writes each mover's target | runs the move at the set speed and acceleration |
 | Follow PLC setpoints | plans the motion, and writes each mover's set position every scan | goes there at once, up to the set speed |
+| Show real movers | nothing | goes where a real or simulated track's PLC says each mover stands ([real-axes.md](real-axes.md)) |
 
 Follow is the way to use PLCopen blocks: an `MC_MoveAbsolute` per mover on its own `AXIS_REF`, with `SetPosition` written
 to the mover's target tag ([motion-control.md](motion-control.md)).
 
-A mover keeps clear of its neighbours in every mode. It brakes in time to stop short of where the one ahead
+A mover keeps clear of its neighbours in every mode but the last. It brakes in time to stop short of where the one ahead
 could stop. The least distance between centres is the mover or its carrier, whichever is longer, plus 2 mm.
 
 `Hold the product` grips what stands on a carrier while its mover travels or queues, and opens when the mover stands at
@@ -46,7 +47,7 @@ Beckhoff's product pages, read on 2027-01-02:
 - Force. Speed and acceleration are limits you set, and no check says whether a mover can reach them with its load. The
   published continuous force is 30 N for the 5-pin magnet plates.
 - A loop standing upright, curves other than 180 degrees, open tracks, and tracks that exchange movers.
-- A connection to a real XTS or its software.
+- Commands to a real XTS. The track can only show where its movers stand.
 
 [examples/projects/xts-loop](../examples/projects/xts-loop) is a worked example: three stations that load, work on and
 unload a product (`npm run test-project -- examples/projects/xts-loop`).

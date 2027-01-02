@@ -108,7 +108,7 @@ function paramChanges(from: Record<string, ParamSpec>, to: Record<string, ParamS
       if (a.dir !== b.dir) add('breaking', 'signal', `${name} changed direction (${a.dir ?? 'unset'} to ${b.dir ?? 'unset'}).`, key)
       if (a.stType !== b.stType) add('breaking', 'signal', `${name} changed type (${a.stType ?? 'unset'} to ${b.stType ?? 'unset'}).`, key)
       if (!same(a.values, b.values)) add('behavior', 'signal', `What the codes of ${name} mean changed.`, key)
-      if (a.setpointFor !== b.setpointFor || !!a.autoWhenDriven !== !!b.autoWhenDriven || !!a.onlyWhenDriven !== !!b.onlyWhenDriven) {
+      if (a.setpointFor !== b.setpointFor || !!a.autoWhenDriven !== !!b.autoWhenDriven || !!a.onlyWhenDriven !== !!b.onlyWhenDriven || !!a.holdOnLoss !== !!b.holdOnLoss) {
         add('behavior', 'signal', `What ${name} commands changed.`, key)
       }
       if (!same(a.default, b.default)) add('behavior', 'signal', `${name}'s suggested tag name changed. Placed copies keep the tag they are wired to.`, key)

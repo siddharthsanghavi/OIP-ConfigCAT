@@ -284,6 +284,8 @@ export interface TagRefParamSpec {
   /** the part reads this tag only while a program drives it, and runs on its own setting otherwise (the SDK's
    *  `onlyWhenDriven`, or `autoWhenDriven`, which implies it). The wiring check words an undriven warning by it. */
   onlyWhenDriven?: boolean
+  /** a reading, not a command: a by-name link keeps its last value when the PLC is gone (the SDK's `holdOnLoss`) */
+  holdOnLoss?: boolean
   /** what each number a code tag carries means (the SDK's `values`), listed on the field */
   values?: { value: number; label: string }[]
 }

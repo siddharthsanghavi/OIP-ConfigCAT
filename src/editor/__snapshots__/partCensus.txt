@@ -240,7 +240,7 @@ lamps [green,red] animates=false
 class {}
 footprint {cx:-0.1260,hx:0.1840,hz:0.1000,y0:0,y1:0.9700}
 plugs []
-params reserved=[speed] tags=[extendTag:in:BOOL,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,extendedTag:out:BOOL,retractedTag:out:BOOL]
+params reserved=[speed] tags=[extendTag:in:BOOL,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,axisTag:in:REAL,extendedTag:out:BOOL,retractedTag:out:BOOL]
 lamps [] animates=false
   link body {body:true,hidden:true,shape:box}
   link post {body:true,hidden:true,shape:box}
@@ -467,7 +467,7 @@ lamps [muting,ossd,stop] animates=false
 class {}
 footprint {hx:0.7100,hz:0.1500,y0:0,y1:0.8000}
 plugs []
-params reserved=[speed] tags=[commandTag:in:INT,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,clampTag:in:BOOL]
+params reserved=[speed] tags=[commandTag:in:INT,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,axisTag:in:REAL,clampTag:in:BOOL]
 lamps [] animates=false
   link beam {body:true,hidden:true,shape:box}
   link legA {body:true,hidden:true,shape:box}
@@ -636,7 +636,7 @@ lamps [] animates=true
 class {}
 footprint {hx:0.4000,hz:0.4000,y0:0,y1:0.8000}
 plugs []
-params reserved=[speed] tags=[enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,stationTag:out:INT,clampTag:in:BOOL]
+params reserved=[speed] tags=[enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,axisTag:in:REAL,stationTag:out:INT,clampTag:in:BOOL]
 lamps [] animates=false
   link base {body:true,hidden:true,shape:box}
   link disc {shape:frame}
@@ -970,7 +970,7 @@ lamps [] animates=false
 class {}
 footprint {hx:0.7200,hz:0.4800,y0:-0.9000,y1:0.0500}
 plugs []
-params reserved=[speed] tags=[enableTag:in:BOOL,blockedTag:out:BOOL,go1Tag:in:INT,at1Tag:out:INT,x1Tag:out:REAL,y1Tag:out:REAL,go2Tag:in:INT,at2Tag:out:INT,x2Tag:out:REAL,y2Tag:out:REAL,go3Tag:in:INT,at3Tag:out:INT,x3Tag:out:REAL,y3Tag:out:REAL,go4Tag:in:INT,at4Tag:out:INT,x4Tag:out:REAL,y4Tag:out:REAL,go5Tag:in:INT,at5Tag:out:INT,x5Tag:out:REAL,y5Tag:out:REAL,go6Tag:in:INT,at6Tag:out:INT,x6Tag:out:REAL,y6Tag:out:REAL,go7Tag:in:INT,at7Tag:out:INT,x7Tag:out:REAL,y7Tag:out:REAL,go8Tag:in:INT,at8Tag:out:INT,x8Tag:out:REAL,y8Tag:out:REAL]
+params reserved=[speed] tags=[enableTag:in:BOOL,blockedTag:out:BOOL,go1Tag:in:INT,at1Tag:out:INT,x1Tag:out:REAL,y1Tag:out:REAL,posX1Tag:in:REAL,posY1Tag:in:REAL,posC1Tag:in:REAL,go2Tag:in:INT,at2Tag:out:INT,x2Tag:out:REAL,y2Tag:out:REAL,posX2Tag:in:REAL,posY2Tag:in:REAL,posC2Tag:in:REAL,go3Tag:in:INT,at3Tag:out:INT,x3Tag:out:REAL,y3Tag:out:REAL,posX3Tag:in:REAL,posY3Tag:in:REAL,posC3Tag:in:REAL,go4Tag:in:INT,at4Tag:out:INT,x4Tag:out:REAL,y4Tag:out:REAL,posX4Tag:in:REAL,posY4Tag:in:REAL,posC4Tag:in:REAL,go5Tag:in:INT,at5Tag:out:INT,x5Tag:out:REAL,y5Tag:out:REAL,posX5Tag:in:REAL,posY5Tag:in:REAL,posC5Tag:in:REAL,go6Tag:in:INT,at6Tag:out:INT,x6Tag:out:REAL,y6Tag:out:REAL,posX6Tag:in:REAL,posY6Tag:in:REAL,posC6Tag:in:REAL,go7Tag:in:INT,at7Tag:out:INT,x7Tag:out:REAL,y7Tag:out:REAL,posX7Tag:in:REAL,posY7Tag:in:REAL,posC7Tag:in:REAL,go8Tag:in:INT,at8Tag:out:INT,x8Tag:out:REAL,y8Tag:out:REAL,posX8Tag:in:REAL,posY8Tag:in:REAL,posC8Tag:in:REAL]
 lamps [] animates=false
   link table {body:true,hidden:true,shape:box}
   link mover113x113 {gripZone:true,shape:frame,toggledBy:moverSize=113x113}
@@ -990,7 +990,7 @@ lamps [] animates=false
 class {}
 footprint {hx:0.8000,hz:0.2550,y0:-0.9000,y1:0.0100}
 plugs []
-params reserved=[speed] tags=[present1Tag:out:BOOL,mover1Tag:out:INT,release1Tag:in:BOOL,present2Tag:out:BOOL,mover2Tag:out:INT,release2Tag:in:BOOL,present3Tag:out:BOOL,mover3Tag:out:INT,release3Tag:in:BOOL,present4Tag:out:BOOL,mover4Tag:out:INT,release4Tag:in:BOOL,present5Tag:out:BOOL,mover5Tag:out:INT,release5Tag:in:BOOL,present6Tag:out:BOOL,mover6Tag:out:INT,release6Tag:in:BOOL,speedTag:in:REAL,enableTag:in:BOOL,movingTag:out:BOOL,loopTag:out:REAL,target1Tag:in:REAL,actual1Tag:out:REAL,target2Tag:in:REAL,actual2Tag:out:REAL,target3Tag:in:REAL,actual3Tag:out:REAL,target4Tag:in:REAL,actual4Tag:out:REAL,target5Tag:in:REAL,actual5Tag:out:REAL,target6Tag:in:REAL,actual6Tag:out:REAL,target7Tag:in:REAL,actual7Tag:out:REAL,target8Tag:in:REAL,actual8Tag:out:REAL,target9Tag:in:REAL,actual9Tag:out:REAL,target10Tag:in:REAL,actual10Tag:out:REAL,target11Tag:in:REAL,actual11Tag:out:REAL,target12Tag:in:REAL,actual12Tag:out:REAL]
+params reserved=[speed] tags=[present1Tag:out:BOOL,mover1Tag:out:INT,release1Tag:in:BOOL,present2Tag:out:BOOL,mover2Tag:out:INT,release2Tag:in:BOOL,present3Tag:out:BOOL,mover3Tag:out:INT,release3Tag:in:BOOL,present4Tag:out:BOOL,mover4Tag:out:INT,release4Tag:in:BOOL,present5Tag:out:BOOL,mover5Tag:out:INT,release5Tag:in:BOOL,present6Tag:out:BOOL,mover6Tag:out:INT,release6Tag:in:BOOL,speedTag:in:REAL,enableTag:in:BOOL,movingTag:out:BOOL,loopTag:out:REAL,target1Tag:in:REAL,axis1Tag:in:REAL,actual1Tag:out:REAL,target2Tag:in:REAL,axis2Tag:in:REAL,actual2Tag:out:REAL,target3Tag:in:REAL,axis3Tag:in:REAL,actual3Tag:out:REAL,target4Tag:in:REAL,axis4Tag:in:REAL,actual4Tag:out:REAL,target5Tag:in:REAL,axis5Tag:in:REAL,actual5Tag:out:REAL,target6Tag:in:REAL,axis6Tag:in:REAL,actual6Tag:out:REAL,target7Tag:in:REAL,axis7Tag:in:REAL,actual7Tag:out:REAL,target8Tag:in:REAL,axis8Tag:in:REAL,actual8Tag:out:REAL,target9Tag:in:REAL,axis9Tag:in:REAL,actual9Tag:out:REAL,target10Tag:in:REAL,axis10Tag:in:REAL,actual10Tag:out:REAL,target11Tag:in:REAL,axis11Tag:in:REAL,actual11Tag:out:REAL,target12Tag:in:REAL,axis12Tag:in:REAL,actual12Tag:out:REAL]
 lamps [] animates=false
   link mover {body:true,gripZone:true,shape:box}
   link base {body:true,look:frame,shape:box}

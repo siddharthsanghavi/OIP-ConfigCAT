@@ -183,6 +183,13 @@ export interface ParamSpec {
      */
     onlyWhenDriven?: boolean;
     /**
+     * For an `'in'` `'tag'` param that carries a reading of something real (where an axis stands), not a command: when the
+     * PLC stops answering, the link keeps the last value instead of sending 0, and until the PLC has answered once the tag
+     * has no value (`ctx.tagKnown(tag)` is false). A command must not declare it: a belt has to stop when its PLC is gone.
+     * It works on the links that carry tags by name. Ignored for non-`'tag'` params.
+     */
+    holdOnLoss?: boolean;
+    /**
      * For a `'tag'` param that is an analog setpoint (a REAL the script reads instead of a value param,
      * `tag ? ctx.readNumber(tag) : ctx.params.speed`): the name of the param it replaces. A conveyor's
      * `speedTag` declares `setpointFor: 'speed'`.
@@ -865,6 +872,11 @@ export interface PartContext<P extends ParamSchema = ParamSchema, J extends stri
      * only on program attach/detach, never mid-scan.
      */
     tagDriven(name: string): boolean;
+    /**
+     * Whether the tag holds a value yet. Only a `holdOnLoss` reading over a link to a PLC starts without one: a part that
+     * shows where a real axis stands waits for this rather than going to 0 first.
+     */
+    tagKnown(name: string): boolean;
     /** write a PLC tag the program reads as an input: a boolean for a BOOL tag, a finite number for INT/REAL */
     writeTag(name: string, value: boolean | number): void;
     /**

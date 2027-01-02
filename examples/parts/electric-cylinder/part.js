@@ -6,7 +6,7 @@
 //
 // This is the part's source. `npm run build-parts` writes behavior.ts and rig.json.
 
-import { finishServo, followServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
+import { finishServo, followServo, MIRROR_MODE, mirrorServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
 
 const BACK = 0.16 // body length past the stroke: the motor and its bearings
 const NOSE = 0.038 // the rod that shows when it is retracted
@@ -42,15 +42,16 @@ definePart({
     accel: { type: 'number', default: 2, min: 0.1, max: 20, step: 0.1, label: 'Acceleration (m/s²)', group: 'Motion', desc: 'How hard the rod speeds up and brakes. A load it pushes runs on when it brakes hard.' },
     mode: {
       type: 'enum', default: 'extend', label: 'Mode', group: 'Comms',
-      desc: 'How the program drives the cylinder. Extend and retract: one signal, like an air cylinder. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan.',
+      desc: 'How the program drives the cylinder. Extend and retract: one signal, like an air cylinder. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan. Show a real axis: the rod stands where an axis on a PLC stands.',
       options: [
         { value: 'extend', label: 'Extend and retract (one signal)' },
         { value: 'position', label: 'Move to a target (cylinder plans the move)' },
         { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' },
+        MIRROR_MODE,
       ],
     },
     extendTag: { type: 'tag', dir: 'in', stType: 'BOOL', autoWhenDriven: true, default: '', label: 'Extend tag', group: 'Comms', visibleWhen: { param: 'mode', is: 'extend' }, desc: 'True sends the rod out, false brings it back.' },
-    ...servoTags({ unit: 'm', executeWhen: ['position', 'follow'], target: 'How far out to send the rod, in metres. A move past the stroke stops at its end and raises Fault. In follow mode the rod waits at the end instead.' }),
+    ...servoTags({ modes: ['extend', 'position', 'follow'], unit: 'm', per: 1000, each: 'metre', executeWhen: ['position', 'follow'], target: 'How far out to send the rod, in metres. A move past the stroke stops at its end and raises Fault. In follow mode the rod waits at the end instead.' }),
     extendedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Extended tag', group: 'Comms', desc: 'True while the rod is fully out.' },
     retractedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Retracted tag', group: 'Comms', desc: 'True while the rod is fully in.' },
     servoSetup: { type: 'string', default: '', hidden: true, label: 'Motor and drive' },
@@ -112,7 +113,8 @@ definePart({
       }
     } else {
       sent = null
-      if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
+      if (P.mode === 'mirror') mirrorServo(ctx, st, s, { unit: 1, min: 0, max: P.stroke })
+      else if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
       else if (ctx.rising(P.executeTag) && !st.moving) startMove(st, s, ctx.readNumber(P.targetTag), move)
     }
     if (P.extendedTag) ctx.writeTag(P.extendedTag, s.position >= P.stroke - AT_END)

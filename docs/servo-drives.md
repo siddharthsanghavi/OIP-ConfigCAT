@@ -9,7 +9,8 @@ Three parts move on one servo each:
 | [Servo Rotary Table](../examples/parts/rotary-table/part.js) | a round table, through a gearhead | Execute, one station a time |
 
 Each can also move to a target tag on Execute, or follow a setpoint the program streams every scan
-([motion-control.md](motion-control.md), "Driving a part from a PLC axis"). The signals and the handshake are the
+([motion-control.md](motion-control.md), "Driving a part from a PLC axis"),
+or show where a real axis stands ([real-axes.md](real-axes.md)). The signals and the handshake are the
 gantry's, kept in [_shared/servoDevice.js](../examples/parts/_shared/servoDevice.js).
 
 Loads ride on the axis and the table by friction, so a hard start leaves a loose load behind. `Clamp` holds it. A load on
@@ -34,7 +35,7 @@ drive to choose.
 A motor is offered only drives and gearheads of its own maker, because a drive has to read the motor's encoder. Other
 pairs may work, and are not checked here.
 
-It is a plan, not a link: nothing here talks to a real drive, and the simulated axis does not become weaker with a smaller
+The choice is a plan: it sets up no drive, and the simulated axis does not become weaker with a smaller
 motor.
 
 [servoDrives.ts](../src/core/hardware/servoDrives.ts) does the sums and names no vendor:

@@ -26,6 +26,8 @@ export interface AdsPoint {
   dir: 'toPlc' | 'fromPlc'
   /** what the parts carry, when they agree */
   type: 'BOOL' | 'INT' | 'DINT' | 'REAL' | 'STRING' | null
+  /** a reading: it keeps its last value when the PLC is gone */
+  hold?: true
 }
 
 /** A point with the runtime's own type for it, from its symbol info. */
@@ -59,7 +61,7 @@ export function adsPointsFromTags(tags: readonly SceneTagWiring[]): { points: Ad
       problems.push(`${t.name} is not a TwinCAT symbol name: it starts with the program or global list it lives in, like MAIN.Eye or GVL.Run`)
       continue
     }
-    points.push({ tag: t.name, dir: t.writers.length > 0 ? 'toPlc' : 'fromPlc', type: t.type })
+    points.push({ tag: t.name, dir: t.writers.length > 0 ? 'toPlc' : 'fromPlc', type: t.type, ...(t.hold ? { hold: t.hold } : {}) })
   }
   points.sort((a, b) => a.tag.localeCompare(b.tag))
   return { points, problems }
@@ -106,10 +108,31 @@ export interface AdsSymbol {
  * a structure or function block instance (`MAIN.Station.Run`) are not among them.
  */
 export function adsTagNames(symbols: readonly AdsSymbol[]): string[] {
-  return symbols
+  return [...symbols, ...adsAxisPositions(symbols)]
     .filter(adsWireable)
     .map((s) => s.name)
     .sort((a, b) => a.localeCompare(b))
+}
+
+/** More axes than this in one array are not listed; their names can still be typed. */
+const MAX_LISTED_AXES = 256
+
+/**
+ * Where each motion axis in the symbol table stands, as symbols of their own. The table lists an axis whole (a variable
+ * of type AXIS_REF, or an array of them), and its position is a member the runtime answers for by name:
+ * `MAIN.Axis.NcToPlc.ActPos`, an LREAL in the axis's own unit (Beckhoff's Tc2_MC2 documentation, NCTOPLC_AXIS_REF).
+ */
+export function adsAxisPositions(symbols: readonly AdsSymbol[]): AdsSymbol[] {
+  const out = new Map<string, AdsSymbol>()
+  for (const s of symbols) {
+    const m = /^(?:ARRAY\s*\[\s*(\d+)\s*\.\.\s*(\d+)\s*\]\s*OF\s+)?(?:\w+\.)*(AXIS_REF|NCTOPLC_AXIS_REF)$/i.exec(s.typeName.trim())
+    if (!m) continue
+    const member = m[3]!.toUpperCase() === 'AXIS_REF' ? '.NcToPlc.ActPos' : '.ActPos'
+    const names = m[1] === undefined ? [s.name] : Array.from({ length: Math.max(0, Math.min(MAX_LISTED_AXES, Number(m[2]) - Number(m[1]) + 1)) }, (_, i) => `${s.name}[${Number(m[1]) + i}]`)
+    // the axis and its NcToPlc can both be in the table, and give the same name
+    for (const n of names) out.set(`${n}${member}`.toUpperCase(), { name: n + member, adsType: 5, size: 8, typeName: 'LREAL' })
+  }
+  return [...out.values()]
 }
 
 /** Whether a part's tag can be wired to a symbol: a symbol path whose type is a single bit or number at its own size. */
@@ -123,7 +146,7 @@ function adsWireable(s: AdsSymbol): boolean {
  * (`TwinCAT_SystemInfoVarList`) come last.
  */
 export function adsSymbolGroups(symbols: readonly AdsSymbol[]): PlcVariableGroup[] {
-  const variables: PlcVariable[] = symbols.filter(adsWireable).map((s) => {
+  const variables: PlcVariable[] = [...symbols, ...adsAxisPositions(symbols)].filter(adsWireable).map((s) => {
     const t = ADST[s.adsType]!
     return { name: s.name, short: s.name.slice(s.name.indexOf('.') + 1), typeName: s.typeName || t.name, kind: t.kind === 'bool' ? 'bool' : 'number' }
   })

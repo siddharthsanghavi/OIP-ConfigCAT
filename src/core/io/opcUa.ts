@@ -38,6 +38,8 @@ export interface OpcUaPoint {
   dir: 'toPlc' | 'fromPlc'
   /** what the parts carry, when they agree */
   type: 'BOOL' | 'INT' | 'DINT' | 'REAL' | 'STRING' | null
+  /** a reading: it keeps its last value when the PLC is gone */
+  hold?: true
 }
 
 /** A variable the server's tree holds, as the shell's browse reports it. */
@@ -85,6 +87,8 @@ export interface SceneTagWiring {
   /** parts that read it */
   readers: readonly string[]
   type: 'BOOL' | 'INT' | 'DINT' | 'REAL' | 'STRING' | null
+  /** the parts take it as a reading: it keeps its last value when the PLC is gone */
+  hold?: true
 }
 
 /**
@@ -101,7 +105,7 @@ export function opcUaPointsFromTags(tags: readonly SceneTagWiring[]): { points: 
       problems.push(`${t.name} is an I/O address; over OPC UA a part is wired by the PLC's tag name (like Main.Eye), which the link finds on the server`)
       continue
     }
-    points.push({ tag: t.name, dir: t.writers.length > 0 ? 'toPlc' : 'fromPlc', type: t.type })
+    points.push({ tag: t.name, dir: t.writers.length > 0 ? 'toPlc' : 'fromPlc', type: t.type, ...(t.hold ? { hold: t.hold } : {}) })
   }
   points.sort((a, b) => a.tag.localeCompare(b.tag))
   return { points, problems }
