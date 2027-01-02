@@ -12,6 +12,43 @@
   margin: 4px 2px;
 }
 
+/* a zoned conveyor's motor rollers and drive cards (inspector/driveSetup.tsx) */
+.drive-setup {
+  margin: 10px 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.drive-setup h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.drive-setup select {
+  width: 100%;
+  min-width: 0;
+}
+/* a product's full name does not fit beside its label */
+.drive-setup [data-drive='roller'] .field,
+.drive-setup [data-drive='card'] .field {
+  display: block;
+}
+.drive-setup [data-drive='roller'] .field-control,
+.drive-setup [data-drive='card'] .field-control {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.drive-setup-map {
+  margin: 4px 2px 0;
+  padding-left: 16px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.drive-setup-problem {
+  margin: 6px 2px;
+  color: var(--danger);
+}
+
 /* a stopped-scene Use is operating the selected device (Inspector: controller useSessions) */
 .inspector-used {
   display: flex;
