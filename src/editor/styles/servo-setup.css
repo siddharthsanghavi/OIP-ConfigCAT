@@ -1,0 +1,36 @@
+/* a servo axis's motor and drive (inspector/servoSetup.tsx) */
+.servo-setup {
+  margin: 10px 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.servo-setup h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+/* a product's full name does not fit beside its label */
+.servo-setup .field,
+.servo-setup .field-control {
+  display: block;
+  width: 100%;
+}
+.servo-setup .field-control {
+  margin: 4px 0 6px;
+}
+.servo-setup select {
+  width: 100%;
+  min-width: 0;
+}
+.servo-setup-sums {
+  margin: 4px 2px 0;
+  padding-left: 16px;
+  color: var(--text-dim);
+}
+.servo-setup-ok {
+  margin: 6px 2px;
+}
+.servo-setup-problem {
+  margin: 6px 2px;
+  color: var(--danger);
+}

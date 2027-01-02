@@ -21,6 +21,53 @@ lamps [beacon] animates=false
   link tineR {body:true,hidden:true,shape:box}
   link gripper {gripZone:true,shape:frame}
 
+## oip.air-cylinder (rig)
+class {guardPusher:true}
+footprint {cz:0.1900,hx:0.0800,hz:0.1900,y0:-0.9000,y1:0.1000}
+plugs [mounts[0]]
+params reserved=[] tags=[extendTag:in:BOOL,retractTag:in:BOOL,airTag:in:BOOL,extendedTag:out:BOOL,retractedTag:out:BOOL]
+lamps [inLed,outLed] animates=false
+  link plate {shape:frame}
+  link plateBody {body:true,hidden:true,shape:box}
+  link barrelBody {body:true,hidden:true,shape:box}
+  link outLed {lamps:[outLed],shape:box}
+  link inLed {lamps:[inLed],shape:box}
+  drawn[0] {material:cap}
+  drawn[1] {material:barrel}
+  drawn[2] {material:tube}
+  drawn[3] {material:pad}
+  drawn[4] {material:rod,rides:plate}
+  drawn[5] {material:plate,rides:plate}
+  drawn[6] {material:pad,rides:plate}
+  drawn[7] {material:stand}
+
+## oip.air-pick-and-place (rig)
+class {}
+footprint {cx:0.1300,hx:0.4300,hz:0.1200,y0:0,y1:1.5500}
+plugs []
+params reserved=[] tags=[extendTag:in:BOOL,lowerTag:in:BOOL,gripTag:in:BOOL,airTag:in:BOOL,extendedTag:out:BOOL,retractedTag:out:BOOL,loweredTag:out:BOOL,raisedTag:out:BOOL,openTag:out:BOOL,heldTag:out:BOOL]
+lamps [held] animates=false
+  link columnBody {body:true,hidden:true,shape:box}
+  link carriage {shape:frame}
+  link ram {shape:frame}
+  link grip {gripZone:true,shape:frame}
+  link jawA {shape:frame}
+  link jawB {shape:frame}
+  link held {lamps:[held],shape:box}
+  drawn[0] {material:column}
+  drawn[1] {material:body}
+  drawn[2] {material:rail,rides:carriage}
+  drawn[3] {material:body,rides:carriage}
+  drawn[4] {material:dark,rides:carriage}
+  drawn[5] {material:tube,rides:carriage}
+  drawn[6] {material:rail,rides:ram}
+  drawn[7] {material:body,rides:ram}
+  drawn[8] {material:dark,rides:ram}
+  drawn[9] {material:finger,rides:jawA}
+  drawn[10] {material:finger,rides:jawB}
+  drawn[11] {material:dark,rides:jawA}
+  drawn[12] {material:dark,rides:jawB}
+
 ## oip.barcode-scanner (rig)
 class {}
 footprint {hx:0.5850,hz:0.1000,y0:0,y1:1.6600}
@@ -188,6 +235,24 @@ lamps [green,red] animates=false
   drawn[10] {material:hood,rides:partEnd}
   drawn[11] {material:frame,rides:partEnd}
   drawn[12] {material:rubber,rides:partEnd}
+
+## oip.electric-cylinder (rig)
+class {}
+footprint {cx:-0.1260,hx:0.1840,hz:0.1000,y0:0,y1:0.9700}
+plugs []
+params reserved=[speed] tags=[extendTag:in:BOOL,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,extendedTag:out:BOOL,retractedTag:out:BOOL]
+lamps [] animates=false
+  link body {body:true,hidden:true,shape:box}
+  link post {body:true,hidden:true,shape:box}
+  link rod {shape:frame}
+  link rodBar {body:true,hidden:true,shape:box}
+  link plate {body:true,hidden:true,shape:box}
+  drawn[0] {material:alu}
+  drawn[1] {material:dark}
+  drawn[2] {material:steel}
+  drawn[3] {material:steel,rides:rod}
+  drawn[4] {material:plate,rides:rod}
+  drawn[5] {material:dark,rides:rod}
 
 ## oip.fence (rig)
 class {}
@@ -398,6 +463,25 @@ lamps [muting,ossd,stop] animates=false
   drawn[5] {lamp:stop,material:lens}
   drawn[6] {lamp:muting,material:lens}
 
+## oip.linear-axis (rig)
+class {}
+footprint {hx:0.7100,hz:0.1500,y0:0,y1:0.8000}
+plugs []
+params reserved=[speed] tags=[commandTag:in:INT,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,clampTag:in:BOOL]
+lamps [] animates=false
+  link beam {body:true,hidden:true,shape:box}
+  link legA {body:true,hidden:true,shape:box}
+  link legB {body:true,hidden:true,shape:box}
+  link carriage {shape:frame}
+  link table {body:true,hidden:true,shape:box}
+  link clamp {gripZone:true,shape:frame}
+  drawn[0] {material:alu}
+  drawn[1] {material:dark}
+  drawn[2] {material:steel}
+  drawn[3] {material:plate,rides:carriage}
+  drawn[4] {material:dark,rides:carriage}
+  drawn[5] {material:steel,rides:carriage}
+
 ## oip.pallet (cargo)
 class {}
 footprint {hx:0.6100,hz:0.5100,y0:-0.0675,y1:0.0675}
@@ -547,6 +631,22 @@ lamps [] animates=true
   drawn[1] {instances:106.0000,look:roller,noShadow:true,rides:roller,spins:true}
   drawn[2] {instances:104.0000,look:mesh,material:band,noShadow:true,rides:roller}
   drawn[3] {instances:104.0000,look:mesh,material:band,noShadow:true,rides:roller}
+
+## oip.rotary-table (rig)
+class {}
+footprint {hx:0.4000,hz:0.4000,y0:0,y1:0.8000}
+plugs []
+params reserved=[speed] tags=[enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,stationTag:out:INT,clampTag:in:BOOL]
+lamps [] animates=false
+  link base {body:true,hidden:true,shape:box}
+  link disc {shape:frame}
+  link discPlate {body:true,hidden:true,shape:cylinder}
+  link clamp {gripZone:true,shape:frame}
+  drawn[0] {material:alu}
+  drawn[1] {material:dark}
+  drawn[2] {material:steel}
+  drawn[3] {material:plate,rides:disc}
+  drawn[4] {material:dark,rides:disc}
 
 ## oip.safety-gate (rig)
 class {}
@@ -805,6 +905,51 @@ plugs []
 params reserved=[] tags=[]
 lamps [] animates=false
   link origin {shape:frame}
+
+## oip.valve-manifold (rig)
+class {}
+footprint {cx:0.0560,hx:0.0785,hz:0.0350,y0:0,y1:0.0700}
+plugs [mounts[0]]
+params reserved=[] tags=[coilTag:in:DINT]
+lamps [coil0,coil1,coil10,coil11,coil12,coil13,coil14,coil15,coil16,coil17,coil18,coil19,coil2,coil20,coil21,coil22,coil23,coil24,coil25,coil26,coil27,coil28,coil29,coil3,coil30,coil31,coil4,coil5,coil6,coil7,coil8,coil9] animates=false
+  link body {body:true,hidden:true,shape:box}
+  link coil0 {lamps:[coil0],shape:box}
+  link coil1 {lamps:[coil1],shape:box}
+  link coil2 {lamps:[coil2],shape:box}
+  link coil3 {lamps:[coil3],shape:box}
+  link coil4 {lamps:[coil4],shape:box}
+  link coil5 {lamps:[coil5],shape:box}
+  link coil6 {lamps:[coil6],shape:box}
+  link coil7 {lamps:[coil7],shape:box}
+  link coil8 {lamps:[coil8],shape:box}
+  link coil9 {lamps:[coil9],shape:box}
+  link coil10 {lamps:[coil10],shape:box}
+  link coil11 {lamps:[coil11],shape:box}
+  link coil12 {lamps:[coil12],shape:box}
+  link coil13 {lamps:[coil13],shape:box}
+  link coil14 {lamps:[coil14],shape:box}
+  link coil15 {lamps:[coil15],shape:box}
+  link coil16 {lamps:[coil16],shape:box}
+  link coil17 {lamps:[coil17],shape:box}
+  link coil18 {lamps:[coil18],shape:box}
+  link coil19 {lamps:[coil19],shape:box}
+  link coil20 {lamps:[coil20],shape:box}
+  link coil21 {lamps:[coil21],shape:box}
+  link coil22 {lamps:[coil22],shape:box}
+  link coil23 {lamps:[coil23],shape:box}
+  link coil24 {lamps:[coil24],shape:box}
+  link coil25 {lamps:[coil25],shape:box}
+  link coil26 {lamps:[coil26],shape:box}
+  link coil27 {lamps:[coil27],shape:box}
+  link coil28 {lamps:[coil28],shape:box}
+  link coil29 {lamps:[coil29],shape:box}
+  link coil30 {lamps:[coil30],shape:box}
+  link coil31 {lamps:[coil31],shape:box}
+  drawn[0] {material:base}
+  drawn[1] {material:valve}
+  drawn[2] {material:head}
+  drawn[3] {material:brass}
+  drawn[4] {material:ring}
 
 ## oip.vision-camera (rig)
 class {}

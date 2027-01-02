@@ -1,0 +1,209 @@
+{
+  "id": "oip.rotary-table",
+  "name": "Servo Rotary Table",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "base",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.48,
+            0.765,
+            0.48
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "diameter",
+              "scale": 0.6
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1,
+              "add": -0.035
+            },
+            {
+              "axis": 2,
+              "param": "diameter",
+              "scale": 0.6
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.3825,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5,
+            "add": -0.0175
+          }
+        ]
+      },
+      {
+        "name": "disc",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.8,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "name": "discPlate",
+        "parent": "disc",
+        "hidden": true,
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.4,
+          "height": 0.03,
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "diameter",
+              "scale": 0.5
+            }
+          ]
+        },
+        "offset": [
+          0,
+          -0.015,
+          0
+        ]
+      },
+      {
+        "name": "clamp",
+        "parent": "disc",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "grip": {
+          "zone": {
+            "size": [
+              0.8,
+              0.6,
+              0.8
+            ],
+            "offset": [
+              0,
+              0.3,
+              0
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "diameter"
+              },
+              {
+                "axis": 2,
+                "param": "diameter"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "joints": [
+      {
+        "name": "turn",
+        "link": "disc",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 6.28318531,
+        "servo": {
+          "maxVelocity": 31.5,
+          "maxAccel": 126,
+          "modulo": 6.28318531
+        }
+      }
+    ],
+    "bounds": {
+      "length": 0.8,
+      "width": 0.8,
+      "top": 0.8,
+      "params": [
+        {
+          "field": "length",
+          "param": "diameter"
+        },
+        {
+          "field": "width",
+          "param": "diameter"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "alu",
+      "color": [
+        0.52,
+        0.54,
+        0.56
+      ],
+      "metalness": 0.35,
+      "roughness": 0.45
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.022,
+        0.024,
+        0.028
+      ],
+      "metalness": 0.2,
+      "roughness": 0.55
+    },
+    {
+      "id": "steel",
+      "color": [
+        0.62,
+        0.63,
+        0.65
+      ],
+      "metalness": 0.7,
+      "roughness": 0.28
+    },
+    {
+      "id": "plate",
+      "color": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "metalness": 0.25,
+      "roughness": 0.5
+    }
+  ]
+}

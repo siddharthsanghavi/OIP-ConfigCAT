@@ -1,0 +1,373 @@
+{
+  "id": "oip.air-pick-and-place",
+  "name": "Pneumatic Pick-and-Place",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "columnBody",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            1.24,
+            0.08
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "lift",
+              "scale": 1,
+              "add": 1.14
+            },
+            {
+              "axis": 1,
+              "param": "gripHeight",
+              "scale": 1,
+              "add": -0.9,
+              "plus": true
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.62,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "lift",
+            "scale": 0.5,
+            "add": 0.57
+          },
+          {
+            "axis": 1,
+            "param": "gripHeight",
+            "scale": 0.5,
+            "add": -0.45,
+            "plus": true
+          }
+        ]
+      },
+      {
+        "name": "carriage",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.3,
+          1.24,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "lift",
+            "scale": 1,
+            "add": 1.14
+          },
+          {
+            "axis": 1,
+            "param": "gripHeight",
+            "scale": 1,
+            "add": -0.9,
+            "plus": true
+          }
+        ]
+      },
+      {
+        "name": "ram",
+        "parent": "carriage",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      {
+        "name": "grip",
+        "parent": "ram",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          -0.09,
+          0
+        ],
+        "grip": {
+          "zone": {
+            "size": [
+              0.06,
+              0.06,
+              0.1
+            ],
+            "sizeParams": [
+              {
+                "axis": 2,
+                "param": "partWidth",
+                "scale": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "jawA",
+        "parent": "ram",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          -0.06,
+          0.0625
+        ],
+        "offsetParams": [
+          {
+            "axis": 2,
+            "param": "partWidth",
+            "scale": 0.5,
+            "add": 0.0125
+          },
+          {
+            "axis": 2,
+            "param": "jawStroke",
+            "scale": 1,
+            "add": -0.0125,
+            "plus": true
+          }
+        ]
+      },
+      {
+        "name": "jawB",
+        "parent": "ram",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          -0.06,
+          -0.0625
+        ],
+        "offsetParams": [
+          {
+            "axis": 2,
+            "param": "partWidth",
+            "scale": -0.5,
+            "add": -0.0125
+          },
+          {
+            "axis": 2,
+            "param": "jawStroke",
+            "scale": -1,
+            "add": 0.0125,
+            "plus": true
+          }
+        ]
+      },
+      {
+        "name": "held",
+        "parent": "ram",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.004,
+            0.012,
+            0.012
+          ]
+        },
+        "collision": "none",
+        "offset": [
+          0.026,
+          -0.02,
+          0
+        ],
+        "lamps": [
+          {
+            "emissive": [
+              0.15,
+              0.85,
+              0.2
+            ],
+            "offColor": [
+              0.03,
+              0.06,
+              0.03
+            ]
+          }
+        ]
+      }
+    ],
+    "joints": [
+      {
+        "name": "slide",
+        "link": "carriage",
+        "type": "prismatic",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 0.6,
+        "maxParam": {
+          "param": "reach"
+        }
+      },
+      {
+        "name": "lift",
+        "link": "ram",
+        "type": "prismatic",
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "min": 0,
+        "max": 0.4,
+        "maxParam": {
+          "param": "lift"
+        }
+      },
+      {
+        "name": "jaw",
+        "link": "jawA",
+        "type": "prismatic",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "min": 0,
+        "max": 0.05,
+        "maxParam": {
+          "param": "jawStroke"
+        }
+      },
+      {
+        "name": "jawFollow",
+        "link": "jawB",
+        "type": "prismatic",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "max": 0.05,
+        "mimic": {
+          "joint": "jaw"
+        },
+        "cosmetic": true
+      }
+    ],
+    "bounds": {
+      "length": 0.86,
+      "centerX": 0.13,
+      "width": 0.24,
+      "top": 1.55,
+      "params": [
+        {
+          "field": "length",
+          "param": "reach",
+          "scale": 2,
+          "add": 0.46
+        },
+        {
+          "field": "width",
+          "param": "partWidth",
+          "add": 0.14,
+          "min": 0.2
+        },
+        {
+          "field": "top",
+          "param": "lift",
+          "scale": 2,
+          "add": 1.35
+        },
+        {
+          "field": "top",
+          "param": "gripHeight",
+          "add": -0.9,
+          "plus": true
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "column",
+      "color": [
+        0.1,
+        0.11,
+        0.12
+      ],
+      "metalness": 0.3,
+      "roughness": 0.55
+    },
+    {
+      "id": "body",
+      "color": [
+        0.62,
+        0.64,
+        0.66
+      ],
+      "metalness": 0.5,
+      "roughness": 0.4
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.05,
+        0.055,
+        0.06
+      ],
+      "metalness": 0.2,
+      "roughness": 0.5
+    },
+    {
+      "id": "rail",
+      "color": [
+        0.8,
+        0.81,
+        0.83
+      ],
+      "metalness": 0.9,
+      "roughness": 0.22
+    },
+    {
+      "id": "finger",
+      "color": [
+        0.33,
+        0.35,
+        0.37
+      ],
+      "metalness": 0.6,
+      "roughness": 0.4
+    },
+    {
+      "id": "tube",
+      "color": [
+        0.02,
+        0.16,
+        0.55
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    }
+  ],
+  "origin": {
+    "app": "v2:13222:vmcy349eo3"
+  },
+  "sdk": {
+    "level": 34,
+    "of": "v2:13222:vmcy349eo3"
+  }
+}

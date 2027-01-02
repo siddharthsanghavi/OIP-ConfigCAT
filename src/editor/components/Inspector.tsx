@@ -47,6 +47,7 @@ import { tNodes } from '../i18nNodes'
 import { selectionSet } from '../store/selectionSet'
 
 // (the unbranded build leaves the module out: scripts/lib/edition-plugin.mjs)
+const AirSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/airSetup').then((m) => ({ default: m.AirSetupSection }))) : (null as never)
 const DriveSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/driveSetup').then((m) => ({ default: m.DriveSetupSection }))) : (null as never)
 
 const M = defineMessages('inspector', {
@@ -64,6 +65,9 @@ const M = defineMessages('inspector', {
   expandAll: 'Expand all sections',
   collapseAll: 'Collapse all sections',
 })
+
+// the servo products, which the unbranded build leaves out (scripts/lib/edition-plugin.mjs)
+const ServoSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/servoSetup').then((m) => ({ default: m.ServoSetupSection }))) : (null as never)
 
 // the rig-node editor, out of the first frame (inspector/rigNodeChunk.ts)
 const RigNodePanel = lazy(() => importRigNodePanel().then((m) => ({ default: m.RigNodePanel })))
@@ -572,6 +576,16 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
         openCtx={openCtx}
         update={update}
       />
+      {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'airSetup') && (
+        <Suspense fallback={null}>
+          <AirSetupSection part={part} specs={partParamSpecs(part)} update={update} />
+        </Suspense>
+      )}
+      {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'servoSetup') && (
+        <Suspense fallback={null}>
+          <ServoSetupSection part={part} specs={partParamSpecs(part)} update={update} />
+        </Suspense>
+      )}
       {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'driveSetup') && (
         <Suspense fallback={null}>
           <DriveSetupSection part={part} specs={partParamSpecs(part)} update={update} />

@@ -40,7 +40,6 @@ import { ResizeCorner, ResizeGutter, type ResizeTrack } from './components/Resiz
 import { SceneTree } from './components/SceneTree'
 import { PlcPanel } from './components/plc/PlcPanel'
 import type { SettingsTab } from './components/SettingsOverlay'
-import { ProjectsOverlay } from './components/ProjectsOverlay'
 import { FolderLinkBannerHost } from './components/FolderLinkBannerHost'
 import { beginFolderLink, restoreFolderLink, saveProjectToFolderHandle, unlinkProjectFolder } from './project/projectFolderLink'
 import { resolveFolderConflict, restoreFolderSync, syncFolderNow, syncedFolderPath } from './project/projectFolderSync'
@@ -48,14 +47,12 @@ import { splitFiling } from './project/projectSplit'
 import { connectDesktopOpenRequests } from './desktop/desktopProjectBridge'
 import { connectDesktopFileOpens } from './desktop/desktopFileOpen'
 import { importProjectFile } from './project/importProjectFile'
-import { TutorialOverlay } from './components/TutorialOverlay'
 import { useLessonCode } from './tutorial/lessonCode'
+import { savedTutorialProgress } from './tutorial/session'
 import { PHONE_QUERY } from './demo/phoneDemo'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { DesktopUpdateToast } from './components/DesktopUpdateToast'
-import { BenchOverlay } from './components/BenchOverlay'
 import { BENCH_STORAGE_KEY, BenchRun, createScreenWakeLock, readBenchParams, readSavedBench } from './bench'
-import { StatsOverlay } from './components/StatsOverlay'
 import type { FrameStats } from './components/StatsOverlay'
 import { AnnotationOverlay } from './components/AnnotationOverlay'
 import { PartBuildToast } from './components/PartBuildToast'
@@ -69,7 +66,6 @@ import { NewerBuildBanner } from './components/NewerBuildBanner'
 import { RoomModulePrompt } from './components/RoomModulePrompt'
 import { NameDialogHost } from './components/NameDialog'
 import { PartChangeDialogHost } from './components/PartChangeDialog'
-import { ExportProjectDialog } from './components/ExportProjectDialog'
 import { Toolbar } from './components/Toolbar'
 import { ViewportSelectMenu } from './components/ViewportSelectMenu'
 import { ViewportToolbar } from './components/ViewportToolbar'
@@ -128,6 +124,7 @@ import { commandEnabled, runCommand, setCommandCtx, type CommandUi } from './com
 import type { EditorStore } from './store/store'
 import type { ProjectJSON } from '../core/project/project'
 import { RestoreIcon } from './components/toolbarIcons'
+import { readyLazy } from './readyLazy'
 import { importPartFiles, partFilesOf } from './parts/importPartFiles'
 import { handToPartsDock, readPartDrop } from './parts/partDrop'
 import { defineMessages, t } from '../core/i18n'
@@ -143,9 +140,17 @@ const AssignControllerDialog = lazy(() => import('./components/plc/AssignControl
 // Settings and the test results are opened on demand too; lazy, they kept the eager-JS budget (scripts/lib/eager-js.mjs)
 // from a raise when the flow-facts and rig-gizmo work grew the first frame
 const SettingsOverlay = lazy(() => import('./components/SettingsOverlay').then((m) => ({ default: m.SettingsOverlay })))
+// The tour is not in the first frame either. readyLazy (readyLazy.tsx) keeps it from waiting out a Suspense fallback. One
+// left half-finished is fetched at once, so that its card is there when the editor is.
+const Tutorial = readyLazy(() => import('./components/TutorialOverlay').then((m) => m.TutorialOverlay))
+if (savedTutorialProgress()) void Tutorial.preload()
 const ControlPanelWindow = lazy(() => import('./components/panels/ControlPanelWindow').then((m) => ({ default: m.ControlPanelWindow })))
 const GetPartsWindow = lazy(() => import('./components/GetPartsWindow').then((m) => ({ default: m.GetPartsWindow })))
 const PublishPartDialog = PUBLISHING ? lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog }))) : (null as never)
+const ProjectsOverlay = lazy(() => import('./components/ProjectsOverlay').then((m) => ({ default: m.ProjectsOverlay })))
+const ExportProjectDialog = lazy(() => import('./components/ExportProjectDialog').then((m) => ({ default: m.ExportProjectDialog })))
+const StatsOverlay = lazy(() => import('./components/StatsOverlay').then((m) => ({ default: m.StatsOverlay })))
+const BenchOverlay = lazy(() => import('./components/BenchOverlay').then((m) => ({ default: m.BenchOverlay })))
 const TestResultsOverlay = lazy(() => import('./components/TestResultsOverlay').then((m) => ({ default: m.TestResultsOverlay })))
 // desktop only, and loaded at an agent's first call, so it stays off the first frame
 // LAZY: the watch dock is a background tab until a program is being debugged, and it brings the declaration reader
@@ -1328,9 +1333,15 @@ export function App({ store, sim }: AppProps) {
         {state.mode !== 'pilot' && !isPhone && !presenting && <ViewportToolbar store={store} state={state} controller={controller} />}
         {presenting && <PresentOverlay store={store} state={state} controller={controller} />}
         {state.showStats && !presenting && (
-          <StatsOverlay frameStats={frameStats} controller={controller} view={view} running={state.running} simHz={state.simHz} timeScale={state.timeScale} />
+          <Suspense fallback={null}>
+            <StatsOverlay frameStats={frameStats} controller={controller} view={view} running={state.running} simHz={state.simHz} timeScale={state.timeScale} />
+          </Suspense>
         )}
-        {benchEnabled && <BenchOverlay run={benchRun} recovered={benchRecovered} />}
+        {benchEnabled && (
+          <Suspense fallback={null}>
+            <BenchOverlay run={benchRun} recovered={benchRecovered} />
+          </Suspense>
+        )}
         {/* the scene's own notes - visible in pilot mode too, since walking the plant and reading the
             labels is half of what they are for */}
         <AnnotationOverlay store={store} view={view} controller={controller} show={state.showNotes} />
@@ -1570,7 +1581,11 @@ export function App({ store, sim }: AppProps) {
         })()}
       {/* the projects list: every project this browser holds. Not a start screen - /app/ still opens onto the
           working copy, and this is what a returning user reaches for when there is a second one */}
-      {projectsOpen && <ProjectsOverlay store={store} state={state} onClose={() => setProjectsOpen(false)} />}
+      {projectsOpen && (
+        <Suspense fallback={null}>
+          <ProjectsOverlay store={store} state={state} onClose={() => setProjectsOpen(false)} />
+        </Suspense>
+      )}
       {/* the project's own pass/fail criteria, run in-tab (Simulation → Run Project Tests) */}
       {testProject && (
         <Suspense fallback={null}>
@@ -1585,7 +1600,7 @@ export function App({ store, sim }: AppProps) {
         {assignControllerOpen && <AssignControllerDialog store={store} state={state} onClose={() => setAssignControllerOpen(false)} />}
       </Suspense>
       {/* active onboarding tour - desktop only (it drives the catalog + PLC panel, absent on mobile) */}
-      {!isMobile && controller && <TutorialOverlay store={store} state={state} controller={controller} view={view} />}
+      {!isMobile && controller && <Tutorial.Component store={store} state={state} controller={controller} view={view} />}
       {/* in-browser behavior-script editor (Monaco) - one shared mount, opened from anywhere via the store */}
       {state.behaviorEditTarget && (
         <Suspense fallback={null}>
@@ -1615,7 +1630,11 @@ export function App({ store, sim }: AppProps) {
       {/* answers askName() (nameDialog.ts): the app's own prompt, since window.prompt throws in Electron */}
       <NameDialogHost />
       <PartChangeDialogHost />
-      {exportChoices && <ExportProjectDialog store={store} project={exportChoices} onClose={() => setExportChoices(null)} />}
+      {exportChoices && (
+        <Suspense fallback={null}>
+          <ExportProjectDialog store={store} project={exportChoices} onClose={() => setExportChoices(null)} />
+        </Suspense>
+      )}
       {/* in a room: asks before someone else's compiled program runs here */}
       <RoomModulePrompt held={state.plcModuleHeld} />
       {/* sticky "autosave is failing" warning (usually localStorage quota, e.g. a large imported model) - or,

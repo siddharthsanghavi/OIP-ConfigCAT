@@ -1,0 +1,119 @@
+{
+  "name": "The box rides the axis, is pushed onto the table and turned half way round",
+  "duration": 12,
+  "checks": [
+    {
+      "eventually": true,
+      "until": 11,
+      "tag": "Finished",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "AxisFault",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "PusherFault",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "TableFault",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "until": 4,
+      "min": 0.48,
+      "probe": {
+        "pose": {
+          "part": "box-1",
+          "axis": "x"
+        }
+      }
+    },
+    {
+      "always": true,
+      "min": 0.84,
+      "probe": {
+        "pose": {
+          "part": "box-1",
+          "axis": "y"
+        }
+      }
+    },
+    {
+      "eventually": true,
+      "until": 6,
+      "min": 0.18,
+      "probe": {
+        "pose": {
+          "part": "box-1",
+          "axis": "z"
+        }
+      }
+    },
+    {
+      "at": 12,
+      "near": 0.5,
+      "tolerance": 0.03,
+      "probe": {
+        "pose": {
+          "part": "box-1",
+          "axis": "x"
+        }
+      }
+    },
+    {
+      "at": 12,
+      "near": 0.775,
+      "tolerance": 0.03,
+      "probe": {
+        "pose": {
+          "part": "box-1",
+          "axis": "z"
+        }
+      }
+    },
+    {
+      "at": 12,
+      "near": 0,
+      "tolerance": 0.001,
+      "probe": {
+        "joint": {
+          "part": "axis-1",
+          "joint": "x"
+        }
+      }
+    },
+    {
+      "at": 12,
+      "near": 0,
+      "tolerance": 0.001,
+      "probe": {
+        "joint": {
+          "part": "pusher-1",
+          "joint": "rod"
+        }
+      }
+    },
+    {
+      "at": 12,
+      "near": 3.1416,
+      "tolerance": 0.001,
+      "probe": {
+        "joint": {
+          "part": "table-1",
+          "joint": "turn"
+        }
+      }
+    },
+    {
+      "at": 12,
+      "tag": "TableStation",
+      "equals": 1
+    }
+  ]
+}
