@@ -165,7 +165,9 @@ async function main() {
     // prewarm, ~3.5 s after the renderer's round. Counted, that reads as "renderer chunks are serialised" with the
     // renderer's own twenty starting within 6 ms of each other. A worker's fetch never goes through the page's CDP
     // session, so the page's own requests are the renderer's by construction, whatever the bundler calls them.
-    const NOT_RENDERER_BOOT = /workbox|registerSW|\/worker-|draco_/
+    //
+    // The tour loads when the editor mounts it, after the renderer's round, so it is not part of that round.
+    const NOT_RENDERER_BOOT = /workbox|registerSW|\/worker-|draco_|\/Tutorial(Overlay|StepText)-/
     const entryEnd = Math.max(0, ...r.res.filter((x) => /\/assets\/app-.*\.js$/.test(x.u)).map((x) => x.e))
     const rendererChunks = r.res.filter(
       (x) => /\/assets\/.*\.js$/.test(x.u) && x.s >= entryEnd && !NOT_RENDERER_BOOT.test(x.u) && pageRequested.has(x.u),
