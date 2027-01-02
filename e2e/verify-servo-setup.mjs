@@ -5,6 +5,7 @@
 //   E. an actuator with its own controller holds the part to its limits, and checks its load
 //   F. a motor is offered only its own maker's drives and gearheads
 //   G. a motor with its drive built in has none to choose, and a stepper is offered only stepper drives
+//   H. a belt axis takes a catalogue guide and belt, which sets its feed and limits and checks its load
 //   D. a rotary table gets a gearhead, and an axis offers linear or rotary motors by its own Drive
 // In the unbranded edition (OIP_EDITION=unbranded) the section must not be there at all.
 // Run: node e2e/verify-servo-setup.mjs [--shots <dir>]
@@ -109,6 +110,19 @@ try {
     const offered = (await select('gear').locator('option').allInnerTexts()).concat(await select('drive').locator('option').allInnerTexts()).filter((n) => n !== 'None')
     check('F a Festo motor is offered only Festo gearheads and drives', offered.length === 6 && offered.every((n) => n.startsWith('Festo')), offered.join())
     check('F and it fits', (await box.getByRole('alert').count()) === 0, (await params('axis')).servoSetup)
+    await set('axis', { speed: 6, travel: 8, movingMass: 20 })
+    await select('axis').selectOption('hepco-dls3')
+    await settle()
+    p = await params('axis')
+    check('H a guide and belt sets the feed and holds the travel', p.servoSetup.endsWith('/hepco-dls3') && Object.values(p).includes(0.135) && p.travel <= 7.826, JSON.stringify(p))
+    check('H the motor stays', (await select('motor').inputValue()) === 'festo-emmt-as-80-m-hs')
+    if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/belt.png` }) }
+    await set('axis', { movingMass: 400 })
+    await settle()
+    check('H too heavy a load for the carriage is pointed out', (await box.getByRole('alert').allInnerTexts()).join().includes('DLS3'), (await box.getByRole('alert').allInnerTexts()).join(' | '))
+    await select('axis').selectOption('')
+    await settle()
+    check('H None clears the guide and belt', !(await params('axis')).servoSetup.includes('hepco'))
     await set('axis', { drive: 'linear', speed: 1, travel: 1, movingMass: 10 })
     await settle()
     await select('motor').selectOption('smc-lefs25e-12')

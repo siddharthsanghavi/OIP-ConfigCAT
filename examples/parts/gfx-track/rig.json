@@ -1,0 +1,336 @@
+{
+  "id": "oip.gfx-track",
+  "name": "GFX PRT2 Track",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "mover",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.16,
+            0.012,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "plateLength",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "plateWidth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          -0.5,
+          -0.006,
+          0.3985
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": -0.5
+          },
+          {
+            "axis": 2,
+            "param": "plateWidth",
+            "scale": 0.5,
+            "add": 0.3185
+          }
+        ],
+        "colorParam": "plateColor",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.08,
+            0,
+            0
+          ],
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.16,
+              0.4,
+              0.16
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "plateLength",
+                "scale": 1
+              },
+              {
+                "axis": 2,
+                "param": "plateWidth",
+                "scale": 1
+              }
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "base",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.76,
+            0.015,
+            0.76
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "straightLength",
+              "scale": 1,
+              "add": 0.76
+            }
+          ]
+        },
+        "offset": [
+          0,
+          -0.1225,
+          0
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "postA",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.77,
+            0.4
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "standHeight",
+              "scale": 1,
+              "add": -0.13
+            }
+          ]
+        },
+        "offset": [
+          -0.66,
+          -0.515,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": -0.5,
+            "add": -0.16
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -0.5,
+            "add": -0.065
+          }
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "postB",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.77,
+            0.4
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "standHeight",
+              "scale": 1,
+              "add": -0.13
+            }
+          ]
+        },
+        "offset": [
+          0.66,
+          -0.515,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": 0.5,
+            "add": 0.16
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -0.5,
+            "add": -0.065
+          }
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "footA",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.24,
+            0.012,
+            0.6
+          ]
+        },
+        "offset": [
+          -0.66,
+          -0.894,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": -0.5,
+            "add": -0.16
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -1,
+            "add": 0.006
+          }
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "footB",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.24,
+            0.012,
+            0.6
+          ]
+        },
+        "offset": [
+          0.66,
+          -0.894,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": 0.5,
+            "add": 0.16
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -1,
+            "add": 0.006
+          }
+        ],
+        "finish": "frame"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 1.957,
+      "width": 0.957,
+      "top": 0.01,
+      "bottom": -0.9,
+      "params": [
+        {
+          "field": "length",
+          "param": "straightLength",
+          "add": 0.957
+        },
+        {
+          "field": "length",
+          "param": "plateWidth",
+          "scale": 2,
+          "add": -0.32,
+          "plus": true
+        },
+        {
+          "field": "width",
+          "param": "plateWidth",
+          "scale": 2,
+          "add": 0.637
+        },
+        {
+          "field": "bottom",
+          "param": "standHeight",
+          "scale": -1
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "motor",
+      "color": [
+        0.035,
+        0.037,
+        0.042
+      ],
+      "metalness": 0.35,
+      "roughness": 0.5
+    },
+    {
+      "id": "rail",
+      "color": [
+        0.62,
+        0.63,
+        0.65
+      ],
+      "metalness": 0.9,
+      "roughness": 0.24
+    },
+    {
+      "id": "alu",
+      "color": [
+        0.52,
+        0.54,
+        0.56
+      ],
+      "metalness": 0.35,
+      "roughness": 0.45
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.011,
+        0.012,
+        0.014
+      ],
+      "metalness": 0.1,
+      "roughness": 0.6
+    },
+    {
+      "id": "mark",
+      "color": [
+        0.9,
+        0.32,
+        0.01
+      ],
+      "metalness": 0,
+      "roughness": 0.55
+    }
+  ]
+}

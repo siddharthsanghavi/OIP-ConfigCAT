@@ -1,0 +1,77 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "track",
+      "type": "part",
+      "packageId": "oip.gfx-tms",
+      "position": [
+        0,
+        0.9,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "present1Tag": "UnloadPresent",
+        "release1Tag": "UnloadRelease",
+        "present2Tag": "LoadPresent",
+        "release2Tag": "LoadRelease",
+        "slideTag": "SlideLevel",
+        "riderTag": "SlideMover",
+        "upperTag": "UpperMovers",
+        "stations": [
+          [
+            0.5,
+            0,
+            1
+          ],
+          [
+            0.5,
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unloader",
+      "type": "part",
+      "packageId": "oip.despawner",
+      "position": [
+        0,
+        0.86,
+        0.1985
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 0.2,
+        "width": 0.2,
+        "height": 0.2,
+        "countTag": "Unloaded",
+        "blockTag": "UnloadBlock"
+      }
+    },
+    {
+      "id": "loader",
+      "type": "part",
+      "packageId": "oip.box-spawner",
+      "position": [
+        0,
+        1.57,
+        0.1985
+      ],
+      "rotationY": 0,
+      "params": {
+        "boxesPerMinute": 10,
+        "boxColor": "#e8902a",
+        "length": 0.08,
+        "width": 0.08,
+        "height": 0.08,
+        "mass": 0.5,
+        "release": "enable",
+        "runTag": "LoadCmd",
+        "countTag": "Loaded"
+      }
+    }
+  ]
+}

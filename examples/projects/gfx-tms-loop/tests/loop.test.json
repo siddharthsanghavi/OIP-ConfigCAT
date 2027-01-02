@@ -1,0 +1,37 @@
+{
+  "name": "Products are loaded on the upper loop, come down on the transfer slide and are unloaded below",
+  "duration": 45,
+  "checks": [
+    {
+      "eventually": true,
+      "until": 20,
+      "tag": "Unloaded",
+      "min": 1
+    },
+    {
+      "at": 45,
+      "tag": "Unloaded",
+      "min": 5
+    },
+    {
+      "always": true,
+      "max": 0,
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -3,
+              0,
+              -3
+            ],
+            "max": [
+              3,
+              0.85,
+              3
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

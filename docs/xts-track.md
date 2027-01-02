@@ -13,6 +13,10 @@ the curve comes out 267 mm over. Its depth then comes out at 194.9 mm, where the
 A position is metres along the loop from the start of the front straight, in the direction of travel. It does not wrap:
 after one lap a mover stands at its old position plus the loop length, which the `Loop length tag` gives.
 
+`Guide` picks Beckhoff's rail or Hepco's GFX 1-Trak Lite with one of its movers, which sets the mover's length
+([gfx-track.md](gfx-track.md)). The motion is in [_shared/moverTrack.js](../examples/parts/_shared/moverTrack.js), which the GFX
+tracks use too.
+
 ## Who drives the movers
 
 | Control | The program | The part |
@@ -46,7 +50,8 @@ Beckhoff's product pages, read on 2027-01-02:
 
 - Force. Speed and acceleration are limits you set, and no check says whether a mover can reach them with its load. The
   published continuous force is 30 N for the 5-pin magnet plates.
-- A loop standing upright, curves other than 180 degrees, open tracks, and tracks that exchange movers.
+- A loop standing upright, curves other than 180 degrees, and open tracks. Two ovals that
+  exchange movers are the [GFX TMS Track](gfx-track.md).
 - Commands to a real XTS. The track can only show where its movers stand.
 
 [examples/projects/xts-loop](../examples/projects/xts-loop) is a worked example: three stations that load, work on and

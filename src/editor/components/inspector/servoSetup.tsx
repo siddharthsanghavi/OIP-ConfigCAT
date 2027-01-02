@@ -2,9 +2,10 @@
 // (docs/servo-drives.md). It names vendors, so the unbranded build has an empty module in this one's place
 // (scripts/lib/edition-plugin.mjs).
 import type { ParamSpec, PartInstance } from '../../../core/types'
+import { BELT_AXES } from '../../../core/hardware/packs/beltAxes'
 import { ACTUATOR_SETS, MORE_DRIVES, MORE_GEARHEADS, MORE_MOTORS } from '../../../core/hardware/packs/electricActuators'
 import { GEARHEADS, SERVO_DRIVES, SERVO_MOTORS } from '../../../core/hardware/packs/servoDrives'
-import { BUILT_IN, checkActuator, checkServo, drivesFor, formatServoSetup, gearsFor, motorKindOf, parseServoSetup, servoAxisOf, setKindOf, setupOfActuator, suggestServo } from '../../../core/hardware/servoDrives'
+import { BUILT_IN, checkActuator, checkBeltAxis, checkServo, drivesFor, formatServoSetup, gearsFor, motorKindOf, parseServoSetup, servoAxisOf, setKindOf, setupOfActuator, suggestServo } from '../../../core/hardware/servoDrives'
 import type { ServoSetup } from '../../../core/hardware/servoDrives'
 import { defineMessages, t } from '../../../core/i18n'
 import type { Update } from './shared'
@@ -17,6 +18,8 @@ const M = defineMessages('servoSetup', {
   title: 'Motor and Drive',
   motor: 'Motor',
   actuator: 'Cylinder',
+  belt: 'Guide and belt',
+  beltMoves: 'Carries up to {load} N, and its belt pulls up to {force} N',
   gear: 'Gearhead',
   drive: 'Drive',
   notChosen: 'Not chosen',
@@ -108,6 +111,9 @@ export function ServoSetupSection({ part, specs, update }: { part: PartInstance;
   const gear = gears.find((g) => g.id === setup?.gear) ?? null
   const drive = drives.find((d) => d.id === setup?.drive)
 
+  const unit = axis.kind === 'belt' && !set ? BELT_AXES.find((b) => b.id === setup?.axis) : undefined
+  const unitFit = unit && axis.kind === 'belt' ? checkBeltAxis(axis, unit) : null
+
   const write = (next: ServoSetup | null, more: Record<string, number> = {}): void =>
     update('Set Motor and Drive', 'servoSetup', (p) => ({ ...p, params: { ...p.params, servoSetup: next ? formatServoSetup(next) : '', ...more } }) as PartInstance)
   // the part is held to what the actuator allows. Its load is left as it is, and checked.
@@ -125,11 +131,21 @@ export function ServoSetupSection({ part, specs, update }: { part: PartInstance;
   const pickMotor = (id: string): void => {
     if (sets.some((a) => a.id === id)) return pickSet(id)
     const picked = motors.find((m) => m.id === id)
-    if (!picked) return write(null)
+    if (!picked) return write(unit ? { motor: '', gear: '', drive: '', axis: unit.id } : null)
     // a cylinder comes in one size: the part takes its stroke and body, and is held to its speed and acceleration
     const sized: Record<string, number> = picked.kind === 'cylinder' ? { stroke: picked.stroke!, flange: picked.flange!, speed: Math.min(num('speed'), picked.maxSpeed), accel: Math.min(num('accel'), picked.maxAccel!) } : {}
     const as = axis.kind === 'cylinder' ? { ...axis, ...sized } : axis
-    write(suggestServo(as, picked, GEARS, DRIVES), sized)
+    write({ ...suggestServo(as, picked, GEARS, DRIVES), ...(unit ? { axis: unit.id } : {}) }, sized)
+  }
+  // a belt axis fixes the pulley, so the gearhead and drive of a motor already chosen are looked for again
+  const pickUnit = (id: string): void => {
+    const picked = BELT_AXES.find((b) => b.id === id)
+    if (!picked) return write(motor && setup ? { motor: setup.motor, gear: setup.gear, drive: setup.drive } : null)
+    if (axis.kind !== 'belt') return
+    const sized: Record<string, number> = { feed: picked.feed, speed: Math.min(num('speed'), picked.maxSpeed) }
+    if (picked.travel) sized.travel = Math.min(num('travel'), picked.travel)
+    const chain = motor ? suggestServo({ ...axis, feed: picked.feed, speed: sized.speed! }, motor, GEARS, DRIVES) : { motor: '', gear: '', drive: '' }
+    write({ ...chain, axis: picked.id }, sized)
   }
 
   const fit = motor && (drive || motor.builtIn) ? checkServo(axis, motor, gear, drive ?? null) : null
@@ -137,6 +153,15 @@ export function ServoSetupSection({ part, specs, update }: { part: PartInstance;
   return (
     <section className="servo-setup" data-testid="servo-setup">
       <h4>{t(M.title)}</h4>
+      {axis.kind === 'belt' && !set && <Pick name="axis" label={t(M.belt)} value={unit?.id ?? ''} none={t(M.notChosen)} options={BELT_AXES} onPick={pickUnit} />}
+      {unit && unitFit && (
+        <>
+          <ul className="servo-setup-sums">
+            <li>{t(M.beltMoves, { load: unit.load, force: unit.force })}</li>
+          </ul>
+          <Verdict {...unitFit} />
+        </>
+      )}
       <Pick name="motor" label={t(kind === 'cylinder' ? M.actuator : M.motor)} value={set?.id ?? motor?.id ?? ''} none={t(M.notChosen)} options={motors} sets={sets} onPick={pickMotor} />
       {setup && motor && fit && (
         <>

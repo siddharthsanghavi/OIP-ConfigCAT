@@ -121,6 +121,8 @@
   "oip.gantry/29300-26dw7f86bbt.json": "c746430dce26b853",
   "oip.gantry/29459-jbdlqmdvyu.json": "c746430dce26b853",
   "oip.gantry/29575-ytpohysakl.json": "c746430dce26b853",
+  "oip.gfx-tms/63201-1fr1wxhu4rk.json": "ae893a4533a0dea5",
+  "oip.gfx-track/53642-1cd0ijtyijd.json": "ae893a4533a0dea5",
   "oip.guard-rail/3168-1t4vj8zmzjr.json": "42ca9cfeb22c9248",
   "oip.guard-rail/3169-1zenm00fp9s.json": "42ca9cfeb22c9248",
   "oip.ibc-tote/6670-2bnxbfu8135.json": "c2edca529823470a",
@@ -273,5 +275,6 @@
   "oip.xplanar-table/54403-51s2fvqb8g.json": "42ca9cfeb22c9248",
   "oip.xts-track/40303-1hnqgntivc9.json": "ae893a4533a0dea5",
   "oip.xts-track/49751-mdumq3oh7r.json": "ae893a4533a0dea5",
+  "oip.xts-track/56527-1inbhbp4s7c.json": "ae893a4533a0dea5",
   "oip.zoned-roller-conveyor/45285-iqoi6n6i6p.json": "8927a00aa2cffe25"
 }

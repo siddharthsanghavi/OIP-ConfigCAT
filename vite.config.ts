@@ -10,6 +10,7 @@ import { computeAssetVersions } from './scripts/lib/asset-versions.mjs'
 import { bundledLicenses } from './scripts/lib/bundled-licenses.mjs'
 import { unbrandedEdition, VENDOR_FILES } from './scripts/lib/edition-plugin.mjs'
 import { monacoDompurify } from './scripts/lib/monaco-dompurify.mjs'
+import { partText } from './scripts/lib/part-text-plugin.mjs'
 import { sitemapXml } from './scripts/lib/sitemap.mjs'
 import { FULL_EDITION, UNBRANDED_EDITION } from './src/core/edition.ts'
 
@@ -231,6 +232,8 @@ export default defineConfig({
     react(),
     renderFullReload,
     ...(UNBRANDED ? [unbrandedEdition({ root: entry('./'), full: FULL_EDITION, edition: EDITION })] : [sitemapPlugin()]),
+    // the text part scripts share, stored once (scripts/lib/part-text-plugin.mjs)
+    partText(entry('./')),
     assetVersions,
     coiHeadersOn304,
     devProdAssets,
