@@ -1,6 +1,6 @@
 import { EDITION, PART_EXTENSIONS } from '../../core/edition'
 import { partCreditText } from '../parts/partCredit'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, MouseEvent as ReactMouseEvent } from 'react'
 import { versionedAssetUrl } from '../../core/assetVersions'
 import { PART_DEFS } from '../../core/types'
@@ -33,12 +33,10 @@ import { importPartFiles, partFilesOf } from '../parts/importPartFiles'
 import { readPartDrop, receivePartDrops, type PartDrop } from '../parts/partDrop'
 import { ImportRunning } from './ImportRunning'
 import { isModelFile, isRobotArchive, isUrdfFile, MODEL_ACCEPT, newPartFromModel, partNameFromFile } from '../parts/modelPartImport'
-import { RobotOptionsDialog } from './RobotOptionsDialog'
-import { readyLazy } from '../readyLazy'
 import { addProduct, readProductModel, type ProductModel } from '../parts/productImport'
 
-// opened by a dropped model, so not in the first frame
-const ProductImport = readyLazy(() => import('./ProductImportDialog').then((m) => m.ProductImportDialog))
+const ProductImportDialog = lazy(() => import('./ProductImportDialog').then((m) => ({ default: m.ProductImportDialog })))
+const RobotOptionsDialog = lazy(() => import('./RobotOptionsDialog').then((m) => ({ default: m.RobotOptionsDialog })))
 
 const M = defineMessages('catalog', {
   title: 'Parts',
@@ -906,34 +904,38 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
       </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
       {productModel && store && (
-        <ProductImport.Component
-          file={productModel.file}
-          pieces={productModel.pieces}
-          order={productModel.order}
-          initialName={partNameFromFile(productModel.file)}
-          onClose={() => setProductModel(null)}
-          onImport={(plan) => {
-            const model = productModel
-            setProductModel(null)
-            try {
-              addProduct(store, model, plan, plan.finished)
-            } catch (err) {
-              alert(t(M.importProductFailed, { error: err instanceof Error ? err.message : String(err) }))
-            }
-          }}
-        />
+        <Suspense fallback={null}>
+          <ProductImportDialog
+            file={productModel.file}
+            pieces={productModel.pieces}
+            order={productModel.order}
+            initialName={partNameFromFile(productModel.file)}
+            onClose={() => setProductModel(null)}
+            onImport={(plan) => {
+              const model = productModel
+              setProductModel(null)
+              try {
+                addProduct(store, model, plan, plan.finished)
+              } catch (err) {
+                alert(t(M.importProductFailed, { error: err instanceof Error ? err.message : String(err) }))
+              }
+            }}
+          />
+        </Suspense>
       )}
       {robotOptions && (
-        <RobotOptionsDialog
-          file={robotOptions.root.split('/').pop() ?? robotOptions.root}
-          switches={robotOptions.switches}
-          onClose={() => setRobotOptions(null)}
-          onImport={(changed) => {
-            const { files, root, args } = robotOptions
-            setRobotOptions(null)
-            void importRobot(files, root, { ...args, ...changed }, true)
-          }}
-        />
+        <Suspense fallback={null}>
+          <RobotOptionsDialog
+            file={robotOptions.root.split('/').pop() ?? robotOptions.root}
+            switches={robotOptions.switches}
+            onClose={() => setRobotOptions(null)}
+            onImport={(changed) => {
+              const { files, root, args } = robotOptions
+              setRobotOptions(null)
+              void importRobot(files, root, { ...args, ...changed }, true)
+            }}
+          />
+        </Suspense>
       )}
     </div>
   )

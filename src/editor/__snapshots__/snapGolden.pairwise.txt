@@ -1,5 +1,5 @@
 # golden.edge-mount-rail: 168 snapped probes
-# golden.two-mount-sensor: 11592 snapped probes
+# golden.two-mount-sensor: 11776 snapped probes
 # oip.air-cylinder: 732 snapped probes
 # oip.belt-conveyor: 296 snapped probes
 # oip.belt-conveyor~incline: 296 snapped probes
@@ -21,8 +21,8 @@
 # oip.laser-sensor: 1092 snapped probes
 # oip.platform: 180 snapped probes
 # oip.platform~tall: 184 snapped probes
-# oip.push-button: 11589 snapped probes
-# oip.rack: 4384 snapped probes
+# oip.push-button: 11773 snapped probes
+# oip.rack: 4464 snapped probes
 # oip.roller-conveyor: 218 snapped probes
 # oip.roller-conveyor~short-narrow: 498 snapped probes
 # oip.roller-conveyor~tilt12: 218 snapped probes
@@ -34,7 +34,7 @@
 # oip.stairs~short: 68 snapped probes
 # oip.turntable-conveyor: 468 snapped probes
 # oip.turntable-conveyor~turned: 468 snapped probes
-# oip.valve-manifold: 11592 snapped probes
+# oip.valve-manifold: 11776 snapped probes
 # oip.zoned-roller-conveyor: 302 snapped probes
 golden.edge-mount-rail onto oip.platform: 84 36e04922851e7a8b
 golden.edge-mount-rail onto oip.platform~tall: 84 2751d62228555004
@@ -98,6 +98,7 @@ golden.two-mount-sensor onto oip.turntable-conveyor~turned: 184 4cd9bf7f04a39794
 golden.two-mount-sensor onto oip.unit-load: 184 b10c707c427c6103
 golden.two-mount-sensor onto oip.valve-manifold: 184 1feaf56a201279d9
 golden.two-mount-sensor onto oip.vision-camera: 184 167b095377d43260
+golden.two-mount-sensor onto oip.xplanar-table: 184 cc3409542196b7a1
 golden.two-mount-sensor onto oip.xts-track: 184 f2f3ffe163524030
 golden.two-mount-sensor onto oip.zoned-roller-conveyor: 184 9dd01c11618c87f2
 oip.air-cylinder onto golden.guard-stand: 72 a0d42665e8813e01
@@ -297,6 +298,7 @@ oip.push-button onto oip.turntable-conveyor~turned: 184 6113a48a3edb915b
 oip.push-button onto oip.unit-load: 184 b691e91364f09455
 oip.push-button onto oip.valve-manifold: 184 2a8b20bb2027f894
 oip.push-button onto oip.vision-camera: 184 b807b637be46c0f0
+oip.push-button onto oip.xplanar-table: 184 ba838ea51bf853f9
 oip.push-button onto oip.xts-track: 184 1ae6b6a4df35c2e5
 oip.push-button onto oip.zoned-roller-conveyor: 184 3a5d719a8d7b3e6f
 oip.rack onto golden.edge-mount-rail: 92 b701e53d067a61d8
@@ -359,6 +361,7 @@ oip.rack onto oip.turntable-conveyor~turned: 16 21f6a790b50b2084
 oip.rack onto oip.unit-load: 80 69ed7326be84a08c
 oip.rack onto oip.valve-manifold: 92 63416cefb245fd41
 oip.rack onto oip.vision-camera: 92 512a5ed25d6339d9
+oip.rack onto oip.xplanar-table: 80 3fcb54bba9d45b49
 oip.rack onto oip.zoned-roller-conveyor: 16 7cf9c269abf817d8
 oip.roller-conveyor onto oip.belt-conveyor: 24 a1f92b93fe752608
 oip.roller-conveyor onto oip.belt-conveyor~incline: 24 1c6effbf7e24d904
@@ -536,6 +539,7 @@ oip.valve-manifold onto oip.turntable-conveyor~turned: 184 1820406061df0c26
 oip.valve-manifold onto oip.unit-load: 184 cf5470082ffbcdb4
 oip.valve-manifold onto oip.valve-manifold: 184 ed992295c5bddff1
 oip.valve-manifold onto oip.vision-camera: 184 ea1c48d3dddee67e
+oip.valve-manifold onto oip.xplanar-table: 184 b286f8a973530df7
 oip.valve-manifold onto oip.xts-track: 184 0b673fc3dfc051b7
 oip.valve-manifold onto oip.zoned-roller-conveyor: 184 dcdb19721b26aca1
 oip.zoned-roller-conveyor onto oip.belt-conveyor: 32 271232c341b85eaa

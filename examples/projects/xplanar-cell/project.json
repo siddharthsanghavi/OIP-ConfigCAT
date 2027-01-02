@@ -1,0 +1,11 @@
+{
+  "version": 7,
+  "name": "XPlanar Cell",
+  "scene": "scene.json",
+  "program": [
+    "plc/program.st"
+  ],
+  "tests": [
+    "tests/cell.test.json"
+  ]
+}

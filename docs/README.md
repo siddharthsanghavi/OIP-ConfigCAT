@@ -35,6 +35,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 - [Pneumatics](pneumatics.md) - the air cylinder, pick-and-place and valve manifold, and the products that fit them
 - [Servo drives](servo-drives.md) - the servo axis parts, and which motors and drives can move them
 - [XTS Track](xts-track.md) - a linear motor loop with movers: how each is driven, and what the model leaves out
+- [XPlanar Table](xplanar-table.md) - planar motor tiles with movers: how a program sends them, and how they keep apart
 - [Roller drives](roller-drives.md) - the zoned roller conveyor, and which drive cards run which motor rollers
 
 ## Snapping and placement
