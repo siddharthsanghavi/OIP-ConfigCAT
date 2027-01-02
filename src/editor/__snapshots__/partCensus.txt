@@ -965,3 +965,45 @@ lamps [] animates=false
   link body {body:true,shape:box}
   link lens {shape:cylinder}
   link eye {camera:true,shape:frame}
+
+## oip.zoned-roller-conveyor (rig)
+class {conveyor:true,straight:{length:3.0000,width:0.6000},tailOrigin:false,worldPhaseRollers:true}
+footprint {hx:1.5000,hz:0.3000,y0:-0.4000,y1:0.0500}
+plugs []
+params reserved=[speed] tags=[eye1Tag:out:BOOL,eye2Tag:out:BOOL,eye3Tag:out:BOOL,eye4Tag:out:BOOL,run1Tag:in:BOOL,run2Tag:in:BOOL,run3Tag:in:BOOL,run4Tag:in:BOOL,speedTag:in:REAL,speedFpmTag:in:REAL,runTag:in:BOOL,releaseTag:in:BOOL,fullTag:out:BOOL,runningTag:out:BOOL]
+lamps [] animates=true
+  link deck1 {conveys:true,hidden:true,shape:box}
+  link deck2 {conveys:true,hidden:true,shape:box}
+  link deck3 {conveys:true,hidden:true,shape:box}
+  link deck4 {conveys:true,hidden:true,shape:box}
+  link eye1 {sensesBeam:true,shape:frame}
+  link eye2 {sensesBeam:true,shape:frame}
+  link eye3 {sensesBeam:true,shape:frame}
+  link eye4 {sensesBeam:true,shape:frame}
+  link roller {shape:frame}
+  link wallL {body:true,frameSide:left,look:frame,shape:box}
+  link wallR {body:true,frameSide:right,look:frame,shape:box}
+  link flangeL {frameSide:left,look:frame,shape:box}
+  link flangeR {frameSide:right,look:frame,shape:box}
+  link guardL {body:true,guardSide:left,guardWall:true,look:guard,shape:box,toggledBy:leftGuard}
+  link guardR {body:true,guardSide:right,guardWall:true,look:guard,shape:box,toggledBy:rightGuard}
+  link lipL {guardSide:left,look:guard,shape:box,toggledBy:leftGuard}
+  link lipR {guardSide:right,look:guard,shape:box,toggledBy:rightGuard}
+  link legs {shape:leg}
+  drawn[0] {instances:10.0000,look:roller,rides:roller,spins:true}
+  drawn[1] {instances:20.0000,look:roller,noShadow:true,rides:roller,spins:true}
+  drawn[2] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[3] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[4] {instances:10.0000,look:roller,rides:roller,spins:true}
+  drawn[5] {instances:20.0000,look:roller,noShadow:true,rides:roller,spins:true}
+  drawn[6] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[7] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[8] {instances:10.0000,look:roller,rides:roller,spins:true}
+  drawn[9] {instances:20.0000,look:roller,noShadow:true,rides:roller,spins:true}
+  drawn[10] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[11] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[12] {instances:10.0000,look:roller,rides:roller,spins:true}
+  drawn[13] {instances:20.0000,look:roller,noShadow:true,rides:roller,spins:true}
+  drawn[14] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[15] {instances:18.0000,look:mesh,material:band,noShadow:true,rides:roller}
+  drawn[16] {material:dark}

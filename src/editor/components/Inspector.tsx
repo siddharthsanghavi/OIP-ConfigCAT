@@ -48,6 +48,7 @@ import { selectionSet } from '../store/selectionSet'
 
 // (the unbranded build leaves the module out: scripts/lib/edition-plugin.mjs)
 const AirSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/airSetup').then((m) => ({ default: m.AirSetupSection }))) : (null as never)
+const DriveSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/driveSetup').then((m) => ({ default: m.DriveSetupSection }))) : (null as never)
 
 const M = defineMessages('inspector', {
   partsSelected: { one: '{count} part selected', other: '{count} parts selected' },
@@ -583,6 +584,11 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
       {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'servoSetup') && (
         <Suspense fallback={null}>
           <ServoSetupSection part={part} specs={partParamSpecs(part)} update={update} />
+        </Suspense>
+      )}
+      {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'driveSetup') && (
+        <Suspense fallback={null}>
+          <DriveSetupSection part={part} specs={partParamSpecs(part)} update={update} />
         </Suspense>
       )}
       {/* the filter searches the params below it, so a part with none (a group) has no filter */}

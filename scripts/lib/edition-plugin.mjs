@@ -15,6 +15,7 @@ const CARRIED_TEXT = /\/(docs\/part-authoring-guide\.md|packages\/part-sdk\/(glo
 const NO_DIALOG = '\0oip-edition:no-publish-dialog'
 const NO_AIR = '\0oip-edition:no-air-setup'
 const NO_SERVOS = '\0oip-edition:no-servo-setup'
+const NO_DRIVES = '\0oip-edition:no-drive-setup'
 
 const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.html': 'text/html', '.txt': 'text/plain' }
 
@@ -62,11 +63,13 @@ export function unbrandedEdition({ root, full, edition }) {
       if (source === './components/PublishPartDialog') return NO_DIALOG
       if (source === './inspector/airSetup') return NO_AIR
       if (source === './inspector/servoSetup') return NO_SERVOS
+      if (source === './inspector/driveSetup') return NO_DRIVES
       return null
     },
     load(id) {
       if (id === NO_AIR) return 'export const AirSetupSection = null'
       if (id === NO_SERVOS) return 'export const ServoSetupSection = null'
+      if (id === NO_DRIVES) return 'export const DriveSetupSection = null'
       return id === NO_DIALOG ? 'export const PublishPartDialog = null' : null
     },
     transform: {

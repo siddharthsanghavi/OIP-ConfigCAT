@@ -35,6 +35,7 @@ import {
   PencilIcon,
   PilotIcon,
   PlayIcon,
+  ControlPanelIcon,
   SettingsIcon,
   ShareIcon,
   StopIcon,
@@ -135,6 +136,7 @@ const M = defineMessages('toolbar', {
   distractionFreeTitle: '{label}: Shift+Click also toggles browser fullscreen',
   distractionFree: 'Distraction Free Mode',
   settings: 'Settings',
+  controlPanels: 'Control Panels: lay out enclosures to scale',
   helpTitle: 'Help: keyboard shortcuts, the tutorial, and the project on GitHub',
   help: 'Help',
   tutorialTitle: 'Opens in a project of its own. The one you are in is kept',
@@ -677,6 +679,17 @@ export function Toolbar({ store, state, controller }: ToolbarProps) {
           <DistractionFreeIcon />
         </button>
         <span className="toolbar-sep" aria-hidden="true" />
+        {/* a screen of its own, so it needs a way in where there is no menu bar (the browser) */}
+        <button
+          className="icon-toggle"
+          title={t(M.controlPanels)}
+          aria-label={commandLabel('plc.controlPanels')}
+          disabled={!commandEnabled('plc.controlPanels')}
+          onClick={() => runCommand('plc.controlPanels')}
+          data-testid="toolbar-control-panels"
+        >
+          <ControlPanelIcon />
+        </button>
         {/* Settings has a button of its own, since Help is not where anyone looks for preferences. Hidden on
             the mobile layout (CSS) with the other icon buttons. */}
         <button

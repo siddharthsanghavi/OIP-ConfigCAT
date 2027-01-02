@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
+import { newPanel } from '../core/hardware/panelEdit'
 import { createPart, createSdkPart, nextId, serializeScene, setNextIdSuffix } from '../core/scene/scene'
 import { isAncestor } from '../core/scene/hierarchy'
 import { clearPackages, registerPackage } from '../core/parts/partRegistry'
@@ -1058,5 +1059,23 @@ describe('a room holding a part this app cannot read', () => {
       }
     })
     expect(docToScene(doc).parts.map((p) => p.id)).toEqual(richScene().parts.map((p) => p.id))
+  })
+})
+
+describe("the scene's control panels in a room (PANELS_META)", () => {
+  it('reach a peer, follow an edit, and go when the last is removed', () => {
+    const ydoc = new Y.Doc()
+    const panel = newPanel([], 'Panel 1', { widthMm: 600, heightMm: 800, depthMm: 250 })
+    const scene: SceneJSON = { version: SCENE_VERSION, parts: [], panels: [panel] }
+    sceneToDoc(scene, ydoc)
+    expect(docToScene(ydoc).panels).toEqual([panel])
+    expect(docToScene(ydoc).panels).toBe(docToScene(ydoc).panels)
+    const wider = { ...scene, panels: [{ ...panel, widthMm: 800 }] }
+    ydoc.transact(() => applySceneDiff(ydoc, scene, wider), LOCAL_ORIGIN)
+    expect(docToScene(ydoc).panels![0]!.widthMm).toBe(800)
+    ydoc.transact(() => applySceneDiff(ydoc, wider, { version: SCENE_VERSION, parts: [] }), LOCAL_ORIGIN)
+    expect(ydoc.getMap('meta').has('panels')).toBe(false)
+    ydoc.getMap('meta').set('panels', '{not json')
+    expect('panels' in docToScene(ydoc)).toBe(false)
   })
 })

@@ -1,10 +1,10 @@
 # I/O racks
 
-`src/core/hardware/` describes control hardware by what it does. It has no scene, no drawing and no interface yet: it is
-the model that a panel layout, a wiring map and an I/O list can all read.
+`src/core/hardware/` describes control hardware by what it does. It has no scene and no drawing: it is
+the model that a panel layout ([control-panels.md](control-panels.md)), a wiring map and an I/O list can all read.
 
 - [modules.ts](../src/core/hardware/modules.ts): the generic catalogue. A module has a kind (head, I/O, power feed, supply,
-  end cover), a width, its terminals and what each carries, and the current it draws. The figures are ordinary values to
+  end cover), its width, height and depth, its terminals and what each carries, and the current it draws. The figures are ordinary values to
   plan with, not a data sheet's.
 - [rack.ts](../src/core/hardware/rack.ts): `rackAddresses` gives each channel an IEC address from the order on the rail,
   and `checkRack` says what would stop the rack working.

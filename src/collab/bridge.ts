@@ -30,6 +30,7 @@ import {
   ST_CONTROLLER_META,
   PLCS_META,
   DISPLAY_META,
+  PANELS_META,
   UNITS_META,
   LENGTH_UNIT_META,
   stProgramText,
@@ -280,7 +281,7 @@ export function rebaseLocalChange(base: SceneJSON, before: SceneJSON, after: Sce
   for (const p of changed.values()) if (!was.has(p.id)) parts.push(p) // added here
   const out: SceneJSON = { ...base, parts }
   // the scene's settings (schema.ts keeps them in `meta`), where this change set one
-  const take = <K extends 'units' | 'lengthUnit' | 'plcs' | 'display'>(k: K): void => {
+  const take = <K extends 'units' | 'lengthUnit' | 'plcs' | 'display' | 'panels'>(k: K): void => {
     if (after[k] === before[k]) return
     if (after[k] === undefined) delete out[k]
     else out[k] = after[k]
@@ -289,6 +290,7 @@ export function rebaseLocalChange(base: SceneJSON, before: SceneJSON, after: Sce
   take('lengthUnit')
   take('plcs')
   take('display')
+  take('panels')
   return out
 }
 
@@ -410,13 +412,13 @@ export class CollabBridge {
     // its own origin, not LOCAL_ORIGIN, so the echo guard below does not catch it.
     const sceneTypes = [partsMap(ydoc), orderArray(ydoc), packagesMap(ydoc)]
     // ...plus four keys of `meta`, the scene's Units, Length, controllers and display list (schema.ts UNITS_META,
-    // LENGTH_UNIT_META, PLCS_META, DISPLAY_META); the rest
+    // LENGTH_UNIT_META, PLCS_META, DISPLAY_META, PANELS_META); the rest
     // of meta has its own observers
     const meta = metaMap(ydoc)
     const movedScene = (txn: Y.Transaction): boolean => {
       for (const t of txn.changedParentTypes.keys()) if ((sceneTypes as readonly unknown[]).includes(t)) return true
       // (a loop, not a spread: this runs on every transaction, one per keystroke in the room's program)
-      for (const [t, keys] of txn.changed) if ((t as unknown) === meta && (keys.has(UNITS_META) || keys.has(LENGTH_UNIT_META) || keys.has(PLCS_META) || keys.has(DISPLAY_META))) return true
+      for (const [t, keys] of txn.changed) if ((t as unknown) === meta && (keys.has(UNITS_META) || keys.has(LENGTH_UNIT_META) || keys.has(PLCS_META) || keys.has(DISPLAY_META) || keys.has(PANELS_META))) return true
       return false
     }
     this.afterTxn = (txn: Y.Transaction): void => {
