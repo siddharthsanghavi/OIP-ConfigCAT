@@ -77,6 +77,8 @@ export interface WiredTag {
   programWrites: boolean
   /** the program declares it as a VAR_INPUT (the program reads it) */
   programReads: boolean
+  /** every part that reads it takes it as a reading, not a command (`holdOnLoss`) */
+  hold?: true
 }
 
 export interface WiringReport {
@@ -98,6 +100,8 @@ interface Decl {
   replaces?: string
   /** the part reads the tag only while a program drives it (`onlyWhenDriven`): undriven, it runs on its own setting */
   gated?: boolean
+  /** the part reads the tag as a reading that keeps its last value (`holdOnLoss`) */
+  hold?: boolean
 }
 
 /** A tag param as the problem text names it: the part, then the param as its Inspector row reads ("Belt1 (Run tag)"). */
@@ -229,7 +233,7 @@ export function checkWiring(parts: readonly WiringPart[], link?: Pick<PlcLink, '
       }
       const list = byTag.get(tag) ?? []
       const replaced = spec.setpointFor ? specs.find((s) => s.key === spec.setpointFor) : undefined
-      list.push({ partId: p.id, partLabel: p.name ?? p.id, paramLabel: labelHead(spec.label), dir: spec.dir, stType: spec.stType, ...(replaced ? { replaces: labelHead(replaced.label) } : {}), ...(spec.onlyWhenDriven ? { gated: true } : {}) })
+      list.push({ partId: p.id, partLabel: p.name ?? p.id, paramLabel: labelHead(spec.label), dir: spec.dir, stType: spec.stType, ...(replaced ? { replaces: labelHead(replaced.label) } : {}), ...(spec.onlyWhenDriven ? { gated: true } : {}), ...(spec.holdOnLoss ? { hold: true } : {}) })
       byTag.set(tag, list)
     }
   }
@@ -321,6 +325,7 @@ export function checkWiring(parts: readonly WiringPart[], link?: Pick<PlcLink, '
       type,
       programWrites,
       programReads,
+      ...(readers.length > 0 && readers.every((r) => r.hold) ? { hold: true as const } : {}),
     })
   }
 

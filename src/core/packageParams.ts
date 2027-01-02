@@ -128,6 +128,8 @@ export function schemaToParamSpecs(schema: ParamSchema): ParamSpec[] {
       if (typeof s.unit === 'string' && s.unit) spec.unit = s.unit
       // read only while a program drives it: undriven, the part runs on its own setting rather than on a 0
       if (s.onlyWhenDriven === true || s.autoWhenDriven === true) spec.onlyWhenDriven = true
+      // a reading keeps its last value when the PLC stops answering (editor/links/clientLink.ts)
+      if (s.holdOnLoss === true) spec.holdOnLoss = true
       // a code tag's meanings, for the field's listing
       if (Array.isArray(s.values)) spec.values = s.values.filter((v) => v && typeof v.value === 'number' && typeof v.label === 'string').map((v) => ({ value: v.value, label: v.label }))
     } else if (s.type === 'partRef') {

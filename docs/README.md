@@ -33,6 +33,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 - [Control panels](control-panels.md) - enclosures laid out to scale, what fits, and the racks and addresses a layout gives
 - [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
 - [Pneumatics](pneumatics.md) - the air cylinder, pick-and-place and valve manifold, and the products that fit them
+- [Showing real axes](real-axes.md) - parts that stand where the axes and movers of a PLC outside the app stand
 - [Servo drives](servo-drives.md) - the servo axis parts, and which motors and drives can move them
 - [XTS Track](xts-track.md) - a linear motor loop with movers: how each is driven, and what the model leaves out
 - [XPlanar Table](xplanar-table.md) - planar motor tiles with movers: how a program sends them, and how they keep apart

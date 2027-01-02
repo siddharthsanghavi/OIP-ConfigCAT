@@ -1,0 +1,456 @@
+{
+  "format": 6,
+  "id": "oip.rotary-table",
+  "name": "Servo Rotary Table",
+  "params": {
+    "diameter": {
+      "type": "number",
+      "default": 0.8,
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05,
+      "label": "Diameter (m)",
+      "desc": "Size of the round table."
+    },
+    "height": {
+      "type": "number",
+      "default": 0.8,
+      "min": 0.45,
+      "max": 2,
+      "step": 0.01,
+      "label": "Table height (m)",
+      "desc": "Top of the table above the floor."
+    },
+    "stations": {
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 24,
+      "step": 1,
+      "label": "Stations",
+      "desc": "How many equal steps make a full turn. Each is marked on the table."
+    },
+    "movingMass": {
+      "type": "number",
+      "default": 20,
+      "min": 0.1,
+      "max": 2000,
+      "step": 0.1,
+      "label": "Moving mass (kg)",
+      "group": "Motion",
+      "desc": "Table, fixtures and loads together. It is used to size the motor, and does not change how the table moves."
+    },
+    "speed": {
+      "type": "number",
+      "default": 180,
+      "min": 1,
+      "max": 1800,
+      "step": 1,
+      "label": "Speed (°/s)",
+      "group": "Motion",
+      "desc": "Top speed of a move. In follow mode the program's setpoints set the speed."
+    },
+    "accel": {
+      "type": "number",
+      "default": 360,
+      "min": 1,
+      "max": 7200,
+      "step": 1,
+      "label": "Acceleration (°/s²)",
+      "group": "Motion",
+      "desc": "How hard the table speeds up and brakes. A load that is not clamped slides when this is more than friction can hold."
+    },
+    "clampOn": {
+      "type": "boolean",
+      "default": false,
+      "label": "Clamp closed",
+      "group": "Start state",
+      "desc": "Hold what stands on the table. A clamp tag takes over once one is named."
+    },
+    "mode": {
+      "type": "enum",
+      "default": "index",
+      "label": "Mode",
+      "group": "Comms",
+      "desc": "How the program drives the table. Index: each Execute turns it one station on. Target: write an angle and pulse Execute; it goes the short way round. Follow setpoints: hold Execute and stream the angle every scan. Show a real axis: the table stands where an axis on a PLC stands.",
+      "options": [
+        {
+          "value": "index",
+          "label": "Index one station (table plans the move)"
+        },
+        {
+          "value": "position",
+          "label": "Move to an angle (table plans the move)"
+        },
+        {
+          "value": "follow",
+          "label": "Follow PLC setpoints (PLC plans the motion)"
+        },
+        {
+          "value": "mirror",
+          "label": "Show a real axis (its PLC gives the position)"
+        }
+      ]
+    },
+    "enableTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Enable tag",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": [
+          "index",
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Powers the drive. Drop it and the axis stops where it is and abandons its move. Until a program drives it, or with it empty, the drive is always on."
+    },
+    "targetTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Target tag",
+      "unit": "°",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "The angle to turn to, in degrees. An angle past a full turn counts round again."
+    },
+    "executeTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Execute tag",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": [
+          "index",
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "A false-to-true edge starts a move, so drop it and raise it again for each one. In follow mode, hold it true for as long as the axis should track the target."
+    },
+    "doneTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Done tag",
+      "group": "Comms",
+      "desc": "True while the axis is idle and ready for the next move. In follow mode, and showing a real axis: true while it sits on the position it was given."
+    },
+    "faultTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Fault tag",
+      "group": "Comms",
+      "desc": "True when the last move was refused (the drive not enabled) or ended at the end of the travel. The next move clears it. Showing a real axis: true while that axis stands past the end of this one."
+    },
+    "actualTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Actual position tag",
+      "unit": "°",
+      "group": "Comms",
+      "desc": "Where the axis is now, every scan, in the same unit as the target."
+    },
+    "axisTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "holdOnLoss": true,
+      "default": "",
+      "label": "Axis position tag",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": "mirror"
+      },
+      "desc": "Where the axis stands, by its name on the PLC. The part only reads it and never commands the axis. It waits until the PLC answers, and stays where it is when the PLC goes away."
+    },
+    "axisScale": {
+      "type": "number",
+      "default": 360,
+      "min": -10000000,
+      "max": 10000000,
+      "step": 1,
+      "label": "Axis units per turn",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": "mirror"
+      },
+      "desc": "How far the axis's own position counts for one turn. A negative number is an axis that counts the other way."
+    },
+    "axisZero": {
+      "type": "number",
+      "default": 0,
+      "min": -10000000,
+      "max": 10000000,
+      "step": 1,
+      "label": "Axis position at zero",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": "mirror"
+      },
+      "desc": "What the axis's own position reads when the part is at 0."
+    },
+    "stationTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station tag",
+      "group": "Comms",
+      "visibleWhen": {
+        "param": "mode",
+        "is": "index"
+      },
+      "desc": "Which station the table is at or turning to, counting from 0."
+    },
+    "clampTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Clamp tag",
+      "group": "Comms",
+      "desc": "Hold or release what stands on the table, for as long as it is true."
+    },
+    "servoSetup": {
+      "type": "string",
+      "default": "",
+      "hidden": true,
+      "label": "Motor and drive"
+    }
+  },
+  "behavior": "// Servo Rotary Table: a round table turned by a servo motor through a gearhead under it. The origin is on the floor\n// under the centre. Loads ride on it by friction or held by its clamp.\n//\n// By default each Execute turns it one station on. It can also take an angle in degrees or a setpoint streamed every\n// scan (_shared/servoDevice.js). Positive is counter-clockwise seen from above.\n//\n// This is the part's source. `npm run build-parts` writes behavior.ts and rig.json.\n\n// ---- from examples/parts/_shared/axisMirror.js ----\nconst WINDOW = 0.1\n\nconst mirrorState = () => ({ seen: [], next: 0, last: NaN })\n\n// One tick: `reading` in the part's own unit, or null while there is none yet. Returns where to show the axis, or null.\n// `period` is what the position wraps at (a turn, a loop), 0 for an axis that does not wrap. The result is not wrapped.\nfunction mirrorAxis(m, reading, period, dt) {\n  if (reading === null || !Number.isFinite(reading)) return m.seen.length ? meanOf(m.seen) : null\n  // a wrapping axis is taken the short way round, whether its controller wraps the position or counts on\n  m.last = period > 0 && m.seen.length ? m.last + (reading - m.last - period * Math.round((reading - m.last) / period)) : reading\n  const n = Math.max(1, Math.round(WINDOW / dt))\n  if (!m.seen.length) for (let i = 0; i < n; i++) m.seen.push(m.last)\n  m.seen[m.next % m.seen.length] = m.last\n  m.next = (m.next + 1) % m.seen.length\n  return meanOf(m.seen)\n}\n\n// The mean, taken about the first value, so a standing axis gives its position exactly.\nfunction meanOf(seen) {\n  let sum = 0\n  for (let i = 1; i < seen.length; i++) sum += seen[i] - seen[0]\n  return seen[0] + sum / seen.length\n}\n\n// A position tag in the part's unit: the axis's own reading less `zero`, over how many of its units make one of the\n// part's. Null until the controller has answered. A negative `perUnit` is an axis that counts the other way.\nfunction axisReading(ctx, tag, perUnit, zero) {\n  return tag && ctx.tagKnown(tag) ? (ctx.readNumber(tag) - zero) / (perUnit || 1) : null\n}\n\n// ---- from examples/parts/_shared/servoDevice.js ----\n// A move reports busy for at least this long, so a program sees Done drop even for a move of no length.\nconst MIN_BUSY = 0.1\n\n// The option of the Mode param that mirrors an axis, and the fields it needs. `o.per` is how many of the axis's units make\n// one `o.each`, as most controllers are set up.\nconst MIRROR_MODE = { value: 'mirror', label: 'Show a real axis (its PLC gives the position)' }\nconst mirrored = { visibleWhen: { param: 'mode', is: 'mirror' } }\nfunction mirrorParams(o) {\n  return {\n    axisTag: { type: 'tag', dir: 'in', stType: 'REAL', holdOnLoss: true, default: '', label: 'Axis position tag', group: 'Comms', ...mirrored, desc: 'Where the axis stands, by its name on the PLC. The part only reads it and never commands the axis. It waits until the PLC answers, and stays where it is when the PLC goes away.' },\n    axisScale: { type: 'number', default: o.per, min: -1e7, max: 1e7, step: 1, label: `Axis units per ${o.each}`, group: 'Comms', ...mirrored, desc: `How far the axis's own position counts for one ${o.each}. A negative number is an axis that counts the other way.` },\n    axisZero: { type: 'number', default: 0, min: -1e7, max: 1e7, step: 1, label: 'Axis position at zero', group: 'Comms', ...mirrored, desc: `What the axis's own position reads when the part is at 0.` },\n  }\n}\n\n// The signals every one of these parts has. `o.modes` are the modes that command the axis, and the rest of `o` gives\n// the unit of the position tags and the words for it.\nfunction servoTags(o) {\n  const commanded = { visibleWhen: { param: 'mode', is: o.modes } }\n  return {\n    enableTag: { type: 'tag', dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag', group: 'Comms', ...commanded, desc: 'Powers the drive. Drop it and the axis stops where it is and abandons its move. Until a program drives it, or with it empty, the drive is always on.' },\n    targetTag: { type: 'tag', dir: 'in', stType: 'REAL', default: '', label: 'Target tag', unit: o.unit, group: 'Comms', visibleWhen: { param: 'mode', is: ['position', 'follow'] }, desc: o.target },\n    executeTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Execute tag', group: 'Comms', visibleWhen: { param: 'mode', is: o.executeWhen || o.modes }, desc: 'A false-to-true edge starts a move, so drop it and raise it again for each one. In follow mode, hold it true for as long as the axis should track the target.' },\n    doneTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Done tag', group: 'Comms', desc: 'True while the axis is idle and ready for the next move. In follow mode, and showing a real axis: true while it sits on the position it was given.' },\n    faultTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Fault tag', group: 'Comms', desc: 'True when the last move was refused (the drive not enabled) or ended at the end of the travel. The next move clears it. Showing a real axis: true while that axis stands past the end of this one.' },\n    actualTag: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: 'Actual position tag', unit: o.unit, group: 'Comms', desc: 'Where the axis is now, every scan, in the same unit as the target.' },\n    ...mirrorParams(o),\n  }\n}\n\nfunction servoState() {\n  return { moving: false, busy: 0, fault: false, id: 0, followed: NaN, mirror: mirrorState() }\n}\n\n// Power the drive from the Enable tag. Returns false while it is off, which abandons a move.\nfunction powerServo(ctx, st, s) {\n  const on = !ctx.tagDriven(ctx.params.enableTag) || ctx.readTag(ctx.params.enableTag)\n  s.power(on)\n  if (!on) st.moving = false\n  return on\n}\n\nfunction startMove(st, s, target, move) {\n  s.reset() // a fault clears on the next move (refused while the axis still brakes)\n  st.id = s.moveAbsolute(target, move)\n  st.moving = st.id > 0\n  st.fault = !st.moving\n  st.busy = 0\n}\n\n// Follow mode, one tick: `target` is this scan's setpoint in the joint's unit.\nfunction followServo(ctx, st, s, target) {\n  const P = ctx.params\n  st.moving = false\n  if (ctx.rising(P.executeTag)) {\n    s.reset()\n    st.fault = false\n  }\n  if (s.state === 'errorStop') st.fault = true\n  else if (ctx.readTag(P.executeTag)) {\n    if (s.follow(target) <= 0) st.fault = true\n    st.followed = target\n  } else if (s.state === 'continuous') s.halt()\n}\n\n// Mirror mode, one tick. `unit` is one of the axis's `each` in the joint's unit, `min` and `max` the joint's ends, or\n// `turn` what it wraps at.\nfunction mirrorServo(ctx, st, s, o) {\n  const P = ctx.params\n  st.moving = false\n  s.power(true) // whether the real drive is on shows in its position\n  const read = axisReading(ctx, P.axisTag, P.axisScale, P.axisZero)\n  const at = mirrorAxis(st.mirror, read === null ? null : read * o.unit, o.turn || 0, ctx.dt)\n  if (at === null) return\n  st.fault = !o.turn && (at < o.min - 1e-6 || at > o.max + 1e-6)\n  st.followed = o.turn ? ((at % o.turn) + o.turn) % o.turn : ctx.clamp(at, o.min, o.max)\n  s.follow(st.followed)\n}\n\n// The end of a tick: see a move through and publish the signals. `actual` is the position in the tags' unit.\nfunction finishServo(ctx, st, s, actual) {\n  const P = ctx.params\n  if (st.moving) {\n    st.busy += ctx.dt\n    if (s.state === 'errorStop') {\n      st.moving = false\n      st.fault = true\n    } else if (st.busy >= MIN_BUSY && s.done(st.id)) st.moving = false\n  }\n  // the position read here is where the axis stood before this tick, so it is compared with the last setpoint\n  const done = P.mode === 'follow' || P.mode === 'mirror' ? Math.abs(s.position - st.followed) <= 1e-6 : !st.moving\n  if (P.doneTag) ctx.writeTag(P.doneTag, done)\n  if (P.faultTag) ctx.writeTag(P.faultTag, st.fault)\n  if (P.actualTag) ctx.writeNumber(P.actualTag, actual)\n}\n\n// A servo motor whose shaft end is at `at`, its body running from there along `axis` ('x', 'y' or 'z') in direction\n// `dir`. `gear` is the length of a planetary gearhead in front of it, 0 for none. Pushes onto the material lists.\nfunction drawMotor(g, out, at, axis, dir, size, length, gear) {\n  const k = axis === 'x' ? 0 : axis === 'y' ? 1 : 2\n  const block = (list, from, to, across, bevel) => {\n    const c = at.slice(), s = [across, across, across]\n    c[k] += (dir * (from + to)) / 2\n    s[k] = to - from\n    list.push(g.bevelBox(s, c, bevel))\n  }\n  if (gear > 0) {\n    const a = at[k] + dir * 0.008, b = at[k] + dir * (gear + 0.002)\n    const lo = Math.min(a, b), hi = Math.max(a, b), c = at.slice()\n    c[k] = 0\n    block(out.alu, 0, 0.01, size, 0.002)\n    out.steel.push(g.lathe([[0, lo], [size * 0.47, lo], [size * 0.47, hi], [0, hi]], { axis, center: c, segments: 24 }))\n  }\n  block(out.alu, gear, gear + 0.012, size, 0.002)\n  block(out.dark, gear + 0.012, gear + length - 0.03, size * 0.94, size * 0.09)\n  block(out.dark, gear + length - 0.029, gear + length, size * 0.86, size * 0.07)\n  // the one connector, on a side face near the back\n  const side = (k + 1) % 3\n  const c = at.slice(), s = [0.026, 0.026, 0.026]\n  c[k] += dir * (gear + length - 0.05)\n  c[side] += size * 0.47 + 0.014\n  s[side] = 0.032\n  out.steel.push(g.bevelBox(s, c, 0.005))\n}\n\nfunction servoParts(g, out, link) {\n  return Object.keys(out).filter((id) => out[id].length).map((id) => ({ desc: g.merge.apply(g, out[id]), material: id, ...(link ? { link } : {}) }))\n}\n\nconst TURN = +(2 * Math.PI).toFixed(8)\nconst D2R = Math.PI / 180\nconst DISC = 0.03\nconst HOUSING = 0.07 // the bearing housing under the disc\n\nconst st = servoState()\nlet station = 0\nlet clamp = false\n\nconst wrap = (rad) => ((rad % TURN) + TURN) % TURN\n\ndefinePart({\n  servos: ['turn'],\n  grippers: ['clamp'],\n  params: {\n    diameter: { type: 'number', default: 0.8, min: 0.3, max: 3, step: 0.05, label: 'Diameter (m)', desc: 'Size of the round table.' },\n    height: { type: 'number', default: 0.8, min: 0.45, max: 2, step: 0.01, label: 'Table height (m)', desc: 'Top of the table above the floor.' },\n    stations: { type: 'number', default: 4, min: 1, max: 24, step: 1, label: 'Stations', desc: 'How many equal steps make a full turn. Each is marked on the table.' },\n    movingMass: { type: 'number', default: 20, min: 0.1, max: 2000, step: 0.1, label: 'Moving mass (kg)', group: 'Motion', desc: 'Table, fixtures and loads together. It is used to size the motor, and does not change how the table moves.' },\n    speed: { type: 'number', default: 180, min: 1, max: 1800, step: 1, label: 'Speed (°/s)', group: 'Motion', desc: 'Top speed of a move. In follow mode the program\\'s setpoints set the speed.' },\n    accel: { type: 'number', default: 360, min: 1, max: 7200, step: 1, label: 'Acceleration (°/s²)', group: 'Motion', desc: 'How hard the table speeds up and brakes. A load that is not clamped slides when this is more than friction can hold.' },\n    clampOn: { type: 'boolean', default: false, label: 'Clamp closed', group: 'Start state', desc: 'Hold what stands on the table. A clamp tag takes over once one is named.' },\n    mode: {\n      type: 'enum', default: 'index', label: 'Mode', group: 'Comms',\n      desc: 'How the program drives the table. Index: each Execute turns it one station on. Target: write an angle and pulse Execute; it goes the short way round. Follow setpoints: hold Execute and stream the angle every scan. Show a real axis: the table stands where an axis on a PLC stands.',\n      options: [\n        { value: 'index', label: 'Index one station (table plans the move)' },\n        { value: 'position', label: 'Move to an angle (table plans the move)' },\n        { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' },\n        MIRROR_MODE,\n      ],\n    },\n    ...servoTags({ modes: ['index', 'position', 'follow'], unit: '°', per: 360, each: 'turn', target: 'The angle to turn to, in degrees. An angle past a full turn counts round again.' }),\n    stationTag: { type: 'tag', dir: 'out', stType: 'INT', default: '', label: 'Station tag', group: 'Comms', visibleWhen: { param: 'mode', is: 'index' }, desc: 'Which station the table is at or turning to, counting from 0.' },\n    clampTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Clamp tag', group: 'Comms', desc: 'Hold or release what stands on the table, for as long as it is true.' },\n    servoSetup: { type: 'string', default: '', hidden: true, label: 'Motor and drive' },\n  },\n  geometry(g, p) {\n    const R = p.diameter / 2, under = p.height - DISC\n    const still = { alu: [], dark: [], steel: [] }, moving = { plate: [], dark: [], steel: [] }\n    const ring = (r, from, to, seg) => g.lathe([[0, from], [r, from], [r, to], [0, to]], { axis: 'y', segments: seg })\n    still.dark.push(ring(Math.min(R * 0.55, 0.3), under - HOUSING, under - 0.004, 40))\n    // a welded frame: four legs, a top plate and a low tie on each side\n    const w = p.diameter * 0.6, leg = 0.05, plateY = under - HOUSING\n    still.alu.push(g.bevelBox([w, 0.016, w], [0, plateY - 0.0075, 0], 0.003))\n    const legH = plateY - 0.014\n    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {\n      still.alu.push(g.bevelBox([leg, legH, leg], [sx * (w - leg) / 2, legH / 2, sz * (w - leg) / 2], 0.003))\n      still.dark.push(g.bevelBox([leg + 0.03, 0.01, leg + 0.03], [sx * (w - leg) / 2, 0.005, sz * (w - leg) / 2], 0.002))\n    }\n    for (const s of [-1, 1]) {\n      still.alu.push(g.box([w - 2 * leg + 0.002, 0.04, 0.03], [0, 0.09, s * (w - leg) / 2]))\n      still.alu.push(g.box([0.03, 0.04, w - 2 * leg + 0.002], [s * (w - leg) / 2, 0.09, 0]))\n    }\n    drawMotor(g, still, [0, plateY - 0.015, 0], 'y', -1, 0.078, 0.14, 0.08)\n    // the table, a ring cut in it, and a mark at each station (station 0's is longer)\n    moving.plate.push(g.lathe([[0, -DISC], [R - 0.003, -DISC], [R, -DISC + 0.003], [R, -0.003], [R - 0.003, 0], [0, 0]], { axis: 'y', segments: 72 }))\n    moving.dark.push(g.lathe([[0, 0], [Math.min(0.05, R * 0.2), 0], [Math.min(0.05, R * 0.2), 0.002], [0, 0.002]], { axis: 'y', segments: 32 }))\n    const n = Math.round(p.stations)\n    for (let i = 0; i < n; i++) {\n      const a = (i / n) * 2 * Math.PI, len = i === 0 ? R * 0.3 : R * 0.14\n      const c = Math.cos(a), s = Math.sin(a), h = 0.006, y = 0.0008\n      const at = (r, side) => [r * c + side * h * s, y, -r * s + side * h * c]\n      const sb = g.surface()\n      const q = [at(R - 0.01 - len, 1), at(R - 0.01, 1), at(R - 0.01, -1), at(R - 0.01 - len, -1)].map((v) => sb.vertex(v[0], v[1], v[2]))\n      sb.quad(q[0], q[1], q[2], q[3])\n      moving.dark.push(sb.build())\n    }\n    return [...servoParts(g, still), ...servoParts(g, moving, 'disc')]\n  },\n  init(ctx) {\n    clamp = ctx.params.clampOn === true\n  },\n  step(ctx) {\n    const P = ctx.params, s = ctx.servos.turn\n    const on = powerServo(ctx, st, s)\n    const move = { velocity: P.speed * D2R, accel: P.accel * D2R }\n    const n = Math.max(1, Math.round(P.stations))\n    if (P.mode === 'mirror') mirrorServo(ctx, st, s, { unit: TURN, turn: TURN })\n    else if (P.mode === 'follow') followServo(ctx, st, s, wrap(ctx.readNumber(P.targetTag) * D2R))\n    else if (ctx.rising(P.executeTag) && !st.moving) {\n      if (P.mode === 'position') startMove(st, s, wrap(ctx.readNumber(P.targetTag) * D2R), move)\n      else if (!on) startMove(st, s, s.position, move) // refused: the drive is off, and the station stays\n      else if (n === 1) {\n        // one station: a whole turn, which an absolute target cannot ask for\n        s.reset()\n        st.id = s.moveRelative(TURN, move)\n        st.moving = st.id > 0\n        st.fault = !st.moving\n        st.busy = 0\n      } else {\n        station = (station + 1) % n\n        startMove(st, s, (station / n) * TURN, { ...move, direction: 'positive' })\n      }\n    }\n    clamp = P.clampTag ? ctx.readTag(P.clampTag) : P.clampOn === true\n    ctx.grips.clamp = clamp\n    if (P.stationTag) ctx.writeNumber(P.stationTag, station)\n    finishServo(ctx, st, s, s.position / D2R)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "base",
+        "hidden": true,
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.48,
+            0.765,
+            0.48
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "diameter",
+              "scale": 0.6
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1,
+              "add": -0.035
+            },
+            {
+              "axis": 2,
+              "param": "diameter",
+              "scale": 0.6
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.3825,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5,
+            "add": -0.0175
+          }
+        ]
+      },
+      {
+        "name": "disc",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.8,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "name": "discPlate",
+        "parent": "disc",
+        "hidden": true,
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.4,
+          "height": 0.03,
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "diameter",
+              "scale": 0.5
+            }
+          ]
+        },
+        "offset": [
+          0,
+          -0.015,
+          0
+        ]
+      },
+      {
+        "name": "clamp",
+        "parent": "disc",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "grip": {
+          "zone": {
+            "size": [
+              0.8,
+              0.6,
+              0.8
+            ],
+            "offset": [
+              0,
+              0.3,
+              0
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "diameter"
+              },
+              {
+                "axis": 2,
+                "param": "diameter"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "joints": [
+      {
+        "name": "turn",
+        "link": "disc",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 6.28318531,
+        "servo": {
+          "maxVelocity": 31.5,
+          "maxAccel": 126,
+          "modulo": 6.28318531
+        }
+      }
+    ],
+    "bounds": {
+      "length": 0.8,
+      "width": 0.8,
+      "top": 0.8,
+      "params": [
+        {
+          "field": "length",
+          "param": "diameter"
+        },
+        {
+          "field": "width",
+          "param": "diameter"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "category": "Equipment",
+  "materials": [
+    {
+      "id": "alu",
+      "color": [
+        0.52,
+        0.54,
+        0.56
+      ],
+      "metalness": 0.35,
+      "roughness": 0.45
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.022,
+        0.024,
+        0.028
+      ],
+      "metalness": 0.2,
+      "roughness": 0.55
+    },
+    {
+      "id": "steel",
+      "color": [
+        0.62,
+        0.63,
+        0.65
+      ],
+      "metalness": 0.7,
+      "roughness": 0.28
+    },
+    {
+      "id": "plate",
+      "color": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "metalness": 0.25,
+      "roughness": 0.5
+    }
+  ],
+  "sdk": {
+    "level": 35,
+    "of": "v2:17818:81gs24ow7l"
+  }
+}

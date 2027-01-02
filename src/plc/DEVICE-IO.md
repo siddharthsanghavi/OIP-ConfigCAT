@@ -718,6 +718,10 @@ unambiguous, and far enough from a scan's jitter that a busy master is never cal
 faults to its safe state for the same reason, and OpenPLC's own device configuration makes you choose it
 (`error_handling: keep-last-value` or `set-to-zero`).
 
+One kind of tag is left alone: a reading (`holdOnLoss` on the tag param), which says where a real thing is rather than
+what a part should do ([docs/real-axes.md](../../docs/real-axes.md)). A by-name link keeps its last value, and sends
+none at all before the first answer, since 0 would send the part to a place the axis never was.
+
 Three things it does not do. It does not stop the run: the scene keeps stepping and the line
 coasts to a halt, which is what you would watch happen. It does not clear the image, so the moment polling
 resumes the PLC's real values come back without it having to rewrite them. And it does not hand the devices

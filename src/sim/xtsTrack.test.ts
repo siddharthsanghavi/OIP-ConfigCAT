@@ -206,4 +206,28 @@ describe('XTS Track', () => {
     const inst = world.frame().subPoses!['xts']!['mover']!.instances!
     expect(inst.filter((p) => p!.position![1]! > -1).length).toBe(6) // 1.5 m holds seven at 0.202 m, less one to move
   })
+
+  it('shows real movers where their PLC says they stand, through the join of the loop, and none before it has answered', () => {
+    const names = { axis1Tag: 'R1', axis2Tag: 'R2', axis3Tag: 'R3', actual1Tag: 'A1' }
+    const w = (world = track({ control: 'mirror', movers: 3, ...names }))
+    w.setBehaviorDrivenTags(['R1', 'R2', 'R3'])
+    for (let i = 0; i < 30; i++) w.step()
+    const at = (i: number): number[] => w.frame().subPoses!['xts']!['mover']!.instances![i]!.position!
+    for (let i = 0; i < 3; i++) expect(at(i)[1]).toBeLessThan(-10)
+    // mover 1 wraps at the loop's 3000 mm, mover 2 counts on past it; the third has no reading
+    let last = NaN
+    for (let i = 0; i < 120; i++) {
+      const mm = 2600 + i * 10
+      w.setBehaviorInputTags({ R1: mm % 3000, R2: mm + 2500 })
+      w.step()
+      const a = tags(w).A1 as number
+      if (i > 0) expect(a - last).toBeGreaterThanOrEqual(-1e-9)
+      if (i > 0) expect(a - last).toBeLessThan(0.011)
+      last = a
+    }
+    for (let i = 0; i < 20; i++) w.step()
+    expect(((tags(w).A1 as number) % LOOP)).toBeCloseTo(3.79 - 3, 9)
+    expect(at(0)[0]).toBeCloseTo(0.79 - 0.5, 6) // on the front straight, which starts at x = -0.5
+    expect(at(2)[1]).toBeLessThan(-10)
+  })
 })

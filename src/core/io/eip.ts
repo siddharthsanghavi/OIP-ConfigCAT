@@ -28,6 +28,8 @@ export interface EipPoint {
   type: 'BOOL' | 'INT' | 'DINT' | 'REAL' | 'STRING' | null
   /** a bit of an integer tag (`Status.3`): read and written as that one bit */
   bit: boolean
+  /** a reading: it keeps its last value when the PLC is gone */
+  hold?: true
 }
 
 /** A point with the PLC's own type for it, learned from its first answer. */
@@ -68,7 +70,7 @@ export function eipPointsFromTags(tags: readonly SceneTagWiring[]): { points: Ei
       problems.push(`${t.name} is one bit, and the parts carry a number`)
       continue
     }
-    points.push({ tag: t.name, dir: t.writers.length > 0 ? 'toPlc' : 'fromPlc', type: t.type, bit })
+    points.push({ tag: t.name, dir: t.writers.length > 0 ? 'toPlc' : 'fromPlc', type: t.type, bit, ...(t.hold ? { hold: t.hold } : {}) })
   }
   points.sort((a, b) => a.tag.localeCompare(b.tag))
   return { points, problems }

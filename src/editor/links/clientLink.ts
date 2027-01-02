@@ -157,6 +157,8 @@ export interface NamedPoint {
   tag: string
   dir: 'toPlc' | 'fromPlc'
   type: 'BOOL' | 'INT' | 'DINT' | 'REAL' | 'STRING' | null
+  /** a reading, not a command (the SDK's `holdOnLoss`): see {@link NamedLink.offOutputs} */
+  hold?: true
 }
 
 /**
@@ -288,13 +290,19 @@ export abstract class NamedLink<P extends NamedPoint, B extends P> extends Polle
 
   protected outputs(): Record<string, number | boolean | string> {
     const out: Record<string, number | boolean | string> = {}
-    for (const p of this.points) if (p.dir === 'fromPlc') out[p.tag] = this.plc[p.tag] ?? this.offValue(p)
+    for (const p of this.points) {
+      if (p.dir !== 'fromPlc') continue
+      const v = this.plc[p.tag]
+      // a reading nobody has made yet has no value: 0 would send the axis that follows it to 0
+      if (v !== undefined || !p.hold) out[p.tag] = v ?? this.offValue(p)
+    }
     return out
   }
 
+  /** Commands go off. A reading keeps its last value: the real axis did not move to 0 because the cable came out. */
   protected offOutputs(): Record<string, number | boolean | string> {
-    const out: Record<string, number | boolean | string> = {}
-    for (const p of this.points) if (p.dir === 'fromPlc') out[p.tag] = this.offValue(p)
+    const out = this.outputs()
+    for (const p of this.points) if (p.dir === 'fromPlc' && !p.hold) out[p.tag] = this.offValue(p)
     return out
   }
 

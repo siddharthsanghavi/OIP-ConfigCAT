@@ -160,4 +160,20 @@ describe('an ADS session with a TwinCAT runtime', () => {
       "Press Play to connect to this PC's TwinCAT runtime, AMS port 851 over ADS; the program here is not run while the PLC is.",
     )
   })
+
+  it('keeps a reading when the PLC goes away, sends none before it has answered, and still turns commands off', async () => {
+    const plc = runtime()
+    const points: AdsPoint[] = [{ tag: 'MAIN.Run', dir: 'fromPlc', type: 'BOOL' }, { tag: 'MAIN.Speed', dir: 'fromPlc', type: 'REAL', hold: true }]
+    plc.ctl.down = 0x7
+    const session = new ExternalPlcAdsSession(plc.host, '', 851, points, [], () => {})
+    await session.start({})
+    expect(session.exchange({})).toEqual({ 'MAIN.Run': false })
+    plc.ctl.down = 0
+    await vi.advanceTimersByTimeAsync(CLIENT_RETRY_MS + CLIENT_POLL_MS)
+    expect(session.exchange({})).toEqual({ 'MAIN.Run': true, 'MAIN.Speed': 0.5 })
+    plc.ctl.down = 0x745
+    await vi.advanceTimersByTimeAsync(CLIENT_RETRY_MS * 2)
+    expect(session.exchange({})).toEqual({ 'MAIN.Run': false, 'MAIN.Speed': 0.5 })
+    await session.stop()
+  })
 })
