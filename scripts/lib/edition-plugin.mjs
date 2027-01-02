@@ -33,6 +33,7 @@ export function withoutVendorParts(source) {
 }
 
 const NO_DIALOG = '\0oip-edition:no-publish-dialog'
+const NO_DRIVES = '\0oip-edition:no-drive-setup'
 
 const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.html': 'text/html', '.txt': 'text/plain' }
 
@@ -78,10 +79,12 @@ export function unbrandedEdition({ root, full, edition }) {
     resolveId(source) {
       if (source === './vendorLinks') return join(root, 'src', 'editor', 'links', 'vendorLinks.none.ts')
       if (source === './components/PublishPartDialog') return NO_DIALOG
+      if (source === './inspector/driveSetup') return NO_DRIVES
       return null
     },
     load(id) {
       if (PART_CATALOG.test(id.replaceAll('\\', '/'))) return withoutVendorParts(readFileSync(id.split('?')[0], 'utf8'))
+      if (id === NO_DRIVES) return 'export const DriveSetupSection = null'
       return id === NO_DIALOG ? 'export const PublishPartDialog = null' : null
     },
     transform: {

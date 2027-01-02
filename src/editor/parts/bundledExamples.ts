@@ -71,6 +71,7 @@ export const ORDER: string[] = [
   'oip.despawner',
   'oip.belt-conveyor',
   'oip.roller-conveyor',
+  'oip.zoned-roller-conveyor',
   'oip.flex-conveyor',
   'oip.turntable-conveyor',
   'oip.curved-conveyor',
