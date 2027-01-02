@@ -177,6 +177,7 @@ describe('desktop menu', () => {
     const listed = (label: string): string[] => menuCommandIds(DESKTOP_MENU.find((s) => s.label === label)?.items ?? [])
     expect(listed('PLC')).toEqual([
       'sim.externalPlc',
+      'plc.controlPanels',
       'file.importPlc',
       'file.exportPlcSt',
       'file.exportPlcXml',

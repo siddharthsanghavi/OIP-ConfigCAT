@@ -77,6 +77,15 @@ export function DistractionFreeIcon() {
   )
 }
 
+export function ControlPanelIcon() {
+  // an enclosure with two rows of devices - the Control Panels window
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+      <path d="M2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11A1.5 1.5 0 0 1 2.5 1zm.2 1.4a.3.3 0 0 0-.3.3v10.6c0 .2.1.3.3.3h10.6a.3.3 0 0 0 .3-.3V2.7a.3.3 0 0 0-.3-.3zM4 4h2v3.5H4zm3 0h2v3.5H7zm3 0h2v3.5h-2zM4 9h3.5v3H4zm4.5 0H12v3H8.5z" />
+    </svg>
+  )
+}
+
 export function SettingsIcon() {
   // a cog - the Settings dialog (preferences, project, keyboard)
   return (

@@ -143,6 +143,7 @@ const AssignControllerDialog = lazy(() => import('./components/plc/AssignControl
 // Settings and the test results are opened on demand too; lazy, they kept the eager-JS budget (scripts/lib/eager-js.mjs)
 // from a raise when the flow-facts and rig-gizmo work grew the first frame
 const SettingsOverlay = lazy(() => import('./components/SettingsOverlay').then((m) => ({ default: m.SettingsOverlay })))
+const ControlPanelWindow = lazy(() => import('./components/panels/ControlPanelWindow').then((m) => ({ default: m.ControlPanelWindow })))
 const GetPartsWindow = lazy(() => import('./components/GetPartsWindow').then((m) => ({ default: m.GetPartsWindow })))
 const PublishPartDialog = PUBLISHING ? lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog }))) : (null as never)
 const TestResultsOverlay = lazy(() => import('./components/TestResultsOverlay').then((m) => ({ default: m.TestResultsOverlay })))
@@ -525,6 +526,7 @@ export function App({ store, sim }: AppProps) {
   // state of its own worth lifting - every action in it ends in a reload (documentStore).
   const [projectsOpen, setProjectsOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [controlPanelsOpen, setControlPanelsOpen] = useState(false)
   const [controllerPropsOpen, setControllerPropsOpen] = useState(false)
   const [assignControllerOpen, setAssignControllerOpen] = useState(false)
   // The project a test run is grading. Cloned at open (see commandUi) so the run is judged against the
@@ -608,6 +610,7 @@ export function App({ store, sim }: AppProps) {
       showPublishPart: (packageId) => setPublishPartId(packageId),
       showCommandPalette: () => setPaletteOpen(true),
       showControllerProperties: () => setControllerPropsOpen(true),
+      showControlPanels: () => setControlPanelsOpen(true),
       showAssignController: () => setAssignControllerOpen(true),
       showProjects: () => setProjectsOpen(true),
       // snapshotProject returns the store's own held document ("serialize it immediately, don't hold
@@ -1533,6 +1536,11 @@ export function App({ store, sim }: AppProps) {
             initialTab={settingsTab}
             onClose={() => setSettingsTab(null)}
           />
+        </Suspense>
+      )}
+      {controlPanelsOpen && !state.packageEdit && (
+        <Suspense fallback={null}>
+          <ControlPanelWindow store={store} state={state} onClose={() => setControlPanelsOpen(false)} />
         </Suspense>
       )}
       {getPartsOpen && (
