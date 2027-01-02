@@ -976,6 +976,26 @@ lamps [] animates=false
   link lens {shape:cylinder}
   link eye {camera:true,shape:frame}
 
+## oip.xplanar-table (rig)
+class {}
+footprint {hx:0.7200,hz:0.4800,y0:-0.9000,y1:0.0500}
+plugs []
+params reserved=[speed] tags=[enableTag:in:BOOL,blockedTag:out:BOOL,go1Tag:in:INT,at1Tag:out:INT,x1Tag:out:REAL,y1Tag:out:REAL,go2Tag:in:INT,at2Tag:out:INT,x2Tag:out:REAL,y2Tag:out:REAL,go3Tag:in:INT,at3Tag:out:INT,x3Tag:out:REAL,y3Tag:out:REAL,go4Tag:in:INT,at4Tag:out:INT,x4Tag:out:REAL,y4Tag:out:REAL,go5Tag:in:INT,at5Tag:out:INT,x5Tag:out:REAL,y5Tag:out:REAL,go6Tag:in:INT,at6Tag:out:INT,x6Tag:out:REAL,y6Tag:out:REAL,go7Tag:in:INT,at7Tag:out:INT,x7Tag:out:REAL,y7Tag:out:REAL,go8Tag:in:INT,at8Tag:out:INT,x8Tag:out:REAL,y8Tag:out:REAL]
+lamps [] animates=false
+  link table {body:true,hidden:true,shape:box}
+  link mover113x113 {gripZone:true,shape:frame,toggledBy:moverSize=113x113}
+  link mover115x155 {gripZone:true,shape:frame,toggledBy:moverSize=115x155}
+  link mover127x127 {gripZone:true,shape:frame,toggledBy:moverSize=127x127}
+  link mover155x155 {body:true,gripZone:true,shape:frame,toggledBy:moverSize=155x155}
+  link mover155x235 {gripZone:true,shape:frame,toggledBy:moverSize=155x235}
+  link mover235x235 {gripZone:true,shape:frame,toggledBy:moverSize=235x235}
+  drawn[0] {instances:24.0000,material:tile}
+  drawn[1] {instances:24.0000,material:housing}
+  drawn[2] {material:frame}
+  drawn[3] {material:mover,rides:mover155x155}
+  drawn[4] {material:bumper,rides:mover155x155}
+  drawn[5] {material:foot}
+
 ## oip.xts-track (rig)
 class {}
 footprint {hx:0.8000,hz:0.2550,y0:-0.9000,y1:0.0100}

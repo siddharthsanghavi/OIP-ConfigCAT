@@ -1,5 +1,5 @@
 # golden.edge-mount-rail: 168 snapped probes
-# golden.two-mount-sensor: 10856 snapped probes
+# golden.two-mount-sensor: 11040 snapped probes
 # oip.belt-conveyor: 296 snapped probes
 # oip.belt-conveyor~incline: 296 snapped probes
 # oip.blade-stop: 552 snapped probes
@@ -20,8 +20,8 @@
 # oip.laser-sensor: 1092 snapped probes
 # oip.platform: 180 snapped probes
 # oip.platform~tall: 184 snapped probes
-# oip.push-button: 10853 snapped probes
-# oip.rack: 3996 snapped probes
+# oip.push-button: 11037 snapped probes
+# oip.rack: 4076 snapped probes
 # oip.roller-conveyor: 218 snapped probes
 # oip.roller-conveyor~short-narrow: 498 snapped probes
 # oip.roller-conveyor~tilt12: 218 snapped probes
@@ -92,6 +92,7 @@ golden.two-mount-sensor onto oip.turntable-conveyor: 184 6a914b6f9ca02c65
 golden.two-mount-sensor onto oip.turntable-conveyor~turned: 184 4cd9bf7f04a39794
 golden.two-mount-sensor onto oip.unit-load: 184 b10c707c427c6103
 golden.two-mount-sensor onto oip.vision-camera: 184 167b095377d43260
+golden.two-mount-sensor onto oip.xplanar-table: 184 cc3409542196b7a1
 golden.two-mount-sensor onto oip.xts-track: 184 f2f3ffe163524030
 golden.two-mount-sensor onto oip.zoned-roller-conveyor: 184 9dd01c11618c87f2
 oip.belt-conveyor onto oip.belt-conveyor: 32 e72cc1424ccd3037
@@ -277,6 +278,7 @@ oip.push-button onto oip.turntable-conveyor: 184 eb3915d59f4082c0
 oip.push-button onto oip.turntable-conveyor~turned: 184 6113a48a3edb915b
 oip.push-button onto oip.unit-load: 184 b691e91364f09455
 oip.push-button onto oip.vision-camera: 184 b807b637be46c0f0
+oip.push-button onto oip.xplanar-table: 184 ba838ea51bf853f9
 oip.push-button onto oip.xts-track: 184 1ae6b6a4df35c2e5
 oip.push-button onto oip.zoned-roller-conveyor: 184 3a5d719a8d7b3e6f
 oip.rack onto golden.edge-mount-rail: 92 b701e53d067a61d8
@@ -335,6 +337,7 @@ oip.rack onto oip.turntable-conveyor: 16 202c4954678ddc8a
 oip.rack onto oip.turntable-conveyor~turned: 16 21f6a790b50b2084
 oip.rack onto oip.unit-load: 80 69ed7326be84a08c
 oip.rack onto oip.vision-camera: 92 512a5ed25d6339d9
+oip.rack onto oip.xplanar-table: 80 3fcb54bba9d45b49
 oip.rack onto oip.zoned-roller-conveyor: 16 7cf9c269abf817d8
 oip.roller-conveyor onto oip.belt-conveyor: 24 a1f92b93fe752608
 oip.roller-conveyor onto oip.belt-conveyor~incline: 24 1c6effbf7e24d904

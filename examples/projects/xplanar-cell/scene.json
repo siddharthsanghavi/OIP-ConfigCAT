@@ -1,0 +1,93 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "table",
+      "type": "part",
+      "packageId": "oip.xplanar-table",
+      "position": [
+        0,
+        0.9,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "stations": [
+          [
+            1,
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            1,
+            45
+          ],
+          [
+            3,
+            4,
+            4,
+            45
+          ],
+          [
+            4,
+            6,
+            3,
+            0
+          ]
+        ],
+        "blockedTag": "TableBlocked",
+        "go1Tag": "Go1",
+        "at1Tag": "At1",
+        "go2Tag": "Go2",
+        "at2Tag": "At2",
+        "go3Tag": "Go3",
+        "at3Tag": "At3",
+        "go4Tag": "Go4",
+        "at4Tag": "At4"
+      }
+    },
+    {
+      "id": "loader",
+      "type": "part",
+      "packageId": "oip.box-spawner",
+      "position": [
+        -0.6,
+        1.17,
+        -0.12
+      ],
+      "rotationY": 0,
+      "params": {
+        "boxesPerMinute": 10,
+        "boxColor": "#e8902a",
+        "length": 0.1,
+        "width": 0.1,
+        "height": 0.1,
+        "mass": 0.5,
+        "release": "enable",
+        "runTag": "LoadCmd",
+        "countTag": "Loaded"
+      }
+    },
+    {
+      "id": "unloader",
+      "type": "part",
+      "packageId": "oip.despawner",
+      "position": [
+        0.6,
+        0.86,
+        0.12
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 0.2,
+        "width": 0.2,
+        "height": 0.2,
+        "countTag": "Unloaded",
+        "blockTag": "UnloadBlock"
+      }
+    }
+  ]
+}
