@@ -42,9 +42,9 @@ function optimizerSalt(root) {
 
 /**
  * `{ '/models/building/Wall_C.glb': '1a2b3c4d5e', ... }` for every file under the versioned public/ dirs, keyed by
- * the URL path the app requests it at.
+ * the URL path the app requests it at. `leftOut` names public/ files this build does not ship.
  */
-export function computeAssetVersions(root) {
+export function computeAssetVersions(root, leftOut = []) {
   const salt = optimizerSalt(root)
   const versions = {}
   for (const dir of VERSIONED_ASSET_DIRS) {
@@ -54,6 +54,7 @@ export function computeAssetVersions(root) {
     for (const d of files) {
       const file = join(d.parentPath, d.name)
       const url = '/' + [dir, file.slice(base.length + 1)].join('/').split('\\').join('/')
+      if (leftOut.includes(url.slice(1))) continue
       versions[url] = createHash('sha256').update(salt).update(readFileSync(file)).digest('hex').slice(0, HASH_CHARS)
     }
   }

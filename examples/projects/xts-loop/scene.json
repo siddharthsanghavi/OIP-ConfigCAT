@@ -1,0 +1,80 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "track",
+      "type": "part",
+      "packageId": "oip.xts-track",
+      "position": [
+        0,
+        0.9,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "present1Tag": "LoadPresent",
+        "release1Tag": "LoadRelease",
+        "present2Tag": "WorkPresent",
+        "mover2Tag": "WorkMover",
+        "release2Tag": "WorkRelease",
+        "present3Tag": "UnloadPresent",
+        "release3Tag": "UnloadRelease",
+        "movingTag": "",
+        "stations": [
+          [
+            0.25,
+            0
+          ],
+          [
+            0.75,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unloader",
+      "type": "part",
+      "packageId": "oip.despawner",
+      "position": [
+        0,
+        0.86,
+        -0.1935
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 0.2,
+        "width": 0.2,
+        "height": 0.2,
+        "countTag": "Unloaded",
+        "blockTag": "UnloadBlock"
+      }
+    },
+    {
+      "id": "loader",
+      "type": "part",
+      "packageId": "oip.box-spawner",
+      "position": [
+        -0.25,
+        1.17,
+        0.1935
+      ],
+      "rotationY": 0,
+      "params": {
+        "boxesPerMinute": 10,
+        "boxColor": "#e8902a",
+        "length": 0.1,
+        "width": 0.1,
+        "height": 0.1,
+        "mass": 0.5,
+        "release": "enable",
+        "runTag": "LoadCmd",
+        "countTag": "Loaded"
+      }
+    }
+  ]
+}

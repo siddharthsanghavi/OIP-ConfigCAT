@@ -1,0 +1,1160 @@
+{
+  "format": 6,
+  "id": "oip.xts-track",
+  "name": "XTS Track",
+  "params": {
+    "straightLength": {
+      "type": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 10,
+      "step": 0.25,
+      "label": "Straight length (m)",
+      "group": "Size",
+      "desc": "Length of each of the two straights, in 250 mm motor modules. The loop is twice this plus 1 m for the two curves."
+    },
+    "movers": {
+      "type": "number",
+      "default": 5,
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "label": "Movers",
+      "group": "Size",
+      "desc": "How many movers run on the loop, spread evenly when the run starts. Movers the loop has no room for are left out."
+    },
+    "plateLength": {
+      "type": "number",
+      "default": 0.1,
+      "min": 0.05,
+      "max": 0.4,
+      "step": 0.01,
+      "label": "Carrier length (m)",
+      "group": "Size",
+      "desc": "Length of the carrier plate along the track. A plate longer than the 70 mm mover keeps the movers further apart."
+    },
+    "plateWidth": {
+      "type": "number",
+      "default": 0.12,
+      "min": 0.05,
+      "max": 0.4,
+      "step": 0.01,
+      "label": "Carrier width (m)",
+      "group": "Size",
+      "desc": "Width of the carrier plate, measured outward from the centre line of the track."
+    },
+    "plateColor": {
+      "type": "color",
+      "default": "#c8ccd2",
+      "label": "Carrier color",
+      "desc": "Color of the carrier plates."
+    },
+    "control": {
+      "type": "enum",
+      "default": "stations",
+      "label": "Control",
+      "group": "Motion",
+      "options": [
+        {
+          "value": "stations",
+          "label": "Stations (runs on its own)"
+        },
+        {
+          "value": "run",
+          "label": "Keep moving (no stops)"
+        },
+        {
+          "value": "position",
+          "label": "Target position for each mover"
+        },
+        {
+          "value": "follow",
+          "label": "Follow PLC setpoints (PLC plans the motion)"
+        }
+      ],
+      "desc": "Who decides where each mover goes. Stations: every mover stops at each station in turn. Keep moving: they go round without stopping. Target position: the program writes where each mover should be and the track makes the move. Follow: the program streams each mover's set position every scan."
+    },
+    "speed": {
+      "type": "number",
+      "unit": "m/s",
+      "default": 1,
+      "min": 0,
+      "max": 4,
+      "step": 0.05,
+      "label": "Speed",
+      "group": "Motion",
+      "desc": "The fastest a mover travels. 4 m/s is the published limit of the motor modules."
+    },
+    "accel": {
+      "type": "number",
+      "unit": "m/s²",
+      "default": 10,
+      "min": 0.5,
+      "max": 98,
+      "step": 0.5,
+      "label": "Acceleration",
+      "group": "Motion",
+      "desc": "How hard a mover speeds up and brakes. 98 m/s² (10 g) is the published limit with an empty mover, and a heavy load allows less. When following setpoints the program sets this itself."
+    },
+    "hold": {
+      "type": "boolean",
+      "default": true,
+      "label": "Hold the product",
+      "group": "Motion",
+      "desc": "Grip what stands on a carrier while its mover travels or queues, as a fixture does, and let go when it stands at a station or on its target. Off, the product rides on friction alone and can slide off."
+    },
+    "stations": {
+      "type": "numberList",
+      "columns": [
+        "position m",
+        "dwell s"
+      ],
+      "arity": 2,
+      "default": [
+        [
+          0.25,
+          1
+        ],
+        [
+          0.75,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "label": "Stations",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "Where the movers stop, in metres from the start of the front straight, and how long each one waits there. Only the first six rows are used."
+    },
+    "present1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Station 1 present tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "True while a mover stands at this station."
+    },
+    "mover1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station 1 mover tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the mover standing at this station, from 1, and 0 when there is none."
+    },
+    "release1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Station 1 release tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides."
+    },
+    "present2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Station 2 present tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "True while a mover stands at this station."
+    },
+    "mover2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station 2 mover tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the mover standing at this station, from 1, and 0 when there is none."
+    },
+    "release2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Station 2 release tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides."
+    },
+    "present3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Station 3 present tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "True while a mover stands at this station."
+    },
+    "mover3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station 3 mover tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the mover standing at this station, from 1, and 0 when there is none."
+    },
+    "release3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Station 3 release tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides."
+    },
+    "present4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Station 4 present tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "True while a mover stands at this station."
+    },
+    "mover4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station 4 mover tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the mover standing at this station, from 1, and 0 when there is none."
+    },
+    "release4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Station 4 release tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides."
+    },
+    "present5Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Station 5 present tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "True while a mover stands at this station."
+    },
+    "mover5Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station 5 mover tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the mover standing at this station, from 1, and 0 when there is none."
+    },
+    "release5Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Station 5 release tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides."
+    },
+    "present6Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Station 6 present tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "True while a mover stands at this station."
+    },
+    "mover6Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Station 6 mover tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The number of the mover standing at this station, from 1, and 0 when there is none."
+    },
+    "release6Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Station 6 release tag",
+      "group": "Stations",
+      "visibleWhen": {
+        "param": "control",
+        "is": "stations"
+      },
+      "desc": "The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides."
+    },
+    "standHeight": {
+      "type": "number",
+      "default": 0.9,
+      "min": 0.3,
+      "max": 3,
+      "step": 0.01,
+      "rest": "surfaceBelow",
+      "label": "Stand height (m)",
+      "desc": "Height of the carrier plates above whatever is beneath, which sets the length of the posts. The host fills it in when the track is dropped."
+    },
+    "speedTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "setpointFor": "speed",
+      "default": "",
+      "label": "Speed tag",
+      "unit": "m/s",
+      "group": "Comms",
+      "desc": "The program sets the speed limit here, replacing the Speed field. Once bound it takes over even if no program drives it, and an undriven tag reads 0."
+    },
+    "enableTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "onlyWhenDriven": true,
+      "default": "",
+      "label": "Enable tag (movers run while true)",
+      "group": "Comms",
+      "desc": "While a program holds this false every mover brakes and stands. Each carries on where it was going when it comes back. Until a program drives it, the track is enabled."
+    },
+    "movingTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Moving tag (any mover moving)",
+      "group": "Comms",
+      "desc": "True while at least one mover is moving."
+    },
+    "loopTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Loop length tag",
+      "unit": "m",
+      "group": "Comms",
+      "desc": "The length of the whole loop. Add it to a position to send a mover there by going once more round."
+    },
+    "target1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 1 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual1Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 1 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 2 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual2Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 2 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target3Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 3 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual3Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 3 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target4Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 4 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual4Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 4 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target5Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 5 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual5Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 5 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target6Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 6 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual6Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 6 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target7Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 7 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual7Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 7 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target8Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 8 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual8Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 8 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target9Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 9 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual9Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 9 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target10Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 10 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual10Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 10 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target11Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 11 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual11Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 11 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    },
+    "target12Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 12 target tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag."
+    },
+    "actual12Tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Mover 12 position tag",
+      "unit": "m",
+      "group": "Movers",
+      "visibleWhen": {
+        "param": "control",
+        "is": [
+          "position",
+          "follow"
+        ]
+      },
+      "desc": "Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is."
+    }
+  },
+  "behavior": "// XTS Track - a loop of linear motor modules with movers that each travel on their own: two straights and two 180 degree\n// curves, lying flat, with a carrier plate on every mover.\n//\n// The motor is in the track and a mover is a passive carriage, so every mover is an axis of its own. What decides where\n// each one goes is the 'control' param:\n//   stations  the part's own sequence: every mover stops at each station in turn, waits its dwell time and goes on when\n//             the program releases it. It runs with no program at all.\n//   run       every mover keeps going round, with no stops.\n//   position  the program gives each mover a target position, and the track runs the move at the set speed and acceleration.\n//   follow    the program plans the motion itself (an MC_MoveAbsolute per mover on its own AXIS_REF) and streams each\n//             set position. A mover goes to it at once, up to the set speed.\n// In all of them a mover never runs into the one ahead: it stops short of where that one could stop.\n//\n// A POSITION is metres along the loop from the start of the front straight (+Z side, left end), counted in the direction\n// of travel. It does not wrap: a mover that has gone once round stands one loop length further on, so a program sends\n// a mover forward over the join by adding the loop length, and back by going down.\n//\n// The modules' lengths and the loop's width are the published ones for the AT2000 and AT2050 modules. The shapes are\n// drawn here, not taken from a maker's model.\n//\n// This is the part's source. `npm run build-parts` writes behavior.ts (this script as the app ships it, with\n// `manifest` / `rig()` left out) and rig.json (the manifest, with the rig compiled from rig()).\n\nconst MODULE = 0.25 //       a straight motor module's length\nconst CURVE = 0.5 //         a 180 degree curve's length along the track\nconst GAUGE = 0.267 //       between the two straights, centre line to centre line\n// The curve is not an arc: its curvature ramps up over this share of its length, holds, and ramps down, so a mover\n// enters it with no jolt. This share is the one that turns 180 degrees in CURVE metres and comes out GAUGE metres over.\n// It reaches 0.175 m past the straight, and with the motor's edge the curve is then 0.195 m deep, as published (194.5 mm).\nconst RAMP = 0.17673381\nconst SEGS = 96 //           pieces the curve is added up in\n\n// Heights, down from the top of the carrier plate at y = 0\nconst PLATE_T = 0.012\nconst MOTOR_TOP = -0.03, MOTOR_T = 0.039 // the motor module lies flat: 39 mm thick\nconst OUT = 0.0198, IN = 0.0762 //          and 96 mm deep, this far outside and inside the centre line\nconst BASE_Y = -0.115 //     the machine plate the modules stand on\nconst MOVER_L = 0.07 //      a mover's own length\nconst MOVER_GAP = 0.002 //   the least distance between two movers\nconst MAX_MOVERS = 12\nconst STATIONS = 6\nconst WAKE = 0.6 //          seconds from Play until the movers set off: the drives coming on\nconst PARK = -40 //          where a mover the loop has no room for stands: under the floor\n\nconst PEAK = Math.PI / (CURVE * (1 - RAMP)) // the curvature the curve holds (1/m)\n\n// how far the track has turned `s` metres into a curve (rad)\nfunction turned(s) {\n  const ramp = RAMP * CURVE\n  if (s < ramp) return (PEAK * s * s) / (2 * ramp)\n  if (s > CURVE - ramp) return Math.PI - (PEAK * (CURVE - s) * (CURVE - s)) / (2 * ramp)\n  return PEAK * (s - ramp / 2)\n}\n// the curve's centre line as [along, across] every CURVE / SEGS metres, from the end of the straight it leaves\nconst BEND = [[0, 0]]\nfor (let i = 0; i < SEGS; i++) {\n  const ds = CURVE / SEGS, a = turned((i + 0.5) * ds), at = BEND[i]\n  BEND.push([at[0] + Math.cos(a) * ds, at[1] + Math.sin(a) * ds])\n}\n\nconst loopOf = (straight) => 2 * straight + 2 * CURVE\n// the point `s` metres round the loop: { x, z, yaw }. The track runs along +X rotated by yaw about +Y, and the outside of\n// the loop is at its +Z.\nfunction pointAt(straight, s) {\n  const half = straight + CURVE\n  let u = s % (2 * half)\n  if (u < 0) u += 2 * half\n  const back = u >= half\n  if (back) u -= half\n  let x, z, yaw\n  if (u <= straight) { x = u - straight / 2; z = GAUGE / 2; yaw = 0 }\n  else {\n    const k = ((u - straight) / CURVE) * SEGS, i = Math.min(SEGS - 1, Math.floor(k)), f = k - i\n    x = straight / 2 + BEND[i][0] + (BEND[i + 1][0] - BEND[i][0]) * f\n    z = GAUGE / 2 - (BEND[i][1] + (BEND[i + 1][1] - BEND[i][1]) * f)\n    yaw = turned(u - straight)\n  }\n  // the second half of the loop is the first turned half way round\n  return back ? { x: -x, z: -z, yaw: yaw + Math.PI } : { x, z, yaw }\n}\n// the same, `out` metres to the outside of the centre line\nfunction besideAt(straight, s, out) {\n  const p = pointAt(straight, s)\n  return [p.x + Math.sin(p.yaw) * out, p.z + Math.cos(p.yaw) * out]\n}\n// centre to centre when two movers stand as close as they may\nconst pitchOf = (p) => Math.max(MOVER_L, p.plateLength) + MOVER_GAP\n// the movers that fit with room for one more, so that they can still move\nconst fitting = (p) => Math.max(1, Math.min(p.movers, Math.floor(loopOf(p.straightLength) / pitchOf(p) + 1e-6) - 1))\n\nconst pos = [], v = [] //    each mover's position (m, not wrapped) and speed (m/s, + in the direction of travel)\nconst stood = [] //          stations: how long it has stood at its station (s), -1 while on its way\nconst aim = [] //            stations: the position of the station it is going to\nconst done = [] //           it stands where it was going\nlet ran = 0 //               sim seconds since Play\n\n// the fastest a mover may go this tick and still brake to rest within `room` metres\nfunction speedWithin(room, accel, dt) {\n  return room <= 0 ? 0 : accel * (Math.sqrt(dt * dt + (2 * room) / accel) - dt)\n}\n\nconst nth = (count, make) => Object.assign({}, ...Array.from({ length: count }, (_, i) => make(i + 1)))\nconst stationsOnly = { visibleWhen: { param: 'control', is: 'stations' } }\nconst byProgram = { visibleWhen: { param: 'control', is: ['position', 'follow'] } }\n\ndefinePart({\n  params: {\n    straightLength: { type: 'number', default: 1, min: 0.25, max: 10, step: 0.25, label: 'Straight length (m)', group: 'Size', desc: 'Length of each of the two straights, in 250 mm motor modules. The loop is twice this plus 1 m for the two curves.' },\n    movers: { type: 'number', default: 5, min: 1, max: MAX_MOVERS, step: 1, label: 'Movers', group: 'Size', desc: 'How many movers run on the loop, spread evenly when the run starts. Movers the loop has no room for are left out.' },\n    plateLength: { type: 'number', default: 0.1, min: 0.05, max: 0.4, step: 0.01, label: 'Carrier length (m)', group: 'Size', desc: 'Length of the carrier plate along the track. A plate longer than the 70 mm mover keeps the movers further apart.' },\n    plateWidth: { type: 'number', default: 0.12, min: 0.05, max: 0.4, step: 0.01, label: 'Carrier width (m)', group: 'Size', desc: 'Width of the carrier plate, measured outward from the centre line of the track.' },\n    plateColor: { type: 'color', default: '#c8ccd2', label: 'Carrier color', desc: 'Color of the carrier plates.' },\n    control: { type: 'enum', default: 'stations', label: 'Control', group: 'Motion', options: [{ value: 'stations', label: 'Stations (runs on its own)' }, { value: 'run', label: 'Keep moving (no stops)' }, { value: 'position', label: 'Target position for each mover' }, { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' }], desc: 'Who decides where each mover goes. Stations: every mover stops at each station in turn. Keep moving: they go round without stopping. Target position: the program writes where each mover should be and the track makes the move. Follow: the program streams each mover\\'s set position every scan.' },\n    speed: { type: 'number', unit: 'm/s', default: 1, min: 0, max: 4, step: 0.05, label: 'Speed', group: 'Motion', desc: 'The fastest a mover travels. 4 m/s is the published limit of the motor modules.' },\n    accel: { type: 'number', unit: 'm/s²', default: 10, min: 0.5, max: 98, step: 0.5, label: 'Acceleration', group: 'Motion', desc: 'How hard a mover speeds up and brakes. 98 m/s² (10 g) is the published limit with an empty mover, and a heavy load allows less. When following setpoints the program sets this itself.' },\n    hold: { type: 'boolean', default: true, label: 'Hold the product', group: 'Motion', desc: 'Grip what stands on a carrier while its mover travels or queues, as a fixture does, and let go when it stands at a station or on its target. Off, the product rides on friction alone and can slide off.' },\n    stations: { type: 'numberList', columns: ['position m', 'dwell s'], arity: 2, default: [[0.25, 1], [0.75, 1], [2, 1]], label: 'Stations', group: 'Stations', ...stationsOnly, desc: 'Where the movers stop, in metres from the start of the front straight, and how long each one waits there. Only the first six rows are used.' },\n    ...nth(STATIONS, (n) => ({\n      [`present${n}Tag`]: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: `Station ${n} present tag`, group: 'Stations', ...stationsOnly, desc: 'True while a mover stands at this station.' },\n      [`mover${n}Tag`]: { type: 'tag', dir: 'out', stType: 'INT', default: '', label: `Station ${n} mover tag`, group: 'Stations', ...stationsOnly, desc: 'The number of the mover standing at this station, from 1, and 0 when there is none.' },\n      [`release${n}Tag`]: { type: 'tag', dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: `Station ${n} release tag`, group: 'Stations', ...stationsOnly, desc: 'The mover at this station leaves once its dwell time is over and the program holds this true. Until a program drives it, the dwell time alone decides.' },\n    })),\n    standHeight: { type: 'number', default: 0.9, min: 0.3, max: 3, step: 0.01, rest: 'surfaceBelow', label: 'Stand height (m)', desc: 'Height of the carrier plates above whatever is beneath, which sets the length of the posts. The host fills it in when the track is dropped.' },\n    speedTag: { type: 'tag', dir: 'in', stType: 'REAL', setpointFor: 'speed', default: '', label: 'Speed tag', unit: 'm/s', group: 'Comms', desc: 'The program sets the speed limit here, replacing the Speed field. Once bound it takes over even if no program drives it, and an undriven tag reads 0.' },\n    enableTag: { type: 'tag', dir: 'in', stType: 'BOOL', onlyWhenDriven: true, default: '', label: 'Enable tag (movers run while true)', group: 'Comms', desc: 'While a program holds this false every mover brakes and stands. Each carries on where it was going when it comes back. Until a program drives it, the track is enabled.' },\n    movingTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Moving tag (any mover moving)', group: 'Comms', desc: 'True while at least one mover is moving.' },\n    loopTag: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: 'Loop length tag', unit: 'm', group: 'Comms', desc: 'The length of the whole loop. Add it to a position to send a mover there by going once more round.' },\n    ...nth(MAX_MOVERS, (n) => ({\n      [`target${n}Tag`]: { type: 'tag', dir: 'in', stType: 'REAL', default: '', label: `Mover ${n} target tag`, unit: 'm', group: 'Movers', ...byProgram, desc: 'Where this mover should be, in metres along the loop. Positions do not wrap, so one loop length more is the same place after another lap. The mover stands still until a program drives this tag.' },\n      [`actual${n}Tag`]: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: `Mover ${n} position tag`, unit: 'm', group: 'Movers', ...byProgram, desc: 'Where this mover is, counted the same way as its target. Write it back to the target to hold the mover where it is.' },\n    })),\n  },\n  geometry(g, p) {\n    const S = p.straightLength, out = []\n    const y1 = MOTOR_TOP, y0 = MOTOR_TOP - MOTOR_T\n    // the outline of the track between two positions, from `inner` inside to `outer` outside the centre line, as the\n    // (x, z) polygon extrude() raises\n    const strip = (from, to, inner, outer, pieces) => {\n      const a = [], b = []\n      for (let i = 0; i <= pieces; i++) {\n        const s = from + ((to - from) * i) / pieces\n        a.push(besideAt(S, s, outer))\n        b.push(besideAt(S, s, -inner))\n      }\n      return a.concat(b.reverse())\n    }\n    const ring = (inner, outer, lo, hi, bevel, gap) => {\n      const made = []\n      const n = Math.max(1, Math.round(S / MODULE)), half = S + CURVE\n      for (let h = 0; h < 2; h++) {\n        // a hairline between modules shows where one ends and the next begins\n        for (let i = 0; i < n; i++) made.push(g.extrude(strip(h * half + (i * S) / n + gap, h * half + ((i + 1) * S) / n - gap, inner, outer, 1), lo, hi, { axis: 'y', bevel }))\n        made.push(g.extrude(strip(h * half + S + gap, h * half + half - gap, inner, outer, 32), lo, hi, { axis: 'y', bevel }))\n      }\n      return g.merge.apply(g, made)\n    }\n    out.push({ desc: ring(IN, OUT, y0, y1, 0.0015, 0.0006), material: 'motor' })\n    // the guide rail along the outer edge, which the movers' rollers run on\n    out.push({ desc: ring(-OUT, OUT + 0.008, (y0 + y1) / 2 - 0.009, (y0 + y1) / 2 + 0.009, 0.001, 0), material: 'rail' })\n    // the brackets the modules stand on, two to a module\n    const feet = []\n    for (let s = MODULE / 4; s < loopOf(S); s += MODULE / 2) {\n      const at = pointAt(S, s), c = besideAt(S, s, -0.045)\n      feet.push(g.transform(g.box([0.03, y0 - BASE_Y, 0.03], [0, 0, 0]), { rotate: [0, Math.sin(at.yaw / 2), 0, Math.cos(at.yaw / 2)], translate: [c[0], (y0 + BASE_Y) / 2, c[1]] }))\n    }\n    out.push({ desc: g.merge.apply(g, feet), material: 'dark' })\n    // a marker on the motor at each station\n    if (p.control === 'stations') {\n      const marks = (p.stations || []).slice(0, STATIONS).map((row) => {\n        const at = pointAt(S, row[0]), c = besideAt(S, row[0], -0.06)\n        return g.transform(g.box([0.012, 0.004, 0.024], [0, 0, 0]), { rotate: [0, Math.sin(at.yaw / 2), 0, Math.cos(at.yaw / 2)], translate: [c[0], y1 + 0.0015, c[1]] })\n      })\n      if (marks.length) out.push({ desc: g.merge.apply(g, marks), material: 'mark' })\n    }\n\n    // One mover, in the carrier plate's frame: the centre line is half a plate width in from the plate's middle. The body\n    // hangs outside the rail, and a magnet plate reaches in over the motor and another under it. They narrow inward, as\n    // the track does on a curve.\n    const line = -p.plateWidth / 2, up = PLATE_T / 2 // from the plate's frame to the part's: z + line, y + up\n    const L = MOVER_L / 2\n    const slab = (lo, hi) => g.extrude([[-L, line + 0.05], [L, line + 0.05], [L, line + 0.01], [L - 0.014, line - 0.036], [-L + 0.014, line - 0.036], [-L, line + 0.01]], lo + up, hi + up, { axis: 'y', bevel: 0.0008 })\n    out.push({ desc: g.merge(slab(y1 + 0.003, -PLATE_T + 0.0005), slab(y0 - 0.014, y0 - 0.003)), material: 'dark', link: 'mover' })\n    out.push({ desc: g.bevelBox([MOVER_L, -PLATE_T - (y0 - 0.014), 0.02], [0, (-PLATE_T + y0 - 0.014) / 2 + up, line + 0.041], 0.002), material: 'body', link: 'mover' })\n    return out\n  },\n  step(ctx) {\n    const p = ctx.params, dt = ctx.dt, A = p.accel\n    const loop = loopOf(p.straightLength), pitch = pitchOf(p), n = fitting(p)\n    if (pos.length === 0) for (let i = 0; i < n; i++) { pos.push((i * loop) / n); v.push(0); stood.push(-1); aim.push(NaN); done.push(false) }\n    const limit = Math.max(0, p.speedTag ? ctx.readNumber(p.speedTag) : p.speed)\n    const enabled = !ctx.tagDriven(p.enableTag) || ctx.readTag(p.enableTag)\n    const awake = ran >= WAKE && enabled\n    ran += dt\n\n    const byStation = p.control === 'stations' || p.control === 'run' // 'run' is a loop with no stations on it\n    const at = p.control === 'stations' ? (p.stations || []).slice(0, STATIONS).map((row) => ((row[0] % loop) + loop) % loop) : []\n    // the next station from `from` on, as a position; standing on one counts only when `here`\n    const nextStop = (from, here) => {\n      let best = Infinity\n      for (const s of at) {\n        let d = (((s - from) % loop) + loop) % loop\n        if (d > loop - 1e-5) d = 0 // rounding: it stands on it\n        if (d < 1e-5) d = here ? 0 : loop\n        best = Math.min(best, d)\n      }\n      return from + best\n    }\n    const stationHere = (i) => at.findIndex((s) => { const d = (((s - pos[i]) % loop) + loop) % loop; return d < 1e-5 || d > loop - 1e-5 })\n\n    // Last mover first: each has only its neighbours' present state to keep clear of, and the one ahead has already moved.\n    for (let i = n - 1; i >= 0; i--) {\n      // where the neighbours could stop, less the room between two movers\n      const ahead = i === n - 1 ? 0 : i + 1, behind = i === 0 ? n - 1 : i - 1\n      const top = pos[ahead] + (i === n - 1 ? loop : 0) - pitch, bottom = pos[behind] - (i === 0 ? loop : 0) + pitch\n      const topStop = top + (v[ahead] * Math.abs(v[ahead])) / (2 * A), bottomStop = bottom + (v[behind] * Math.abs(v[behind])) / (2 * A)\n      let goal = pos[i], go = awake\n      if (byStation) {\n        if (Number.isNaN(aim[i])) aim[i] = nextStop(pos[i], true)\n        if (stood[i] >= 0 && awake) {\n          const k = stationHere(i), release = p[`release${k + 1}Tag`]\n          stood[i] += dt\n          if (stood[i] > p.stations[k][1] && (!ctx.tagDriven(release) || ctx.readTag(release))) { stood[i] = -1; aim[i] = nextStop(pos[i], false) }\n        }\n        goal = aim[i]\n      } else {\n        const target = p[`target${i + 1}Tag`]\n        if (ctx.tagDriven(target)) { const t = ctx.readNumber(target); if (Number.isFinite(t)) goal = t } else go = false\n      }\n\n      if (p.control === 'follow') {\n        // the profile is the program's: onto the set position in one tick, short of a neighbour and inside the speed limit\n        const want = go ? Math.min(top, Math.max(bottom, goal)) : pos[i]\n        const moved = ctx.clamp(want - pos[i], -limit * dt, limit * dt)\n        v[i] = moved / dt\n        pos[i] += moved\n      } else {\n        const room = Math.min(goal, topStop) - pos[i], back = pos[i] - Math.max(goal, bottomStop)\n        const want = !go ? 0 : goal > pos[i] ? Math.min(limit, speedWithin(room, A, dt)) : goal < pos[i] ? -Math.min(limit, speedWithin(back, A, dt)) : 0\n        v[i] = ctx.approach(v[i], want, A * dt)\n        pos[i] += v[i] * dt\n        if (Math.abs(goal - pos[i]) < 1e-7 && go) pos[i] = goal\n      }\n      if (Math.abs(v[i]) < 1e-6) v[i] = 0\n      done[i] = v[i] === 0 && Math.abs(goal - pos[i]) < 1e-5\n      if (byStation && stood[i] < 0 && done[i] && awake) stood[i] = 0\n    }\n\n    let moving = false\n    for (let i = 0; i < ctx.arrayCount('mover'); i++) {\n      if (i >= n) { ctx.setSubPose('mover', { position: [0, PARK - i, 0] }, i); continue }\n      const c = pointAt(p.straightLength, pos[i]), o = p.plateWidth / 2\n      ctx.setSubPose('mover', { position: [c.x + Math.sin(c.yaw) * o, -PLATE_T / 2, c.z + Math.cos(c.yaw) * o], rotation: [0, c.yaw, 0] }, i)\n      if (v[i] !== 0) moving = true\n      // closed from the first tick, so that what stands on a carrier at Play is taken along to where the run starts\n      ctx.setGrip('mover', p.hold && !(ran > WAKE && (byStation ? stood[i] >= 0 : done[i])), i)\n      const actual = p[`actual${i + 1}Tag`]\n      if (!byStation && actual) ctx.writeNumber(actual, pos[i])\n    }\n    if (p.control === 'stations') {\n      for (let k = 0; k < STATIONS; k++) {\n        let here = 0\n        for (let i = 0; i < n; i++) if (stood[i] >= 0 && stationHere(i) === k) here = i + 1\n        if (p[`present${k + 1}Tag`]) ctx.writeTag(p[`present${k + 1}Tag`], here > 0)\n        if (p[`mover${k + 1}Tag`]) ctx.writeNumber(p[`mover${k + 1}Tag`], here)\n      }\n    }\n    ctx.report('speed', enabled ? limit : 0)\n    if (p.movingTag) ctx.writeTag(p.movingTag, moving)\n    if (p.loopTag) ctx.writeNumber(p.loopTag, loop)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "mover",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.012,
+            0.12
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "plateLength",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "plateWidth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          -0.5,
+          -0.006,
+          0.1935
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": -0.5
+          },
+          {
+            "axis": 2,
+            "param": "plateWidth",
+            "scale": 0.5,
+            "add": 0.1335
+          }
+        ],
+        "colorParam": "plateColor",
+        "array": {
+          "count": "movers",
+          "step": [
+            0.08,
+            0,
+            0
+          ],
+          "posable": true
+        },
+        "grip": {
+          "zone": {
+            "size": [
+              0.1,
+              0.4,
+              0.12
+            ],
+            "sizeParams": [
+              {
+                "axis": 0,
+                "param": "plateLength",
+                "scale": 1
+              },
+              {
+                "axis": 2,
+                "param": "plateWidth",
+                "scale": 1
+              }
+            ],
+            "offset": [
+              0,
+              0.20600000000000002,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "name": "base",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.42,
+            0.012,
+            0.36
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "straightLength",
+              "scale": 1,
+              "add": 0.42
+            }
+          ]
+        },
+        "offset": [
+          0,
+          -0.12100000000000001,
+          0
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "postA",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.773,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "standHeight",
+              "scale": 1,
+              "add": -0.127
+            }
+          ]
+        },
+        "offset": [
+          -0.5,
+          -0.5135,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": -0.5
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -0.5,
+            "add": -0.0635
+          }
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "postB",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.773,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "standHeight",
+              "scale": 1,
+              "add": -0.127
+            }
+          ]
+        },
+        "offset": [
+          0.5,
+          -0.5135,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": 0.5
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -0.5,
+            "add": -0.0635
+          }
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "footA",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.24,
+            0.012,
+            0.3
+          ]
+        },
+        "offset": [
+          -0.5,
+          -0.894,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": -0.5
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -1,
+            "add": 0.006
+          }
+        ],
+        "finish": "frame"
+      },
+      {
+        "name": "footB",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.24,
+            0.012,
+            0.3
+          ]
+        },
+        "offset": [
+          0.5,
+          -0.894,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "straightLength",
+            "scale": 0.5
+          },
+          {
+            "axis": 1,
+            "param": "standHeight",
+            "scale": -1,
+            "add": 0.006
+          }
+        ],
+        "finish": "frame"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 1.6,
+      "width": 0.51,
+      "top": 0.01,
+      "bottom": -0.9,
+      "params": [
+        {
+          "field": "length",
+          "param": "straightLength",
+          "add": 0.6
+        },
+        {
+          "field": "width",
+          "param": "plateWidth",
+          "scale": 2,
+          "add": 0.27
+        },
+        {
+          "field": "bottom",
+          "param": "standHeight",
+          "scale": -1
+        }
+      ]
+    }
+  },
+  "category": "Equipment",
+  "materials": [
+    {
+      "id": "motor",
+      "color": [
+        0.035,
+        0.037,
+        0.042
+      ],
+      "metalness": 0.35,
+      "roughness": 0.5
+    },
+    {
+      "id": "rail",
+      "color": [
+        0.55,
+        0.56,
+        0.58
+      ],
+      "metalness": 0.9,
+      "roughness": 0.3
+    },
+    {
+      "id": "body",
+      "color": [
+        0.42,
+        0.43,
+        0.45
+      ],
+      "metalness": 0.75,
+      "roughness": 0.42
+    },
+    {
+      "id": "dark",
+      "color": [
+        0.011,
+        0.012,
+        0.014
+      ],
+      "metalness": 0.1,
+      "roughness": 0.6
+    },
+    {
+      "id": "mark",
+      "color": [
+        0.9,
+        0.32,
+        0.01
+      ],
+      "metalness": 0,
+      "roughness": 0.55
+    }
+  ],
+  "sdk": {
+    "level": 34,
+    "of": "v2:22708:2ezfuck6751"
+  }
+}

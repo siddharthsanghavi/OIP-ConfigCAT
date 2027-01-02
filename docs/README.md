@@ -31,6 +31,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 ## Control hardware
 
 - [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
+- [XTS Track](xts-track.md) - a linear motor loop with movers: how each is driven, and what the model leaves out
 
 ## Snapping and placement
 

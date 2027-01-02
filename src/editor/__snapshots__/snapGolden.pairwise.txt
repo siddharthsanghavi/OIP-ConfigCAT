@@ -1,5 +1,5 @@
 # golden.edge-mount-rail: 168 snapped probes
-# golden.two-mount-sensor: 10120 snapped probes
+# golden.two-mount-sensor: 10304 snapped probes
 # oip.belt-conveyor: 260 snapped probes
 # oip.belt-conveyor~incline: 260 snapped probes
 # oip.blade-stop: 368 snapped probes
@@ -20,7 +20,7 @@
 # oip.laser-sensor: 976 snapped probes
 # oip.platform: 180 snapped probes
 # oip.platform~tall: 184 snapped probes
-# oip.push-button: 10117 snapped probes
+# oip.push-button: 10301 snapped probes
 # oip.rack: 3820 snapped probes
 # oip.roller-conveyor: 186 snapped probes
 # oip.roller-conveyor~short-narrow: 458 snapped probes
@@ -89,6 +89,7 @@ golden.two-mount-sensor onto oip.turntable-conveyor: 184 6a914b6f9ca02c65
 golden.two-mount-sensor onto oip.turntable-conveyor~turned: 184 4cd9bf7f04a39794
 golden.two-mount-sensor onto oip.unit-load: 184 b10c707c427c6103
 golden.two-mount-sensor onto oip.vision-camera: 184 167b095377d43260
+golden.two-mount-sensor onto oip.xts-track: 184 f2f3ffe163524030
 oip.belt-conveyor onto oip.belt-conveyor: 32 e72cc1424ccd3037
 oip.belt-conveyor onto oip.belt-conveyor~incline: 32 04089900ef9f4b74
 oip.belt-conveyor onto oip.chain-transfer: 6 0770d540c22ec20a
@@ -258,6 +259,7 @@ oip.push-button onto oip.turntable-conveyor: 184 eb3915d59f4082c0
 oip.push-button onto oip.turntable-conveyor~turned: 184 6113a48a3edb915b
 oip.push-button onto oip.unit-load: 184 b691e91364f09455
 oip.push-button onto oip.vision-camera: 184 b807b637be46c0f0
+oip.push-button onto oip.xts-track: 184 1ae6b6a4df35c2e5
 oip.rack onto golden.edge-mount-rail: 92 b701e53d067a61d8
 oip.rack onto golden.guard-stand: 80 c01c8b185cb4899d
 oip.rack onto golden.two-mount-sensor: 92 de947669dfa9d689
