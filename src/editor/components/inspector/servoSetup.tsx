@@ -24,6 +24,7 @@ const M = defineMessages('servoSetup', {
   accelerate: 'To speed up: needs {need} {unit}, has {have} {unit}',
   hold: 'To hold: needs {need} {unit}, has {have} {unit}',
   fits: 'The published figures fit this axis.',
+  builtIn: 'The drive is built into the motor.',
   leftOut: 'Friction, gear losses and the gearhead\'s top input speed are not counted.',
   sets: 'Actuators with their own controller',
   motors: 'Motors',
@@ -131,16 +132,17 @@ export function ServoSetupSection({ part, specs, update }: { part: PartInstance;
     write(suggestServo(as, picked, GEARS, DRIVES), sized)
   }
 
-  const fit = motor && drive ? checkServo(axis, motor, gear, drive) : null
+  const fit = motor && (drive || motor.builtIn) ? checkServo(axis, motor, gear, drive ?? null) : null
   const setFit = set ? checkActuator(axis, set) : null
   return (
     <section className="servo-setup" data-testid="servo-setup">
       <h4>{t(M.title)}</h4>
       <Pick name="motor" label={t(kind === 'cylinder' ? M.actuator : M.motor)} value={set?.id ?? motor?.id ?? ''} none={t(M.notChosen)} options={motors} sets={sets} onPick={pickMotor} />
-      {setup && motor && drive && fit && (
+      {setup && motor && fit && (
         <>
           {kind === 'rotary' && <Pick name="gear" label={t(M.gear)} value={gear?.id ?? ''} none={t(M.noGear)} options={gears} onPick={(id) => write({ ...setup, gear: id })} />}
-          <Pick name="drive" label={t(M.drive)} value={drive.id} options={drives} onPick={(id) => write({ ...setup, drive: id })} />
+          {drive && <Pick name="drive" label={t(M.drive)} value={drive.id} options={drives} onPick={(id) => write({ ...setup, drive: id })} />}
+          {motor.builtIn && <p className="inspector-hint">{t(M.builtIn)}</p>}
           <ul className="servo-setup-sums">
             <li>{t(M.accelerate, { need: shown(fit.need.peak), have: shown(fit.have.peak), unit: fit.unit })}</li>
             {fit.need.rated > 0.05 && <li>{t(M.hold, { need: shown(fit.need.rated), have: shown(fit.have.rated), unit: fit.unit })}</li>}

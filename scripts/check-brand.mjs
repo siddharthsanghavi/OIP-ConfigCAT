@@ -30,7 +30,7 @@ export const NAMES = [
   // vendors, their products and the protocols only they speak
   /Beckhoff|TwinCAT|TcAdsDll|XPlanar|\bXTS\b|\bATRO\b/i,
   // servo products by their order codes
-  /\b(AA3[01]|AL8[01]|AM8[01]|AX8[12]|AX1[12])\d\d\b|\bAG(2250|3210)\b|\bELM?72\d\d\b/,
+  /\b(AA25|AA3[01]|AL8[01]|AM8[01]|AMI81|AMP8[0-8]|AS20|ASI81|AX5[12]|AX8[12]|AX1[12])\d\d\b|\bAG(2250|3210)\b|\bEL70\d\d\b|\bELM?72\d\d\b/,
   /\b(EPCS|ELGS|EMMT|EMGA|CMMT|JXCE1|LE[FY]S?\d\d|LER\d\d)\b|\bLE(FS|R)\d\dE/,
   /\bADS\b|\bAMS (port|Net)/,
   /Siemens|SIMATIC|TIA Portal|S7-\d|\bS7 (CPU|PUT|link|uses)|PUT\/GET/,

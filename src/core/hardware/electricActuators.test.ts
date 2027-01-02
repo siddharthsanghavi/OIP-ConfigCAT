@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ACTUATOR_SETS, MORE_DRIVES, MORE_GEARHEADS, MORE_MOTORS } from './packs/electricActuators'
 import { GEARHEADS, SERVO_DRIVES, SERVO_MOTORS } from './packs/servoDrives'
-import { checkActuator, checkServo, drivesFor, gearsFor, suggestServo } from './servoDrives'
+import { BUILT_IN, checkActuator, checkServo, drivesFor, gearsFor, suggestServo } from './servoDrives'
 import type { ServoAxis } from './servoDrives'
 
 const set = (id: string) => ACTUATOR_SETS.find((s) => s.id === id)!
@@ -57,9 +57,11 @@ describe('electric actuators', () => {
       const maker = m.id.split('-')[0]!
       expect(drivesFor(m, drives).every((d) => d.id.startsWith(maker)), m.id).toBe(true)
       if (m.kind !== 'rotary') continue
-      expect(gearsFor(m, gears).length, m.id).toBe(2)
+      const fitting = gearsFor(m, gears)
+      expect(fitting.length, m.id).toBeGreaterThan(0)
+      expect(fitting.every((g) => g.id.startsWith(maker) && g.frames.includes(m.frame!)), m.id).toBe(true)
       const s = suggestServo(table, m, gears, drives)
-      expect(s.drive.startsWith(maker), m.id).toBe(true)
+      expect(m.builtIn ? s.drive === BUILT_IN : s.drive.startsWith(maker), m.id).toBe(true)
       if (s.gear) expect(s.gear.startsWith(maker), m.id).toBe(true)
     }
     const m = MORE_MOTORS[2]!

@@ -4,6 +4,7 @@
 //   C. a change on the part (a heavier load) is checked at once
 //   E. an actuator with its own controller holds the part to its limits, and checks its load
 //   F. a motor is offered only its own maker's drives and gearheads
+//   G. a motor with its drive built in has none to choose, and a stepper is offered only stepper drives
 //   D. a rotary table gets a gearhead, and an axis offers linear or rotary motors by its own Drive
 // In the unbranded edition (OIP_EDITION=unbranded) the section must not be there at all.
 // Run: node e2e/verify-servo-setup.mjs [--shots <dir>]
@@ -74,9 +75,20 @@ try {
     await select('motor').selectOption('beckhoff-am8042-wf')
     await settle()
     p = await params('table')
-    check('D a table gets a gearhead and a drive', p.servoSetup === 'beckhoff-am8042-wf/beckhoff-ag2250-ple60-10/beckhoff-ax1106-3', p.servoSetup)
+    check('D a table gets a gearhead and a drive', p.servoSetup === 'beckhoff-am8042-wf/beckhoff-ag2250-ple60-10/beckhoff-ax5106', p.servoSetup)
     check('D in newton metres', (await box.innerText()).includes('Nm'))
     if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/table.png` }) }
+
+    await select('motor').selectOption('beckhoff-amp8042-f')
+    await settle()
+    check('G a motor with its drive built in has no drive to choose', (await params('table')).servoSetup.endsWith('/set') && (await select('drive').count()) === 0 && (await select('gear').count()) === 1)
+    check('G and says so, and fits', (await box.innerText()).includes('built into the motor') && (await box.getByRole('alert').count()) === 0)
+    await select('motor').selectOption('beckhoff-as2042')
+    await settle()
+    const stepperDrives = await select('drive').locator('option').allInnerTexts()
+    check('G a stepper is offered only stepper drives', stepperDrives.length === 3 && stepperDrives.every((n) => n.includes('EL70')), stepperDrives.join())
+    check('G and its torque is said to fall with speed', (await box.innerText()).includes('torque curve'))
+    if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/stepper.png` }) }
 
     await page.evaluate(() => window.__oip.store.select('axis'))
     await settle()
