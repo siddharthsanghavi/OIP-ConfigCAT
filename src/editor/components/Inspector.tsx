@@ -65,6 +65,9 @@ const M = defineMessages('inspector', {
   collapseAll: 'Collapse all sections',
 })
 
+// the servo products, which the unbranded build leaves out (scripts/lib/edition-plugin.mjs)
+const ServoSetupSection = VENDOR_LINKS ? lazy(() => import('./inspector/servoSetup').then((m) => ({ default: m.ServoSetupSection }))) : (null as never)
+
 // the rig-node editor, out of the first frame (inspector/rigNodeChunk.ts)
 const RigNodePanel = lazy(() => importRigNodePanel().then((m) => ({ default: m.RigNodePanel })))
 
@@ -575,6 +578,11 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
       {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'airSetup') && (
         <Suspense fallback={null}>
           <AirSetupSection part={part} specs={partParamSpecs(part)} update={update} />
+        </Suspense>
+      )}
+      {VENDOR_LINKS && !multi && pkg && partParamSpecs(part).some((s) => s.key === 'servoSetup') && (
+        <Suspense fallback={null}>
+          <ServoSetupSection part={part} specs={partParamSpecs(part)} update={update} />
         </Suspense>
       )}
       {/* the filter searches the params below it, so a part with none (a group) has no filter */}

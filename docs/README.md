@@ -32,6 +32,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 
 - [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
 - [Pneumatics](pneumatics.md) - the air cylinder, pick-and-place and valve manifold, and the products that fit them
+- [Servo drives](servo-drives.md) - the servo axis parts, and which motors and drives can move them
 
 ## Snapping and placement
 

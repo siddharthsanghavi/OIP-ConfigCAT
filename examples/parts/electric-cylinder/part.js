@@ -1,0 +1,122 @@
+// Electric Cylinder: a servo motor and a spindle in one body, pushing a plate on a rod. The origin is on the floor under
+// the body's front face; the rod runs out along +X from 0 to `stroke`. Only the rod and the plate touch a load.
+//
+// By default one BOOL extends and retracts it, like an air cylinder, with a signal at each end. It can also take a
+// target in metres or a setpoint streamed every scan (_shared/servoDevice.js).
+//
+// This is the part's source. `npm run build-parts` writes behavior.ts and rig.json.
+
+import { finishServo, followServo, powerServo, servoMaterials, servoParts, servoState, servoTags, startMove } from '../_shared/servoDevice.js'
+
+const BACK = 0.16 // body length past the stroke: the motor and its bearings
+const NOSE = 0.038 // the rod that shows when it is retracted
+const PLATE = 0.02
+const ROD_R = 0.012
+const ROD_IN = 0.05 // rod left inside the body at full stroke
+const AT_END = 0.0005 // how near an end of the stroke counts as there
+
+const st = servoState()
+let extended = null // runtime state: the 'extended' param, a Use, or the extend tag
+let lastExtended
+let sent = null // the end the axis was last sent to
+
+definePart({
+  manifest: {
+    id: 'oip.electric-cylinder',
+    name: 'Electric Cylinder',
+    category: 'Equipment',
+    materials: servoMaterials(),
+  },
+  interactive: true,
+  useParam: 'extended',
+  servos: ['rod'],
+  params: {
+    stroke: { type: 'number', default: 0.15, min: 0.02, max: 1.5, step: 0.01, label: 'Stroke (m)', desc: 'How far the rod comes out. The body grows with it.' },
+    flange: { type: 'number', default: 0.058, min: 0.04, max: 0.12, step: 0.001, label: 'Body size (m)', desc: 'Width and height of the square body.' },
+    height: { type: 'number', default: 0.9, min: 0.06, max: 3, step: 0.01, label: 'Rod height (m)', desc: 'Centre of the rod above the floor. Set it at about half the height of the load it pushes.' },
+    plateWidth: { type: 'number', default: 0.2, min: 0.06, max: 1.5, step: 0.01, label: 'Plate width (m)', desc: 'Width of the plate on the end of the rod.' },
+    plateHeight: { type: 'number', default: 0.1, min: 0.04, max: 1, step: 0.01, label: 'Plate height (m)', desc: 'Height of the plate on the end of the rod. Keep its lower edge clear of the surface the load slides on.' },
+    extended: { type: 'boolean', default: false, label: 'Extended', group: 'Start state', desc: 'Send the rod out. Use changes it by hand. While a program drives the extend tag, the program owns it.' },
+    movingMass: { type: 'number', default: 10, min: 0.1, max: 2000, step: 0.1, label: 'Moving mass (kg)', group: 'Motion', desc: 'Plate, fixture and heaviest load together. It is used to size the cylinder, and does not change how it moves.' },
+    speed: { type: 'number', default: 0.25, min: 0.01, max: 2, step: 0.01, label: 'Speed (m/s)', group: 'Motion', desc: 'Top speed of a move. In follow mode the program\'s setpoints set the speed.' },
+    accel: { type: 'number', default: 2, min: 0.1, max: 20, step: 0.1, label: 'Acceleration (m/s²)', group: 'Motion', desc: 'How hard the rod speeds up and brakes. A load it pushes runs on when it brakes hard.' },
+    mode: {
+      type: 'enum', default: 'extend', label: 'Mode', group: 'Comms',
+      desc: 'How the program drives the cylinder. Extend and retract: one signal, like an air cylinder. Target: write a position and pulse Execute. Follow setpoints: hold Execute and stream the position every scan.',
+      options: [
+        { value: 'extend', label: 'Extend and retract (one signal)' },
+        { value: 'position', label: 'Move to a target (cylinder plans the move)' },
+        { value: 'follow', label: 'Follow PLC setpoints (PLC plans the motion)' },
+      ],
+    },
+    extendTag: { type: 'tag', dir: 'in', stType: 'BOOL', autoWhenDriven: true, default: '', label: 'Extend tag', group: 'Comms', visibleWhen: { param: 'mode', is: 'extend' }, desc: 'True sends the rod out, false brings it back.' },
+    ...servoTags({ unit: 'm', executeWhen: ['position', 'follow'], target: 'How far out to send the rod, in metres. A move past the stroke stops at its end and raises Fault. In follow mode the rod waits at the end instead.' }),
+    extendedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Extended tag', group: 'Comms', desc: 'True while the rod is fully out.' },
+    retractedTag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Retracted tag', group: 'Comms', desc: 'True while the rod is fully in.' },
+    servoSetup: { type: 'string', default: '', hidden: true, label: 'Motor and drive' },
+  },
+  rig(p) {
+    const body = p.stroke + BACK
+    const rod = p.stroke + NOSE + ROD_IN
+    return {
+      links: [
+        { name: 'body', hidden: true, shape: { kind: 'box', size: [body, p.flange, p.flange] }, offset: [-body / 2, p.height, 0] },
+        { name: 'post', hidden: true, shape: { kind: 'box', size: [0.08, p.height, 0.08] }, offset: [-0.08, p.height / 2, 0] },
+        { name: 'rod', shape: { kind: 'frame' }, offset: [0, p.height, 0] },
+        { name: 'rodBar', parent: 'rod', hidden: true, shape: { kind: 'box', size: [rod, 2 * ROD_R, 2 * ROD_R] }, offset: [NOSE - rod / 2, 0, 0] },
+        { name: 'plate', parent: 'rod', hidden: true, shape: { kind: 'box', size: [PLATE, p.plateHeight, p.plateWidth] }, offset: [NOSE + PLATE / 2, 0, 0] },
+      ],
+      joints: [{ name: 'rod', link: 'rod', type: 'prismatic', axis: [1, 0, 0], min: 0, max: 1.5, maxParam: { param: 'stroke' }, servo: { maxVelocity: 2, maxAccel: 20 } }],
+      bounds: { length: body + NOSE + PLATE, centerX: (NOSE + PLATE - body) / 2, width: p.plateWidth, top: p.height + 0.07 },
+    }
+  },
+  geometry(g, p) {
+    const body = p.stroke + BACK, f = p.flange, y = p.height
+    const still = { alu: [], dark: [], steel: [] }, moving = { steel: [], plate: [], dark: [] }
+    const motor = BACK - 0.03
+    still.alu.push(g.bevelBox([0.02, f, f], [-0.01, y, 0], 0.002)) // front flange
+    still.alu.push(g.bevelBox([body - motor - 0.022, f * 0.94, f * 0.94], [-(body - motor + 0.018) / 2, y, 0], 0.003)) // spindle tube
+    still.dark.push(g.bevelBox([motor - 0.002, f * 0.98, f * 0.98], [-body + motor / 2, y, 0], 0.004)) // motor
+    still.steel.push(g.bevelBox([0.028, 0.032, 0.026], [-body + 0.04, y + f * 0.49 + 0.014, 0], 0.005)) // connector
+    still.steel.push(g.lathe([[ROD_R + 0.001, 0], [ROD_R + 0.008, 0], [ROD_R + 0.008, 0.008], [ROD_R + 0.001, 0.008]], { axis: 'x', center: [0, y, 0], segments: 20 })) // rod seal
+    for (const sy of [-1, 1]) for (const sz of [-1, 1]) still.dark.push(g.lathe([[0, -0.001], [0.0045, -0.001], [0.0045, 0.004], [0, 0.004]], { axis: 'x', center: [0, y + sy * f * 0.38, sz * f * 0.38], segments: 6, smooth: false }))
+    // a saddle under the body, and a post to the floor when there is room for one
+    const under = y - f / 2
+    if (under > 0.03) {
+      still.alu.push(g.bevelBox([0.1, 0.012, f + 0.03], [-0.08, under - 0.005, 0], 0.002))
+      if (under > 0.05) {
+        still.alu.push(g.bevelBox([0.07, under - 0.02, 0.07], [-0.08, (under - 0.002) / 2, 0], 0.003))
+        still.dark.push(g.bevelBox([0.16, 0.012, 0.16], [-0.08, 0.006, 0], 0.002))
+      }
+    }
+    const rod = p.stroke + NOSE + ROD_IN
+    moving.steel.push(g.lathe([[0, NOSE - rod], [ROD_R, NOSE - rod], [ROD_R, NOSE + 0.001], [0, NOSE + 0.001]], { axis: 'x', segments: 24 }))
+    moving.dark.push(g.lathe([[0, NOSE - 0.014], [0.019, NOSE - 0.014], [0.019, NOSE - 0.003], [0, NOSE - 0.003]], { axis: 'x', segments: 6, smooth: false }))
+    moving.plate.push(g.bevelBox([PLATE, p.plateHeight, p.plateWidth], [NOSE + PLATE / 2, 0, 0], 0.003))
+    return [...servoParts(g, still), ...servoParts(g, moving, 'rod')]
+  },
+  step(ctx) {
+    const P = ctx.params, s = ctx.servos.rod
+    const on = powerServo(ctx, st, s)
+    const move = { velocity: P.speed, accel: P.accel }
+    if (P.mode === 'extend') {
+      if (P.extended !== lastExtended) { extended = P.extended; lastExtended = P.extended }
+      if (ctx.used()) extended = !extended
+      if (ctx.tagDriven(P.extendTag)) extended = ctx.readTag(P.extendTag)
+      ctx.report('extended', extended)
+      const end = extended ? P.stroke : 0
+      if (!on) sent = null // it moves again once the drive is back
+      else if (end !== sent && (end !== s.position || sent !== null)) {
+        startMove(st, s, end, move)
+        sent = end
+      }
+    } else {
+      sent = null
+      if (P.mode === 'follow') followServo(ctx, st, s, ctx.readNumber(P.targetTag))
+      else if (ctx.rising(P.executeTag) && !st.moving) startMove(st, s, ctx.readNumber(P.targetTag), move)
+    }
+    if (P.extendedTag) ctx.writeTag(P.extendedTag, s.position >= P.stroke - AT_END)
+    if (P.retractedTag) ctx.writeTag(P.retractedTag, s.position <= AT_END)
+    finishServo(ctx, st, s, s.position)
+  },
+})

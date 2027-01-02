@@ -236,6 +236,24 @@ lamps [green,red] animates=false
   drawn[11] {material:frame,rides:partEnd}
   drawn[12] {material:rubber,rides:partEnd}
 
+## oip.electric-cylinder (rig)
+class {}
+footprint {cx:-0.1260,hx:0.1840,hz:0.1000,y0:0,y1:0.9700}
+plugs []
+params reserved=[speed] tags=[extendTag:in:BOOL,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,extendedTag:out:BOOL,retractedTag:out:BOOL]
+lamps [] animates=false
+  link body {body:true,hidden:true,shape:box}
+  link post {body:true,hidden:true,shape:box}
+  link rod {shape:frame}
+  link rodBar {body:true,hidden:true,shape:box}
+  link plate {body:true,hidden:true,shape:box}
+  drawn[0] {material:alu}
+  drawn[1] {material:dark}
+  drawn[2] {material:steel}
+  drawn[3] {material:steel,rides:rod}
+  drawn[4] {material:plate,rides:rod}
+  drawn[5] {material:dark,rides:rod}
+
 ## oip.fence (rig)
 class {}
 footprint {hx:2.0000,hz:0.0600,y0:0,y1:2.0000}
@@ -445,6 +463,25 @@ lamps [muting,ossd,stop] animates=false
   drawn[5] {lamp:stop,material:lens}
   drawn[6] {lamp:muting,material:lens}
 
+## oip.linear-axis (rig)
+class {}
+footprint {hx:0.7100,hz:0.1500,y0:0,y1:0.8000}
+plugs []
+params reserved=[speed] tags=[commandTag:in:INT,enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,clampTag:in:BOOL]
+lamps [] animates=false
+  link beam {body:true,hidden:true,shape:box}
+  link legA {body:true,hidden:true,shape:box}
+  link legB {body:true,hidden:true,shape:box}
+  link carriage {shape:frame}
+  link table {body:true,hidden:true,shape:box}
+  link clamp {gripZone:true,shape:frame}
+  drawn[0] {material:alu}
+  drawn[1] {material:dark}
+  drawn[2] {material:steel}
+  drawn[3] {material:plate,rides:carriage}
+  drawn[4] {material:dark,rides:carriage}
+  drawn[5] {material:steel,rides:carriage}
+
 ## oip.pallet (cargo)
 class {}
 footprint {hx:0.6100,hz:0.5100,y0:-0.0675,y1:0.0675}
@@ -594,6 +631,22 @@ lamps [] animates=true
   drawn[1] {instances:106.0000,look:roller,noShadow:true,rides:roller,spins:true}
   drawn[2] {instances:104.0000,look:mesh,material:band,noShadow:true,rides:roller}
   drawn[3] {instances:104.0000,look:mesh,material:band,noShadow:true,rides:roller}
+
+## oip.rotary-table (rig)
+class {}
+footprint {hx:0.4000,hz:0.4000,y0:0,y1:0.8000}
+plugs []
+params reserved=[speed] tags=[enableTag:in:BOOL,targetTag:in:REAL,executeTag:in:BOOL,doneTag:out:BOOL,faultTag:out:BOOL,actualTag:out:REAL,stationTag:out:INT,clampTag:in:BOOL]
+lamps [] animates=false
+  link base {body:true,hidden:true,shape:box}
+  link disc {shape:frame}
+  link discPlate {body:true,hidden:true,shape:cylinder}
+  link clamp {gripZone:true,shape:frame}
+  drawn[0] {material:alu}
+  drawn[1] {material:dark}
+  drawn[2] {material:steel}
+  drawn[3] {material:plate,rides:disc}
+  drawn[4] {material:dark,rides:disc}
 
 ## oip.safety-gate (rig)
 class {}

@@ -1,5 +1,5 @@
 # golden.edge-mount-rail: 168 snapped probes
-# golden.two-mount-sensor: 10672 snapped probes
+# golden.two-mount-sensor: 11224 snapped probes
 # oip.air-cylinder: 654 snapped probes
 # oip.belt-conveyor: 260 snapped probes
 # oip.belt-conveyor~incline: 260 snapped probes
@@ -21,8 +21,8 @@
 # oip.laser-sensor: 976 snapped probes
 # oip.platform: 180 snapped probes
 # oip.platform~tall: 184 snapped probes
-# oip.push-button: 10669 snapped probes
-# oip.rack: 4096 snapped probes
+# oip.push-button: 11221 snapped probes
+# oip.rack: 4368 snapped probes
 # oip.roller-conveyor: 186 snapped probes
 # oip.roller-conveyor~short-narrow: 458 snapped probes
 # oip.roller-conveyor~tilt12: 186 snapped probes
@@ -34,7 +34,7 @@
 # oip.stairs~short: 68 snapped probes
 # oip.turntable-conveyor: 436 snapped probes
 # oip.turntable-conveyor~turned: 436 snapped probes
-# oip.valve-manifold: 10672 snapped probes
+# oip.valve-manifold: 11224 snapped probes
 golden.edge-mount-rail onto oip.platform: 84 36e04922851e7a8b
 golden.edge-mount-rail onto oip.platform~tall: 84 2751d62228555004
 golden.two-mount-sensor onto golden.edge-mount-rail: 184 b132a93891e360d9
@@ -60,6 +60,7 @@ golden.two-mount-sensor onto oip.curved-roller-conveyor~sweep45: 184 b137ced16f2
 golden.two-mount-sensor onto oip.despawner: 184 cc5217b6fef25d04
 golden.two-mount-sensor onto oip.diffuse-sensor: 184 cb5dfe5379c95bd6
 golden.two-mount-sensor onto oip.diverter: 184 c7cb9ab011588171
+golden.two-mount-sensor onto oip.electric-cylinder: 184 d53ed7d7f6a67217
 golden.two-mount-sensor onto oip.fence: 184 61fadcec1ec91731
 golden.two-mount-sensor onto oip.flex-conveyor: 184 285833d6ef80a9ea
 golden.two-mount-sensor onto oip.floor-marking: 184 2c75eda0ca180007
@@ -69,6 +70,7 @@ golden.two-mount-sensor onto oip.guard-rail: 184 8a18ab414eebe3e7
 golden.two-mount-sensor onto oip.guard-rail~2m: 184 28c50fa62f214467
 golden.two-mount-sensor onto oip.laser-sensor: 184 1560d43e646d7cdf
 golden.two-mount-sensor onto oip.light-curtain: 184 c9425698fbedc6b5
+golden.two-mount-sensor onto oip.linear-axis: 184 312b5bfd3fc63157
 golden.two-mount-sensor onto oip.pallet-dispenser: 184 2afe65b87e9a1fc4
 golden.two-mount-sensor onto oip.pallet-spawner: 184 34bb7173cc8c485a
 golden.two-mount-sensor onto oip.pallet: 184 324a3b9d0cf2aed9
@@ -79,6 +81,7 @@ golden.two-mount-sensor onto oip.rack: 184 a569769e04fe8629
 golden.two-mount-sensor onto oip.roller-conveyor: 184 e8547e3d7cebc132
 golden.two-mount-sensor onto oip.roller-conveyor~short-narrow: 184 a48d335d26dbee8e
 golden.two-mount-sensor onto oip.roller-conveyor~tilt12: 184 e763a7065cee89f5
+golden.two-mount-sensor onto oip.rotary-table: 184 d6db6523d138ed85
 golden.two-mount-sensor onto oip.safety-gate: 184 9e6276a606181ef0
 golden.two-mount-sensor onto oip.shape: 184 c7d7acafb6fed167
 golden.two-mount-sensor onto oip.six-axis-robot: 184 09310b0b7e1b318f
@@ -241,6 +244,7 @@ oip.push-button onto oip.curved-roller-conveyor~sweep45: 184 63cda27960ed65a8
 oip.push-button onto oip.despawner: 184 d0dc9402655beb08
 oip.push-button onto oip.diffuse-sensor: 184 6add15a402a9f6cb
 oip.push-button onto oip.diverter: 181 d1be01afa1f786d9
+oip.push-button onto oip.electric-cylinder: 184 5c26c17fe5b9cc8c
 oip.push-button onto oip.fence: 184 dc150f74be6355de
 oip.push-button onto oip.flex-conveyor: 184 f97de406b22f908c
 oip.push-button onto oip.floor-marking: 184 9ac4c96df3193f50
@@ -250,6 +254,7 @@ oip.push-button onto oip.guard-rail: 184 588c3d1917d522e1
 oip.push-button onto oip.guard-rail~2m: 184 5722180b9d1882d4
 oip.push-button onto oip.laser-sensor: 184 a55c4e4baa26ca75
 oip.push-button onto oip.light-curtain: 184 ed4aedce906ef17f
+oip.push-button onto oip.linear-axis: 184 1e7f1f785972b5ef
 oip.push-button onto oip.pallet-dispenser: 184 958409660be3c125
 oip.push-button onto oip.pallet-spawner: 184 874a6a320170eed1
 oip.push-button onto oip.pallet: 184 8d8a0c3cb0a0ad05
@@ -260,6 +265,7 @@ oip.push-button onto oip.rack: 184 cd58d86a29072ab1
 oip.push-button onto oip.roller-conveyor: 184 707274528fad60df
 oip.push-button onto oip.roller-conveyor~short-narrow: 184 8401534d0810942d
 oip.push-button onto oip.roller-conveyor~tilt12: 184 1050d0096e1b9249
+oip.push-button onto oip.rotary-table: 184 81d475ba4a35d127
 oip.push-button onto oip.safety-gate: 184 7bd143a3f154f690
 oip.push-button onto oip.shape: 184 5f8531e8d5624ac9
 oip.push-button onto oip.six-axis-robot: 184 96dabbcc66331d98
@@ -298,6 +304,7 @@ oip.rack onto oip.curved-roller-conveyor~sweep45: 16 e4f552678581a415
 oip.rack onto oip.despawner: 80 0051ed862faa91ea
 oip.rack onto oip.diffuse-sensor: 92 af7a340121a13fe9
 oip.rack onto oip.diverter: 88 30170aab8301a6e1
+oip.rack onto oip.electric-cylinder: 92 4b7d9f029f521dc9
 oip.rack onto oip.fence: 92 caddee3e8c495aae
 oip.rack onto oip.flex-conveyor: 80 9ad10247a0896e05
 oip.rack onto oip.floor-marking: 80 0b2d0cf06a2134ab
@@ -307,6 +314,7 @@ oip.rack onto oip.guard-rail: 92 2d2a007046ed92f4
 oip.rack onto oip.guard-rail~2m: 92 7eae65ab2a600b32
 oip.rack onto oip.laser-sensor: 92 8d348a9cd3cf7d30
 oip.rack onto oip.light-curtain: 92 075b6fa6feaaf721
+oip.rack onto oip.linear-axis: 92 9dbce1ac3822dbf5
 oip.rack onto oip.pallet-dispenser: 80 dcce343c5e7cf90d
 oip.rack onto oip.pallet-spawner: 88 0aa15dbb3a20619d
 oip.rack onto oip.pallet: 80 a3d5ccf5fb1dc90f
@@ -317,6 +325,7 @@ oip.rack onto oip.rack: 80 93194312ae008d94
 oip.rack onto oip.roller-conveyor: 16 651fe27f2b149938
 oip.rack onto oip.roller-conveyor~short-narrow: 16 cea737b809cd31a1
 oip.rack onto oip.roller-conveyor~tilt12: 16 a8c77d11ec73aff9
+oip.rack onto oip.rotary-table: 88 1661554171d95095
 oip.rack onto oip.safety-gate: 92 66b04c60607586c7
 oip.rack onto oip.shape: 80 e184418ed33ec046
 oip.rack onto oip.six-axis-robot: 80 59a33263c9f06a6a
@@ -466,6 +475,7 @@ oip.valve-manifold onto oip.curved-roller-conveyor~sweep45: 184 0b9788dc7a649316
 oip.valve-manifold onto oip.despawner: 184 800f0eaea2b83582
 oip.valve-manifold onto oip.diffuse-sensor: 184 7143c09eccc37592
 oip.valve-manifold onto oip.diverter: 184 dded4d7b2b9ec037
+oip.valve-manifold onto oip.electric-cylinder: 184 61e6ed8c7c3c92b4
 oip.valve-manifold onto oip.fence: 184 91ffba4487439039
 oip.valve-manifold onto oip.flex-conveyor: 184 30d5bc7c00d94714
 oip.valve-manifold onto oip.floor-marking: 184 9a68f6deecb37716
@@ -475,6 +485,7 @@ oip.valve-manifold onto oip.guard-rail: 184 4aefd6d239d092f6
 oip.valve-manifold onto oip.guard-rail~2m: 184 99bba238443ba63e
 oip.valve-manifold onto oip.laser-sensor: 184 e2467b42c2ca36da
 oip.valve-manifold onto oip.light-curtain: 184 7d7fdb5c55bf3213
+oip.valve-manifold onto oip.linear-axis: 184 9584b888e33d6807
 oip.valve-manifold onto oip.pallet-dispenser: 184 5713d1294cd1afb6
 oip.valve-manifold onto oip.pallet-spawner: 184 cefd6516d43d4e64
 oip.valve-manifold onto oip.pallet: 184 520f6057a45fe118
@@ -485,6 +496,7 @@ oip.valve-manifold onto oip.rack: 184 ab45b78ed4ca68c0
 oip.valve-manifold onto oip.roller-conveyor: 184 2c0cc888829bd9ff
 oip.valve-manifold onto oip.roller-conveyor~short-narrow: 184 6e3df73bf3013684
 oip.valve-manifold onto oip.roller-conveyor~tilt12: 184 cda34374a5b8cdc6
+oip.valve-manifold onto oip.rotary-table: 184 8dbf076cc03f9780
 oip.valve-manifold onto oip.safety-gate: 184 ec91918d2d9df70a
 oip.valve-manifold onto oip.shape: 184 42f18827aeea0b90
 oip.valve-manifold onto oip.six-axis-robot: 184 c2ae0691746f58de
