@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GEARHEADS, SERVO_DRIVES, SERVO_MOTORS } from './packs/servoDrives'
-import { checkServo, formatServoSetup, motorKindOf, parseServoSetup, servoAxisOf, suggestServo } from './servoDrives'
+import { BUILT_IN, checkServo, drivesFor, formatServoSetup, gearsFor, motorKindOf, parseServoSetup, servoAxisOf, suggestServo } from './servoDrives'
 import type { ServoAxis } from './servoDrives'
 
 const motor = (id: string) => SERVO_MOTORS.find((m) => m.id === `beckhoff-${id}`)!
@@ -13,12 +13,19 @@ describe('servo drives', () => {
     const all = [...SERVO_MOTORS, ...GEARHEADS, ...SERVO_DRIVES]
     expect(new Set(all.map((x) => x.id)).size).toBe(all.length)
     for (const m of SERVO_MOTORS) {
-      expect(m.peak, m.id).toBeGreaterThan(m.rated)
-      expect(m.peakA, m.id).toBeGreaterThan(m.ratedA)
-      expect(SERVO_DRIVES.some((d) => d.supply === m.supply && d.ratedA >= m.ratedA), `a drive for ${m.id}`).toBe(true)
-      if (m.kind === 'rotary') expect(m.inertia, m.id).toBeGreaterThan(0)
+      if (m.stepper) expect(m.peak, m.id).toBe(m.rated)
+      else expect(m.peak, m.id).toBeGreaterThan(m.rated)
+      if (m.builtIn) expect([m.ratedA, m.peakA, drivesFor(m, SERVO_DRIVES).length], m.id).toEqual([undefined, undefined, 0])
+      else {
+        expect(m.peakA! > m.ratedA!, m.id).toBe(!m.stepper)
+        expect(drivesFor(m, SERVO_DRIVES).some((d) => d.supply === m.supply && d.ratedA >= m.ratedA!), `a drive for ${m.id}`).toBe(true)
+      }
+      if (m.kind === 'rotary') {
+        expect(m.inertia, m.id).toBeGreaterThan(0)
+        expect(gearsFor(m, GEARHEADS).length, `a gearhead for ${m.id}`).toBeGreaterThan(0)
+      }
     }
-    for (const x of all) expect(x.source).toMatch(/^https:\/\/www\.beckhoff\.com\//)
+    for (const x of all) expect(x.source).toMatch(/^https:\/\/(www|infosys|download)\.beckhoff\.com\//)
   })
 
   it('works out the force to push, and to lift', () => {
@@ -70,11 +77,48 @@ describe('servo drives', () => {
   it('suggests the smallest set that fits, and the nearest where none does', () => {
     const near: ServoAxis = { kind: 'table', mass: 20, radius: 0.4, speed: Math.PI, accel: 2 * Math.PI }
     const s = suggestServo(near, motor('am8042-wf'), GEARHEADS, SERVO_DRIVES)
-    expect(s).toEqual({ motor: 'beckhoff-am8042-wf', gear: 'beckhoff-ag2250-ple60-10', drive: 'beckhoff-ax1106-3' })
-    expect(checkServo(near, motor('am8042-wf'), gear('ag2250-ple60-10'), drive('ax1106-3')).problems).toEqual([])
+    expect(s).toEqual({ motor: 'beckhoff-am8042-wf', gear: 'beckhoff-ag2250-ple60-10', drive: 'beckhoff-ax5106' })
+    expect(checkServo(near, motor('am8042-wf'), gear('ag2250-ple60-10'), drive('ax5106')).problems).toEqual([])
     const huge = suggestServo({ ...near, mass: 2000 }, motor('am8042-wf'), GEARHEADS, SERVO_DRIVES)
-    expect(huge.gear).toBe('beckhoff-ag3210-np025s-25')
-    for (const m of SERVO_MOTORS) expect(drive(suggestServo(push(), m, GEARHEADS, SERVO_DRIVES).drive.replace('beckhoff-', '')).supply).toBe(m.supply)
+    expect(huge.gear).toBe('beckhoff-ag3210-np045s-25')
+    for (const m of SERVO_MOTORS.filter((x) => !x.builtIn)) expect(drive(suggestServo(push(), m, GEARHEADS, SERVO_DRIVES).drive.replace('beckhoff-', '')).supply).toBe(m.supply)
+  })
+
+  const table = (over = {}): ServoAxis => ({ kind: 'table', mass: 10, radius: 0.3, speed: Math.PI, accel: Math.PI, ...over })
+
+  it('uses all of a motor with its drive built in, and suggests no drive', () => {
+    const fit = checkServo(table(), motor('amp8042-f'), gear('ag3210-np035s-10'), null)
+    expect(fit.have.rated).toBeCloseTo(31.5, 9)
+    expect(fit.have.peak).toBe(162)
+    expect(fit.problems).toEqual([])
+    expect(fit.notes.join()).toContain('AMP8600')
+    expect(suggestServo(table(), motor('ami8121-wj'), GEARHEADS, SERVO_DRIVES)).toEqual({ motor: 'beckhoff-ami8121-wj', gear: 'beckhoff-ag2250-ple60-10', drive: BUILT_IN })
+  })
+
+  it('gives a stepper a stepper drive and no more than its holding torque', () => {
+    expect(drivesFor(motor('as2042'), SERVO_DRIVES).every((d) => d.stepper)).toBe(true)
+    expect(drivesFor(motor('am8121-wj'), SERVO_DRIVES).some((d) => d.stepper)).toBe(false)
+    const short = checkServo(table(), motor('as2042'), null, drive('el7041'))
+    expect(short.have.rated).toBeCloseTo((6.4 * 5) / 5.6, 9)
+    expect(short.have.peak).toBeCloseTo((6.4 * 5) / 5.6, 9)
+    expect(short.notes.join()).toContain('torque curve')
+    expect(short.notes.join()).toContain('not reached')
+    expect(checkServo(table(), motor('as2042'), null, drive('el7047-fan')).have.peak).toBe(6.4)
+    expect(suggestServo(table(), motor('as2042'), GEARHEADS, SERVO_DRIVES).drive).toBe('beckhoff-el7047-fan')
+    expect(checkServo(table({ speed: 20 }), motor('as2042'), gear('ag2250-ple60-10'), drive('el7047-fan')).problems.join()).toContain('reaches 10.5 rad/s')
+  })
+
+  it('keeps the travel of a tubular motor under its longest rod', () => {
+    const at = (stroke: number) => checkServo(push({ kind: 'linear', stroke, mass: 10 }), motor('aa2518-2h'), null, drive('ax8108'))
+    expect(at(0.6).problems).toEqual([])
+    expect(at(0.6).notes.join()).toContain('water cooling')
+    expect(at(1).problems.join()).toContain('longest rod')
+  })
+
+  it('offers only gearheads made for the flange', () => {
+    const ids = (m: string) => gearsFor(motor(m), GEARHEADS).map((g) => g.id)
+    expect(ids('am8073-wq')).toEqual(['beckhoff-ag3210-np035s-10', 'beckhoff-ag3210-np045s-25'])
+    expect(ids('as2021')).toEqual(['beckhoff-ag2250-ple60-10'])
   })
 
   it('reads an axis off a part, its tilt included, and keeps a setup as text', () => {

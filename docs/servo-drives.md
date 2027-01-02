@@ -45,6 +45,10 @@ motor.
 - The drive's current limits the motor. The force between a motor's rated and peak current is taken on a straight line.
 - A 48 V motor needs a 48 V drive, and a mains motor a mains one. Mains figures are the makers' at 400 V.
 
+A motor with its drive built in has no drive to choose, and no current to check: its torque is the maker's for the two
+together. A stepper takes a stepper drive, never a servo drive. Only its holding torque is counted, with no peak above it,
+and its speed is held to 1000 rpm, since the maker prints no torque at speed. The section says to check the torque curve.
+
 Guide friction, gear losses and how often the axis moves are not counted. The gearheads' product pages give no top input
 speed, so that is not checked either. 
 For an actuator with its own controller, `checkActuator` compares the axis with the limits its maker prints. Any slope
@@ -53,10 +57,16 @@ counts as straight up, since makers rate only level and upright. A table's inert
 An empty result means the published figures fit. It is not the maker's approval.
 
 [packs/servoDrives.ts](../src/core/hardware/packs/servoDrives.ts) lists the products, with the page each figure came from.
-It names a vendor, so nothing in the unbranded build may import it ([editions.md](editions.md)). It holds a first set of
-Beckhoff products: AM8000 and AM8100 motors, AL8000 linear motors, AA3000 and AA3100 cylinders, AG2250 and AG3210
-gearheads, and EL72xx, ELM72xx, AX1000 and AX8000 drives. Motors with the drive built in, steppers and the AX5000 are not
-in it.
+It names a vendor, so nothing in the unbranded build may import it ([editions.md](editions.md)). It holds these Beckhoff
+products, a few sizes of each:
+
+- AM8000 and AM8100 motors, and AMI8100 and AMP8000 ones with the drive built in.
+- AS2000 steppers, and ASI8100 ones with the drive built in.
+- AL8000 linear motors, the AA2500 tubular motor, and AA3000 and AA3100 cylinders.
+- AG2250 and AG3210 gearheads, each offered for the motor flanges its page lists.
+- EL72xx, ELM72xx, AX1000, AX5000 and AX8000 servo drives, and EL70xx stepper drives.
+
+AS1000 steppers, two-channel drives and the other motor families (AM1000, AM8300, AM8500, AM8700, AM8800) are not in it.
 
 [packs/electricActuators.ts](../src/core/hardware/packs/electricActuators.ts) is the same for Festo and SMC:
 
