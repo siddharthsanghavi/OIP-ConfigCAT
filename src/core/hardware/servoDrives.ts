@@ -23,6 +23,36 @@ export interface ServoMotor {
   maxAccel?: number
   stroke?: number
   flange?: number
+  /** rpm up to which a rotary motor gives `rated`, where the maker prints it apart from `maxSpeed` */
+  ratedSpeed?: number
+  /** flange size, mm. A gearhead with one fits only motors of the same. */
+  frame?: number
+  source: string
+}
+
+/** An actuator sold with its motor and matched to one controller. Its maker rates it by the load it moves. */
+export interface ActuatorSet {
+  id: string
+  name: string
+  kind: 'linear' | 'cylinder' | 'table'
+  controller: string
+  /** how a program reaches the controller */
+  link: 'ethercat' | 'iolink'
+  /** kg, level and straight up. `lift` is null where the maker gives none. (linear, cylinder) */
+  load?: number
+  lift?: number | null
+  /** kg m² it can turn, and how far round it goes, degrees (table) */
+  inertia?: number
+  turn?: number
+  /** m/s and m/s², or rad/s and rad/s² for a table */
+  maxSpeed: number
+  maxAccel: number
+  /** the longest one made, m, and the stroke past which it no longer reaches `maxSpeed` */
+  stroke?: number
+  fullSpeedStroke?: number
+  flange?: number
+  /** the load is for low speeds and falls as the speed rises */
+  loadFalls?: boolean
   source: string
 }
 
@@ -33,6 +63,7 @@ export interface Gearhead {
   /** output torque, Nm */
   rated: number
   peak: number
+  frame?: number
   source: string
 }
 
@@ -49,7 +80,7 @@ export interface ServoDrive {
 
 /** The axis to move, as its part is set up. */
 export type ServoAxis =
-  | { kind: 'linear' | 'belt' | 'cylinder'; mass: number; speed: number; accel: number; /** 0 level .. 1 straight up */ rise: number; /** m a pulley turn (belt) */ feed: number; /** m (cylinder) */ stroke: number }
+  | { kind: 'linear' | 'belt' | 'cylinder'; mass: number; speed: number; accel: number; /** 0 level .. 1 straight up */ rise: number; /** m a pulley turn (belt) */ feed: number; /** m */ stroke: number }
   | { kind: 'table'; mass: number; /** m */ radius: number; /** rad/s, rad/s² */ speed: number; accel: number }
 
 export interface ServoSetup {
@@ -82,11 +113,19 @@ export function servoAxisOf(has: (key: string) => boolean, num: (key: string) =>
     accel: num('accel'),
     rise: Math.abs(Math.sin(rotationZ) * Math.cos(rotationX)),
     feed: cylinder ? 0 : num('feed'),
-    stroke: cylinder ? num('stroke') : 0,
+    stroke: cylinder ? num('stroke') : has('travel') ? num('travel') : 0,
   }
 }
 
 export const motorKindOf = (axis: ServoAxis): ServoMotor['kind'] => (axis.kind === 'table' || axis.kind === 'belt' ? 'rotary' : axis.kind)
+
+/** Ids start with the maker's name. A drive reads its own maker's encoders, so only products of one maker are paired. */
+const makerOf = (x: { id: string }): string => x.id.slice(0, x.id.indexOf('-'))
+export const drivesFor = (motor: ServoMotor, drives: readonly ServoDrive[]): ServoDrive[] => drives.filter((d) => makerOf(d) === makerOf(motor))
+export const gearsFor = (motor: ServoMotor, gears: readonly Gearhead[]): Gearhead[] =>
+  motor.kind === 'rotary' ? gears.filter((g) => makerOf(g) === makerOf(motor) && g.frame === motor.frame) : []
+
+export const setKindOf = (axis: ServoAxis): ActuatorSet['kind'] => (axis.kind === 'belt' ? 'linear' : axis.kind)
 
 const say = (n: number): string => (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2))
 
@@ -131,15 +170,43 @@ export function checkServo(axis: ServoAxis, motor: ServoMotor, gear: Gearhead | 
   if (motor.supply === drive.supply) {
     if (drive.peakA === null) notes.push(`The product page for ${drive.name} gives no peak current, so only its rated ${drive.ratedA} A is counted.`)
     else if (drive.peakA < motor.peakA) notes.push(`The motor can take ${motor.peakA} A for a moment, and the drive gives ${drive.peakA} A, so the motor's full peak is not reached.`)
+    if (motor.ratedSpeed && axis.speed > (have.speed * motor.ratedSpeed) / motor.maxSpeed) notes.push(`This speed turns the motor faster than ${motor.ratedSpeed} rpm, the speed its torque is given for. It gives less above that.`)
     if (need.peak <= have.peak && need.peak > have.rated) notes.push('Speeding up takes more than the set can give all day. Check how often it moves.')
   }
   return { unit, need, have, problems, notes }
 }
 
+/** What stops a ready-made actuator moving this axis, by the limits its maker prints. */
+export function checkActuator(axis: ServoAxis, set: ActuatorSet): { problems: string[]; notes: string[] } {
+  const problems: string[] = []
+  const notes: string[] = []
+  const table = axis.kind === 'table'
+  const speedUnit = table ? 'rad/s' : 'm/s'
+  if (table) {
+    // counted at the rim, as checkServo does
+    const inertia = axis.mass * axis.radius * axis.radius
+    if (inertia > (set.inertia ?? 0)) problems.push(`The table's inertia is ${+inertia.toPrecision(3)} kg m² with the moving mass at its rim, and this actuator turns ${set.inertia ?? 0} kg m².`)
+    if (set.turn) notes.push(`This actuator turns ${set.turn}° and then has to turn back. The simulated table turns on without end.`)
+  } else {
+    // a maker rates level and upright only, so any slope counts as upright
+    const sloped = axis.rise > 0.01
+    const limit = sloped ? set.lift : set.load
+    if (limit === null || limit === undefined) problems.push(`${set.name} has no published load for an axis that is not level.`)
+    else if (axis.mass > limit) problems.push(`The moving mass is ${say(axis.mass)} kg, and this actuator moves ${say(limit)} kg ${sloped ? 'when it is not level' : 'level'}.`)
+    if (set.stroke && axis.stroke > set.stroke + 1e-9) problems.push(`The stroke is set to ${say(axis.stroke * 1000)} mm, and the longest one made is ${say(set.stroke * 1000)} mm.`)
+    if (set.fullSpeedStroke && axis.stroke > set.fullSpeedStroke + 1e-9) notes.push(`Past a stroke of ${say(set.fullSpeedStroke * 1000)} mm it no longer reaches its top speed. Check the catalogue for this length.`)
+  }
+  if (axis.speed > set.maxSpeed * 1.0001) problems.push(`The speed is set to ${say(axis.speed)} ${speedUnit}, and this actuator reaches ${say(set.maxSpeed)} ${speedUnit}.`)
+  if (axis.accel > set.maxAccel * 1.0001) problems.push(`The acceleration is set to ${say(axis.accel)} ${speedUnit}², and this actuator allows ${say(set.maxAccel)} ${speedUnit}².`)
+  if (set.loadFalls) notes.push('The load it can move falls as the speed rises. Check the maker\'s speed and load graph.')
+  if (set.link === 'iolink') notes.push('It is controlled over IO-Link or digital signals, so an EtherCAT line needs an IO-Link master.')
+  return { problems, notes }
+}
+
 /** The smallest gearhead and drive that run this motor on this axis, or the ones with the least against them. */
 export function suggestServo(axis: ServoAxis, motor: ServoMotor, gears: readonly Gearhead[], drives: readonly ServoDrive[]): ServoSetup {
-  const gearing: (Gearhead | null)[] = motor.kind === 'rotary' ? [null, ...[...gears].sort((a, b) => a.ratio - b.ratio)] : [null]
-  const bySize = drives.filter((d) => d.supply === motor.supply).sort((a, b) => a.ratedA - b.ratedA)
+  const gearing: (Gearhead | null)[] = motor.kind === 'rotary' ? [null, ...gearsFor(motor, gears).sort((a, b) => a.ratio - b.ratio)] : [null]
+  const bySize = drivesFor(motor, drives).filter((d) => d.supply === motor.supply).sort((a, b) => a.ratedA - b.ratedA)
   let best: { setup: ServoSetup; against: number } | null = null
   for (const drive of bySize) {
     for (const gear of gearing) {
@@ -151,6 +218,10 @@ export function suggestServo(axis: ServoAxis, motor: ServoMotor, gears: readonly
   }
   return best?.setup ?? { motor: motor.id, gear: '', drive: drives[0]!.id }
 }
+
+/** a ready-made actuator is kept as a setup whose drive is this */
+export const BUILT_IN = 'set'
+export const setupOfActuator = (set: ActuatorSet): ServoSetup => ({ motor: set.id, gear: '', drive: BUILT_IN })
 
 export const formatServoSetup = (s: ServoSetup): string => `${s.motor}/${s.gear}/${s.drive}`
 

@@ -31,6 +31,7 @@ export const NAMES = [
   /Beckhoff|TwinCAT|TcAdsDll|XPlanar/i,
   // servo products by their order codes
   /\b(AA3[01]|AL8[01]|AM8[01]|AX8[12]|AX1[12])\d\d\b|\bAG(2250|3210)\b|\bELM?72\d\d\b/,
+  /\bSMC [A-Z]|\b(EPCS|ELGS|EMMT|EMGA|CMMT|JXCE1|LE[FY]S?\d\d|LER\d\d)\b|\bLE(FS|R)\d\dE/,
   /\bADS\b|\bAMS (port|Net)/,
   /Siemens|SIMATIC|TIA Portal|S7-\d|\bS7 (CPU|PUT|link|uses)|PUT\/GET/,
   /Rockwell|Allen.Bradley|(Control|Compact|Studio|RS)Logix|\bLogix\b|Micro800|Studio 5000|EtherNet\/IP/,

@@ -27,6 +27,13 @@ drive that can move the axis as it is set up. Picking a cylinder also sets the p
 speed and acceleration to what the cylinder allows. The choice is kept on the part as catalogue ids, in the hidden
 `servoSetup` param. The unbranded version leaves the section out and keeps the ids.
 
+The list also has actuators that come with their own controller. Picking one lowers the part's speed, acceleration and
+stroke to what the actuator allows, and the section checks the moving mass against the maker's load. There is no motor or
+drive to choose.
+
+A motor is offered only drives and gearheads of its own maker, because a drive has to read the motor's encoder. Other
+pairs may work, and are not checked here.
+
 It is a plan, not a link: nothing here talks to a real drive, and the simulated axis does not become weaker with a smaller
 motor.
 
@@ -39,10 +46,24 @@ motor.
 - A 48 V motor needs a 48 V drive, and a mains motor a mains one. Mains figures are the makers' at 400 V.
 
 Guide friction, gear losses and how often the axis moves are not counted. The gearheads' product pages give no top input
-speed, so that is not checked either. An empty result means the published figures fit. It is not the maker's approval.
+speed, so that is not checked either. 
+For an actuator with its own controller, `checkActuator` compares the axis with the limits its maker prints. Any slope
+counts as straight up, since makers rate only level and upright. A table's inertia is counted with the mass at its rim.
+
+An empty result means the published figures fit. It is not the maker's approval.
 
 [packs/servoDrives.ts](../src/core/hardware/packs/servoDrives.ts) lists the products, with the page each figure came from.
 It names a vendor, so nothing in the unbranded build may import it ([editions.md](editions.md)). It holds a first set of
 Beckhoff products: AM8000 and AM8100 motors, AL8000 linear motors, AA3000 and AA3100 cylinders, AG2250 and AG3210
 gearheads, and EL72xx, ELM72xx, AX1000 and AX8000 drives. Motors with the drive built in, steppers and the AX5000 are not
 in it.
+
+[packs/electricActuators.ts](../src/core/hardware/packs/electricActuators.ts) is the same for Festo and SMC:
+
+- Festo EPCS cylinders and ELGS axes, which have the drive built in and speak IO-Link or digital signals, not EtherCAT.
+- Festo EMMT-AS motors for 400 V, EMGA gearheads and CMMT-AS drives with EtherCAT.
+- SMC LEY cylinders, LEFS axes and LER rotary tables with the JXCE1 EtherCAT controller. Their loads are the makers'
+  highest, at low speed. The speed and load graphs are not in the pack.
+
+Festo's ERMS rotary drive is left out: it turns 0.006 kg m² at most, and the smallest table here needs more with any load
+over 0.3 kg. Electric grippers, the 230 V motors and larger sizes are not in it either.

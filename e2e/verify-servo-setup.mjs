@@ -2,6 +2,8 @@
 //   A. picking a cylinder suggests a drive that fits and sizes the part, as one undo step
 //   B. a drive of the wrong supply is refused in words
 //   C. a change on the part (a heavier load) is checked at once
+//   E. an actuator with its own controller holds the part to its limits, and checks its load
+//   F. a motor is offered only its own maker's drives and gearheads
 //   D. a rotary table gets a gearhead, and an axis offers linear or rotary motors by its own Drive
 // In the unbranded edition (OIP_EDITION=unbranded) the section must not be there at all.
 // Run: node e2e/verify-servo-setup.mjs [--shots <dir>]
@@ -88,6 +90,41 @@ try {
     await select('motor').selectOption('beckhoff-am8032-wh')
     await settle()
     check('D a belt axis fits a rotary motor', (await box.getByRole('alert').count()) === 0, (await params('axis')).servoSetup)
+    await select('motor').selectOption('')
+    await settle()
+    await select('motor').selectOption('festo-emmt-as-80-m-hs')
+    await settle()
+    const offered = (await select('gear').locator('option').allInnerTexts()).concat(await select('drive').locator('option').allInnerTexts()).filter((n) => n !== 'None')
+    check('F a Festo motor is offered only Festo gearheads and drives', offered.length === 6 && offered.every((n) => n.startsWith('Festo')), offered.join())
+    check('F and it fits', (await box.getByRole('alert').count()) === 0, (await params('axis')).servoSetup)
+    await set('axis', { drive: 'linear', speed: 1, travel: 1, movingMass: 10 })
+    await settle()
+    await select('motor').selectOption('smc-lefs25e-12')
+    await settle()
+    p = await params('axis')
+    check('E a slider holds the axis to its speed and travel', p.servoSetup === 'smc-lefs25e-12//set' && p.speed === 0.75 && p.travel === 0.8 && p.accel === 3, JSON.stringify(p))
+    check('E it has no drive to choose, and names its controller', (await select('drive').count()) === 0 && (await box.innerText()).includes('JXCE1'))
+    check('E it fits', (await box.getByRole('alert').count()) === 0)
+    if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/slider.png` }) }
+    await set('axis', { movingMass: 30 })
+    await settle()
+    check('E too heavy a load is pointed out', (await box.getByRole('alert').first().innerText()).includes('25.0 kg level'))
+    await page.evaluate(() => window.__oip.store.select('cyl'))
+    await settle()
+    await set('cyl', { movingMass: 10, accel: 2 })
+    await select('motor').selectOption('festo-epcs-60-12p')
+    await settle()
+    p = await params('cyl')
+    check('E a cylinder sets the body size', p.flange === 0.06 && p.speed === 0.22 && p.stroke === 0.15, JSON.stringify(p))
+    check('E an IO-Link one says so', (await box.innerText()).includes('IO-Link master'))
+    await page.evaluate(() => window.__oip.store.select('table'))
+    await settle()
+    await select('motor').selectOption('smc-ler50ek')
+    await settle()
+    p = await params('table')
+    check('E a table is held to speed in degrees, and its load is checked', p.speed === 180 && (await box.getByRole('alert').first().innerText()).includes('inertia'), JSON.stringify(p))
+    await page.evaluate(() => window.__oip.store.select('axis'))
+    await settle()
     await select('motor').selectOption('')
     await settle()
     check('A Not chosen clears the setup', (await params('axis')).servoSetup === '')
