@@ -8,7 +8,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { computeAssetVersions } from './scripts/lib/asset-versions.mjs'
 import { bundledLicenses } from './scripts/lib/bundled-licenses.mjs'
-import { unbrandedEdition } from './scripts/lib/edition-plugin.mjs'
+import { unbrandedEdition, VENDOR_FILES } from './scripts/lib/edition-plugin.mjs'
 import { monacoDompurify } from './scripts/lib/monaco-dompurify.mjs'
 import { sitemapXml } from './scripts/lib/sitemap.mjs'
 import { FULL_EDITION, UNBRANDED_EDITION } from './src/core/edition.ts'
@@ -184,7 +184,7 @@ const assetVersions = (() => {
   return {
     name: 'oip-asset-versions',
     config(_config: unknown, { command }: { command: 'build' | 'serve' }) {
-      versions = command === 'build' ? computeAssetVersions(entry('./')) : null
+      versions = command === 'build' ? computeAssetVersions(entry('./'), UNBRANDED ? VENDOR_FILES : []) : null
       return { define: { __OIP_ASSET_VERSIONS__: JSON.stringify(versions) } }
     },
     transformIndexHtml(html: string) {

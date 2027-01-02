@@ -6,11 +6,31 @@
 import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
+/** folders of examples/parts/ whose part is named after one vendor's product */
+export const VENDOR_PARTS = ['xts-track']
+
+/** public/ files of those parts: their catalog pictures */
+export const VENDOR_FILES = VENDOR_PARTS.map((dir) => `thumbnails/pkg/oip.${dir}.webp`)
+
 /** public/ files that belong to the project's own site, not to the editor. Paths from the output folder. */
 export const SITE_ONLY = ['landing', 'guides', 'llms.txt', 'og-image.jpg', 'oip-icon.svg', 'oip-logo.svg', 'st-capabilities.json', 'sim-loop-poster.jpg', 'sim-loop.av1.mp4', 'sim-loop.mp4', 'sim-loop.webm']
 
 /** repository text the app imports, where a product or vendor name is part of the prose */
 const CARRIED_TEXT = /\/(docs\/part-authoring-guide\.md|packages\/part-sdk\/(global|index|manifest)\.d\.ts|packages\/part-sdk\/manifest\.schema\.json)(\?|$)/
+
+/** the module that finds the first-party parts with import.meta.glob */
+const PART_CATALOG = /\/src\/editor\/parts\/bundledPackageData\.ts(\?|$)/
+const PART_GLOB = /import\.meta\.glob\(('\.\.\/\.\.\/\.\.\/examples\/parts\/\*\/[^']+')/g
+
+/** The part catalog's source with the vendor parts left out of its globs. The folder names are keys in the built file,
+ *  so an empty part would still leave the name there. Throws when the globs are no longer spelled as it expects. */
+export function withoutVendorParts(source) {
+  const skip = VENDOR_PARTS.map((dir) => `'!../../../examples/parts/${dir}/**'`).join(', ')
+  let found = 0
+  const out = source.replace(PART_GLOB, (_all, glob) => (found++, `import.meta.glob([${glob}, ${skip}]`))
+  if (found !== 2) throw new Error('oip-edition: bundledPackageData.ts no longer has the two globs; update scripts/lib/edition-plugin.mjs')
+  return out
+}
 
 const NO_DIALOG = '\0oip-edition:no-publish-dialog'
 const NO_DRIVES = '\0oip-edition:no-drive-setup'
@@ -63,6 +83,7 @@ export function unbrandedEdition({ root, full, edition }) {
       return null
     },
     load(id) {
+      if (PART_CATALOG.test(id.replaceAll('\\', '/'))) return withoutVendorParts(readFileSync(id.split('?')[0], 'utf8'))
       if (id === NO_DRIVES) return 'export const DriveSetupSection = null'
       return id === NO_DIALOG ? 'export const PublishPartDialog = null' : null
     },
@@ -88,7 +109,7 @@ export function unbrandedEdition({ root, full, edition }) {
       order: 'pre',
       sequential: true,
       handler() {
-        for (const f of SITE_ONLY) rmSync(join(outDir, f), { recursive: true, force: true })
+        for (const f of [...SITE_ONLY, ...VENDOR_FILES]) rmSync(join(outDir, f), { recursive: true, force: true })
         cpSync(overlay, outDir, { recursive: true })
       },
     },

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { EDITION, FULL_EDITION, PART_EXTENSIONS, PROJECT_EXTENSIONS, PUBLISHING, UNBRANDED_EDITION, VENDOR_LINKS } from '../core/edition'
 import { toPlcopenXml } from '../plc/exchange/export'
@@ -7,9 +7,11 @@ import { linkRefusal } from './links/externalPlc'
 import { plannedVendorLink } from './links/vendorLinks.none'
 
 // @ts-expect-error - a plain .mjs build helper, untyped
-const { neutralShell, neutralText } = (await import('../../scripts/lib/edition-plugin.mjs')) as {
+const { neutralShell, neutralText, withoutVendorParts, VENDOR_PARTS } = (await import('../../scripts/lib/edition-plugin.mjs')) as {
   neutralShell: (html: string, full: typeof FULL_EDITION, edition: typeof FULL_EDITION) => string
   neutralText: (text: string, edition: typeof FULL_EDITION) => string
+  withoutVendorParts: (source: string) => string
+  VENDOR_PARTS: string[]
 }
 // @ts-expect-error - a plain .mjs script, untyped
 const { namesIn } = (await import('../../scripts/check-brand.mjs')) as { namesIn: (text: string) => { name: string }[] }
@@ -47,6 +49,16 @@ describe('editions', () => {
     expect(namesIn(neutralShell(read('app/index.html'), FULL_EDITION, UNBRANDED_EDITION).replace(/<!--[\s\S]*?-->/g, ''))).toEqual([])
     for (const f of ['docs/part-authoring-guide.md', 'packages/part-sdk/manifest.schema.json', 'packages/part-sdk/manifest.d.ts', 'packages/part-sdk/global.d.ts', 'packages/part-sdk/index.d.ts']) {
       expect(namesIn(neutralText(read(f), UNBRANDED_EDITION)), f).toEqual([])
+    }
+  })
+
+  it('leaves out every part named after a vendor product, and only those', () => {
+    const catalog = withoutVendorParts(read('src/editor/parts/bundledPackageData.ts'))
+    for (const dir of readdirSync(new URL('../../examples/parts', import.meta.url)).filter((d) => d !== '_shared')) {
+      const files = ['rig.json', 'behavior.ts'].map((f) => read(`examples/parts/${dir}/${f}`))
+      const named = files.some((text) => namesIn(text).length > 0)
+      expect(VENDOR_PARTS.includes(dir), dir).toBe(named)
+      expect(catalog.split(`'!../../../examples/parts/${dir}/**'`).length - 1, dir).toBe(named ? 2 : 0)
     }
   })
 

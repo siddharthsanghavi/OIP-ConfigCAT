@@ -8,6 +8,7 @@ The repository builds two versions of the app from the same code.
 | Dev server | `npm run dev` | `OIP_EDITION=unbranded npm run dev` |
 | Name | Open Industry Project | "Workbench", a placeholder |
 | Pages | landing, editor, guides, PLC language page | the editor; `/` opens it |
+| Parts | all | all but those named after one vendor's product (the XTS Track) |
 | PLC links | all | Modbus TCP, OPC UA, MQTT |
 | Sharing | the project's server | off until a server is set in Settings, or `VITE_COLLAB_URL` at build time |
 | Part libraries | the project's, and any added | any added |
@@ -27,7 +28,7 @@ id, update address) before it can be packaged. Until then it runs in a browser, 
   the constants, so code behind them is absent from the build and not only hidden.
 - [scripts/lib/edition-plugin.mjs](../scripts/lib/edition-plugin.mjs) covers what a constant cannot reach: the HTML shell,
   the authoring guide and SDK text the app carries, the files of `public/` that belong to the project's site, and the
-  modules left out. [vendorLinks.ts](../src/editor/links/vendorLinks.ts) holds every link that speaks one vendor's
+  modules left out. It also lists the parts left out (`VENDOR_PARTS`). [vendorLinks.ts](../src/editor/links/vendorLinks.ts) holds every link that speaks one vendor's
   protocol, and `vendorLinks.none.ts` takes its place.
 - [editions/unbranded/public/](../editions/unbranded/public) holds the unbranded version's own static files. They are laid
   over `public/`. After a change to the mark, run
