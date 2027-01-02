@@ -8,7 +8,7 @@ The repository builds two versions of the app from the same code.
 | Dev server | `npm run dev` | `OIP_EDITION=unbranded npm run dev` |
 | Name | Open Industry Project | "Workbench", a placeholder |
 | Pages | landing, editor, guides, PLC language page | the editor; `/` opens it |
-| Parts | all | all but those named after one vendor's product (the XTS Track) |
+| Parts | all | all but those named after one vendor's product (the XTS Track, the XPlanar Table) |
 | PLC links | all | Modbus TCP, OPC UA, MQTT |
 | Sharing | the project's server | off until a server is set in Settings, or `VITE_COLLAB_URL` at build time |
 | Part libraries | the project's, and any added | any added |

@@ -7,7 +7,7 @@ import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
 /** folders of examples/parts/ whose part is named after one vendor's product */
-export const VENDOR_PARTS = ['xts-track']
+export const VENDOR_PARTS = ['xplanar-table', 'xts-track']
 
 /** public/ files of those parts: their catalog pictures */
 export const VENDOR_FILES = VENDOR_PARTS.map((dir) => `thumbnails/pkg/oip.${dir}.webp`)

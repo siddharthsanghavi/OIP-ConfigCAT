@@ -1,0 +1,57 @@
+{
+  "name": "Movers load, work and unload by turns, and no product is dropped",
+  "duration": 60,
+  "checks": [
+    {
+      "eventually": true,
+      "until": 15,
+      "tag": "Unloaded",
+      "min": 1
+    },
+    {
+      "at": 60,
+      "tag": "Unloaded",
+      "min": 12
+    },
+    {
+      "always": true,
+      "max": 0,
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -3,
+              0,
+              -3
+            ],
+            "max": [
+              3,
+              0.9,
+              3
+            ]
+          }
+        }
+      }
+    },
+    {
+      "always": true,
+      "max": 5,
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -3,
+              0.85,
+              -3
+            ],
+            "max": [
+              3,
+              3,
+              3
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
