@@ -14,6 +14,8 @@ const CARRIED_TEXT = /\/(docs\/part-authoring-guide\.md|packages\/part-sdk\/(glo
 
 const NO_DIALOG = '\0oip-edition:no-publish-dialog'
 
+const NO_SERVOS = '\0oip-edition:no-servo-setup'
+
 const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.html': 'text/html', '.txt': 'text/plain' }
 
 /** The app's name in place of the project's, and nothing that points at the project's site. */
@@ -58,9 +60,11 @@ export function unbrandedEdition({ root, full, edition }) {
     resolveId(source) {
       if (source === './vendorLinks') return join(root, 'src', 'editor', 'links', 'vendorLinks.none.ts')
       if (source === './components/PublishPartDialog') return NO_DIALOG
+      if (source === './inspector/servoSetup') return NO_SERVOS
       return null
     },
     load(id) {
+      if (id === NO_SERVOS) return 'export const ServoSetupSection = null'
       return id === NO_DIALOG ? 'export const PublishPartDialog = null' : null
     },
     transform: {

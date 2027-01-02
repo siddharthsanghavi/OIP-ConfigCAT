@@ -2127,6 +2127,7 @@ and opening mid-stroke drops it in mid-air.
 | A bed of hinged sections, pulled into any shape | flex-conveyor (`conveys` links on joints, a `flexPath` handle, side guides as `showParam` links, zero-pressure accumulation: a `beam` per section and `ctx.setSurfaceSpeed([...])` per zone) |
 | Splayed merge conveyor (spur handle + guardExtents) | spur-conveyor, spur-roller-conveyor |
 | Articulated arm + comms handshake | six-axis-robot, gantry (three coordinated servos, driven by a waypoint row, X/Y/Z position tags, or setpoints streamed every scan) |
+| One servo axis + comms handshake | linear-axis, electric-cylinder, rotary-table (they share [_shared/servoDevice.js](../examples/parts/_shared/servoDevice.js)) |
 | Mobile vehicle (root motion) | agv |
 | Sensors (presence / colour / distance) | diffuse-sensor, color-sensor, laser-sensor |
 | Safety device: several beams + a PLC-driven indicator | light-curtain (one `beam` link with an `array`, a row of rays 0.1 m apart that `ctx.sense` reads as one, sized by `rangeParam`, one OSSD output, a muting lamp read from a tag. Muting is the safety program's job, not the part's; the demo's `MutingSeq` block is the example) |

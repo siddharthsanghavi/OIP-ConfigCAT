@@ -1,0 +1,91 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "axis-1",
+      "type": "part",
+      "packageId": "oip.linear-axis",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "tableLength": 0.15,
+        "tableWidth": 0.15,
+        "movingMass": 8,
+        "mode": "follow",
+        "enableTag": "AxisEnable",
+        "executeTag": "AxisFollow",
+        "targetTag": "AxisTarget",
+        "doneTag": "AxisOnTarget",
+        "faultTag": "AxisFault",
+        "actualTag": "AxisActual",
+        "clampTag": "AxisClamp",
+        "servoSetup": "beckhoff-al8022-0e//beckhoff-ax8108"
+      }
+    },
+    {
+      "id": "pusher-1",
+      "type": "part",
+      "packageId": "oip.electric-cylinder",
+      "position": [
+        0.5,
+        0,
+        -0.138
+      ],
+      "rotationY": -1.57079633,
+      "params": {
+        "stroke": 0.2,
+        "flange": 0.075,
+        "height": 0.875,
+        "plateWidth": 0.12,
+        "movingMass": 5,
+        "extendTag": "PusherExtend",
+        "extendedTag": "PusherOut",
+        "retractedTag": "PusherIn",
+        "faultTag": "PusherFault",
+        "servoSetup": "beckhoff-aa3033-4//beckhoff-ax8108"
+      }
+    },
+    {
+      "id": "table-1",
+      "type": "part",
+      "packageId": "oip.rotary-table",
+      "position": [
+        0.5,
+        0,
+        0.485
+      ],
+      "rotationY": 0,
+      "params": {
+        "stations": 2,
+        "speed": 120,
+        "accel": 180,
+        "executeTag": "TableIndex",
+        "doneTag": "TableDone",
+        "faultTag": "TableFault",
+        "stationTag": "TableStation",
+        "servoSetup": "beckhoff-am8042-wf/beckhoff-ag2250-ple60-10/beckhoff-ax8108"
+      }
+    },
+    {
+      "id": "box-1",
+      "type": "part",
+      "packageId": "oip.box",
+      "position": [
+        -0.5,
+        0.875,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 0.15,
+        "width": 0.15,
+        "height": 0.15,
+        "mass": 3
+      }
+    }
+  ]
+}

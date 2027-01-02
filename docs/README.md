@@ -31,6 +31,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 ## Control hardware
 
 - [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
+- [Servo drives](servo-drives.md) - the servo axis parts, and which motors and drives can move them
 
 ## Snapping and placement
 

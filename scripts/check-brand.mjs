@@ -29,6 +29,8 @@ export const NAMES = [
   /\bCoE\b|\bFSoE\b/,
   // vendors, their products and the protocols only they speak
   /Beckhoff|TwinCAT|TcAdsDll|XPlanar/i,
+  // servo products by their order codes
+  /\b(AA3[01]|AL8[01]|AM8[01]|AX8[12]|AX1[12])\d\d\b|\bAG(2250|3210)\b|\bELM?72\d\d\b/,
   /\bADS\b|\bAMS (port|Net)/,
   /Siemens|SIMATIC|TIA Portal|S7-\d|\bS7 (CPU|PUT|link|uses)|PUT\/GET/,
   /Rockwell|Allen.Bradley|(Control|Compact|Studio|RS)Logix|\bLogix\b|Micro800|Studio 5000|EtherNet\/IP/,

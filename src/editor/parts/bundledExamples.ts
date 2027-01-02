@@ -91,6 +91,9 @@ export const ORDER: string[] = [
   'oip.stretch-wrapper',
   'oip.fence',
   'oip.gantry',
+  'oip.linear-axis',
+  'oip.electric-cylinder',
+  'oip.rotary-table',
   'oip.agv',
 ]
 
