@@ -33,6 +33,7 @@ with a real PLC are on the website at [/guides/](https://www.openindustryproject
 - [Control panels](control-panels.md) - enclosures laid out to scale, what fits, and the racks and addresses a layout gives
 - [I/O racks](io-racks.md) - generic modules, the addresses a rack gives its channels, and the checks on it
 - [XTS Track](xts-track.md) - a linear motor loop with movers: how each is driven, and what the model leaves out
+- [XPlanar Table](xplanar-table.md) - planar motor tiles with movers: how a program sends them, and how they keep apart
 - [Roller drives](roller-drives.md) - the zoned roller conveyor, and which drive cards run which motor rollers
 
 ## Snapping and placement
