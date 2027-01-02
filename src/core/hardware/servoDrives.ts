@@ -13,20 +13,27 @@ export interface ServoMotor {
   /** torque or force it can hold all day, and for a moment */
   rated: number
   peak: number
-  /** the drive currents those take, A rms */
-  ratedA: number
-  peakA: number
+  /** the drive currents those take, A rms. None for a motor with its drive built in. */
+  ratedA?: number
+  peakA?: number
   maxSpeed: number
   /** rotor inertia, kg m² (rotary) */
   inertia?: number
   /** limits of a cylinder's own spindle */
   maxAccel?: number
+  /** m. For a tubular motor, the longest rod made, which its travel has to stay under. */
   stroke?: number
   flange?: number
+  /** It has no peak above `rated`, which is its holding torque, and it takes a stepper drive. */
+  stepper?: boolean
+  /** The drive is part of the motor, so there is none to choose. */
+  builtIn?: boolean
+  /** what else the maker asks for */
+  note?: string
   /** rpm up to which a rotary motor gives `rated`, where the maker prints it apart from `maxSpeed` */
   ratedSpeed?: number
-  /** flange size, mm. A gearhead with one fits only motors of the same. */
-  frame?: number
+  /** the maker's name for the flange, or its size in mm */
+  frame?: string | number
   source: string
 }
 
@@ -63,7 +70,8 @@ export interface Gearhead {
   /** output torque, Nm */
   rated: number
   peak: number
-  frame?: number
+  /** the motor flanges it is made for */
+  frames: readonly (string | number)[]
   source: string
 }
 
@@ -71,6 +79,8 @@ export interface ServoDrive {
   id: string
   name: string
   supply: ServoSupply
+  /** for stepper motors, and only those */
+  stepper?: boolean
   /** A rms a channel */
   ratedA: number
   /** null where the maker's product page gives none: the rated current is then the limit here */
@@ -87,6 +97,7 @@ export interface ServoSetup {
   motor: string
   /** '' for none */
   gear: string
+  /** BUILT_IN for a motor or an actuator that comes with its own */
   drive: string
 }
 
@@ -100,6 +111,9 @@ export interface ServoFit {
 }
 
 const G = 9.81
+
+/** the drive of a setup that has none to choose: a ready-made actuator, or a motor with its drive built in */
+export const BUILT_IN = 'set'
 
 /** The part's numeric and text params as an axis, or null for a part that is none. `rotationX` / `rotationZ` are its tilt. */
 export function servoAxisOf(has: (key: string) => boolean, num: (key: string) => number, text: (key: string) => string, rotationX = 0, rotationZ = 0): ServoAxis | null {
@@ -121,16 +135,18 @@ export const motorKindOf = (axis: ServoAxis): ServoMotor['kind'] => (axis.kind =
 
 /** Ids start with the maker's name. A drive reads its own maker's encoders, so only products of one maker are paired. */
 const makerOf = (x: { id: string }): string => x.id.slice(0, x.id.indexOf('-'))
-export const drivesFor = (motor: ServoMotor, drives: readonly ServoDrive[]): ServoDrive[] => drives.filter((d) => makerOf(d) === makerOf(motor))
+export const drivesFor = (motor: ServoMotor, drives: readonly ServoDrive[]): ServoDrive[] => 
+  motor.builtIn ? [] : drives.filter((d) => makerOf(d) === makerOf(motor) && !d.stepper === !motor.stepper)
 export const gearsFor = (motor: ServoMotor, gears: readonly Gearhead[]): Gearhead[] =>
-  motor.kind === 'rotary' ? gears.filter((g) => makerOf(g) === makerOf(motor) && g.frame === motor.frame) : []
+  motor.kind === 'rotary' ? gears.filter((g) => makerOf(g) === makerOf(motor) && motor.frame !== undefined && g.frames.includes(motor.frame)) : []
 
 export const setKindOf = (axis: ServoAxis): ActuatorSet['kind'] => (axis.kind === 'belt' ? 'linear' : axis.kind)
 
 const say = (n: number): string => (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2))
 
-/** What the axis needs and what the chain can give, with what stops it working. Guide friction and gear losses are left out. */
-export function checkServo(axis: ServoAxis, motor: ServoMotor, gear: Gearhead | null, drive: ServoDrive): ServoFit {
+/** What the axis needs and what the chain can give, with what stops it working. Guide friction and gear losses are left out.
+ *  `drive` is null for a motor with its own. */
+export function checkServo(axis: ServoAxis, motor: ServoMotor, gear: Gearhead | null, drive: ServoDrive | null): ServoFit {
   const unit = axis.kind === 'table' ? 'Nm' : 'N'
   const speedUnit = axis.kind === 'table' ? 'rad/s' : 'm/s'
   const problems: string[] = []
@@ -138,11 +154,11 @@ export function checkServo(axis: ServoAxis, motor: ServoMotor, gear: Gearhead | 
   const ratio = gear?.ratio ?? 1
 
   // the drive's current sets how much of the motor there is, the force going with the current
-  const drivePeakA = drive.peakA ?? drive.ratedA
-  const rated = motor.rated * Math.min(1, drive.ratedA / motor.ratedA)
-  const peak = motor.peakA > motor.ratedA && drivePeakA < motor.peakA
-    ? Math.min(motor.peak, drivePeakA <= motor.ratedA ? rated : motor.rated + ((motor.peak - motor.rated) * (drivePeakA - motor.ratedA)) / (motor.peakA - motor.ratedA))
-    : motor.peak
+  const ratedA = motor.ratedA ?? 0
+  const peakA = motor.peakA ?? ratedA
+  const drivePeakA = drive ? (drive.peakA ?? drive.ratedA) : Infinity
+  const rated = motor.rated * (drive && drive.ratedA < ratedA ? drive.ratedA / ratedA : 1)
+  const peak = drivePeakA >= peakA ? motor.peak : drivePeakA <= ratedA ? rated : motor.rated + ((motor.peak - motor.rated) * (drivePeakA - ratedA)) / (peakA - ratedA)
 
   // from the motor shaft to the axis
   const perTurn = axis.kind === 'belt' ? (2 * Math.PI) / axis.feed : 1
@@ -160,16 +176,21 @@ export function checkServo(axis: ServoAxis, motor: ServoMotor, gear: Gearhead | 
   const hold = axis.kind === 'table' ? 0 : axis.mass * G * axis.rise
   const need = { rated: hold, peak: hold + inertia * axis.accel }
 
-  if (motor.supply !== drive.supply) problems.push(`${motor.name} runs on ${motor.supply === 'dc48' ? '48 V DC' : '400 V AC'}, and ${drive.name} supplies ${drive.supply === 'dc48' ? '48 V DC' : '400 V AC'}.`)
+  if (drive && motor.supply !== drive.supply) problems.push(`${motor.name} runs on ${motor.supply === 'dc48' ? '48 V DC' : '400 V AC'}, and ${drive.name} supplies ${drive.supply === 'dc48' ? '48 V DC' : '400 V AC'}.`)
   if (need.peak > have.peak) problems.push(`Speeding up takes ${say(need.peak)} ${unit}, and this set gives ${say(have.peak)} ${unit} at most. Lower the acceleration or choose a larger set.`)
   if (need.rated > have.rated) problems.push(`Holding the load takes ${say(need.rated)} ${unit}, and this set can hold ${say(have.rated)} ${unit} without overheating.`)
   if (axis.speed > have.speed * 1.0001) problems.push(`The speed is set to ${say(axis.speed)} ${speedUnit}, and this set reaches ${say(have.speed)} ${speedUnit}.`)
   if (motor.maxAccel && axis.accel > motor.maxAccel) problems.push(`The acceleration is set to ${say(axis.accel)} m/s², and the spindle is made for ${say(motor.maxAccel)} m/s².`)
   if (motor.stroke && axis.kind === 'cylinder' && axis.stroke > motor.stroke + 1e-9) problems.push(`The stroke is set to ${say(axis.stroke * 1000)} mm, and this cylinder has ${say(motor.stroke * 1000)} mm.`)
+  if (motor.stroke && axis.kind === 'linear' && axis.stroke >= motor.stroke) problems.push(`The travel is set to ${say(axis.stroke * 1000)} mm, and the longest rod made for this motor is ${say(motor.stroke * 1000)} mm.`)
 
-  if (motor.supply === drive.supply) {
-    if (drive.peakA === null) notes.push(`The product page for ${drive.name} gives no peak current, so only its rated ${drive.ratedA} A is counted.`)
-    else if (drive.peakA < motor.peakA) notes.push(`The motor can take ${motor.peakA} A for a moment, and the drive gives ${drive.peakA} A, so the motor's full peak is not reached.`)
+  if (motor.note) notes.push(motor.note)
+  if (motor.stepper) notes.push('Only the holding torque is counted. A stepper gives less the faster it turns, so check the maker\'s torque curve at this speed.')
+  if (!drive || motor.supply === drive.supply) {
+    if (drive && motor.stepper) {
+      if (drive.ratedA < ratedA) notes.push(`The motor is rated ${ratedA} A, and the drive gives ${drive.ratedA} A, so its full holding torque is not reached.`)
+    } else if (drive && drive.peakA === null) notes.push(`The product page for ${drive.name} gives no peak current, so only its rated ${drive.ratedA} A is counted.`)
+    else if (drive && drivePeakA < peakA) notes.push(`The motor can take ${peakA} A for a moment, and the drive gives ${drive.peakA} A, so the motor's full peak is not reached.`)
     if (motor.ratedSpeed && axis.speed > (have.speed * motor.ratedSpeed) / motor.maxSpeed) notes.push(`This speed turns the motor faster than ${motor.ratedSpeed} rpm, the speed its torque is given for. It gives less above that.`)
     if (need.peak <= have.peak && need.peak > have.rated) notes.push('Speeding up takes more than the set can give all day. Check how often it moves.')
   }
@@ -205,22 +226,20 @@ export function checkActuator(axis: ServoAxis, set: ActuatorSet): { problems: st
 
 /** The smallest gearhead and drive that run this motor on this axis, or the ones with the least against them. */
 export function suggestServo(axis: ServoAxis, motor: ServoMotor, gears: readonly Gearhead[], drives: readonly ServoDrive[]): ServoSetup {
-  const gearing: (Gearhead | null)[] = motor.kind === 'rotary' ? [null, ...gearsFor(motor, gears).sort((a, b) => a.ratio - b.ratio)] : [null]
-  const bySize = drivesFor(motor, drives).filter((d) => d.supply === motor.supply).sort((a, b) => a.ratedA - b.ratedA)
+  const gearing: (Gearhead | null)[] = motor.kind === 'rotary' ? [null, ...gearsFor(motor, gears).sort((a, b) => a.ratio - b.ratio || a.rated - b.rated)] : [null]
+  const bySize: (ServoDrive | null)[] = motor.builtIn ? [null] : drivesFor(motor, drives).filter((d) => d.supply === motor.supply).sort((a, b) => a.ratedA - b.ratedA)
   let best: { setup: ServoSetup; against: number } | null = null
   for (const drive of bySize) {
     for (const gear of gearing) {
       const fit = checkServo(axis, motor, gear, drive)
       // a short fall in force is ranked by how short it is, so the largest set wins where none is enough
-      const against = fit.problems.length * 1000 + (fit.problems.length ? Math.min(999, fit.need.peak / fit.have.peak) : 0) + (drive.ratedA < motor.ratedA ? 0.5 : 0)
-      if (!best || against < best.against) best = { setup: { motor: motor.id, gear: gear?.id ?? '', drive: drive.id }, against }
+      const against = fit.problems.length * 1000 + (fit.problems.length ? Math.min(999, fit.need.peak / fit.have.peak) : 0) + (drive && drive.ratedA < (motor.ratedA ?? 0) ? 0.5 : 0)
+      if (!best || against < best.against) best = { setup: { motor: motor.id, gear: gear?.id ?? '', drive: drive?.id ?? BUILT_IN }, against }
     }
   }
   return best?.setup ?? { motor: motor.id, gear: '', drive: drives[0]!.id }
 }
 
-/** a ready-made actuator is kept as a setup whose drive is this */
-export const BUILT_IN = 'set'
 export const setupOfActuator = (set: ActuatorSet): ServoSetup => ({ motor: set.id, gear: '', drive: BUILT_IN })
 
 export const formatServoSetup = (s: ServoSetup): string => `${s.motor}/${s.gear}/${s.drive}`

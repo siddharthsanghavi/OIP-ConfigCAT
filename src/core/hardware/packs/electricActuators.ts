@@ -56,12 +56,12 @@ export const MORE_MOTORS: readonly ServoMotor[] = [
 
 /** Each takes a faster input than the motor of its size can turn. */
 export const MORE_GEARHEADS: readonly Gearhead[] = [
-  { id: 'festo-emga-60-p-g3-eas-60', name: 'Festo EMGA-60-P, 3:1', ratio: 3, rated: 28, peak: 45, frame: 60, source: EMGA },
-  { id: 'festo-emga-60-p-g5-eas-60', name: 'Festo EMGA-60-P, 5:1', ratio: 5, rated: 40, peak: 64, frame: 60, source: EMGA },
-  { id: 'festo-emga-80-p-g3-eas-80', name: 'Festo EMGA-80-P, 3:1', ratio: 3, rated: 85, peak: 136, frame: 80, source: EMGA },
-  { id: 'festo-emga-80-p-g5-eas-80', name: 'Festo EMGA-80-P, 5:1', ratio: 5, rated: 110, peak: 176, frame: 80, source: EMGA },
-  { id: 'festo-emga-80-p-g3-sas-100', name: 'Festo EMGA-80-P, 3:1, for size 100', ratio: 3, rated: 85, peak: 136, frame: 100, source: EMGA },
-  { id: 'festo-emga-80-p-g5-sas-100', name: 'Festo EMGA-80-P, 5:1, for size 100', ratio: 5, rated: 110, peak: 176, frame: 100, source: EMGA },
+  { id: 'festo-emga-60-p-g3-eas-60', name: 'Festo EMGA-60-P, 3:1', ratio: 3, rated: 28, peak: 45, frames: [60], source: EMGA },
+  { id: 'festo-emga-60-p-g5-eas-60', name: 'Festo EMGA-60-P, 5:1', ratio: 5, rated: 40, peak: 64, frames: [60], source: EMGA },
+  { id: 'festo-emga-80-p-g3-eas-80', name: 'Festo EMGA-80-P, 3:1', ratio: 3, rated: 85, peak: 136, frames: [80], source: EMGA },
+  { id: 'festo-emga-80-p-g5-eas-80', name: 'Festo EMGA-80-P, 5:1', ratio: 5, rated: 110, peak: 176, frames: [80], source: EMGA },
+  { id: 'festo-emga-80-p-g3-sas-100', name: 'Festo EMGA-80-P, 3:1, for size 100', ratio: 3, rated: 85, peak: 136, frames: [100], source: EMGA },
+  { id: 'festo-emga-80-p-g5-sas-100', name: 'Festo EMGA-80-P, 5:1, for size 100', ratio: 5, rated: 110, peak: 176, frames: [100], source: EMGA },
 ]
 
 /** The EtherCAT versions. Their peak current lasts 2 s. */
