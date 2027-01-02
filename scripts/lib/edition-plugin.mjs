@@ -7,7 +7,7 @@ import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
 /** folders of examples/parts/ whose part is named after one vendor's product */
-export const VENDOR_PARTS = ['xplanar-table', 'xts-track']
+export const VENDOR_PARTS = ['atro-palletizer', 'atro-robot', 'xplanar-table', 'xts-track']
 
 /** public/ files of those parts: their catalog pictures */
 export const VENDOR_FILES = VENDOR_PARTS.map((dir) => `thumbnails/pkg/oip.${dir}.webp`)
@@ -36,6 +36,7 @@ const NO_DIALOG = '\0oip-edition:no-publish-dialog'
 const NO_AIR = '\0oip-edition:no-air-setup'
 const NO_SERVOS = '\0oip-edition:no-servo-setup'
 const NO_DRIVES = '\0oip-edition:no-drive-setup'
+const NO_MODULE_ROBOT = '\0oip-edition:no-module-robot'
 
 const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.html': 'text/html', '.txt': 'text/plain' }
 
@@ -84,12 +85,14 @@ export function unbrandedEdition({ root, full, edition }) {
       if (source === './inspector/airSetup') return NO_AIR
       if (source === './inspector/servoSetup') return NO_SERVOS
       if (source === './inspector/driveSetup') return NO_DRIVES
+      if (source === './AtroRobot') return NO_MODULE_ROBOT
       return null
     },
     load(id) {
       if (id === NO_AIR) return 'export const AirSetupSection = null'
       if (id === NO_SERVOS) return 'export const ServoSetupSection = null'
       if (PART_CATALOG.test(id.replaceAll('\\', '/'))) return withoutVendorParts(readFileSync(id.split('?')[0], 'utf8'))
+      if (id === NO_MODULE_ROBOT) return 'export const AtroRobotDialog = null, AtroModulesSection = null'
       if (id === NO_DRIVES) return 'export const DriveSetupSection = null'
       return id === NO_DIALOG ? 'export const PublishPartDialog = null' : null
     },

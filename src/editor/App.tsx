@@ -7,7 +7,7 @@ import type { IRenderView } from '../render/api'
 import { RenderView } from '../render/viewport/view'
 import { createWebGPURenderer, wantsWebGPU } from '../render/viewport/createRenderer'
 import { getPartThumbnails, renderPackageThumbnails } from '../render/viewport/thumbnails'
-import { whenCoverHidden, whenScenePainted } from '../render/renderReady'
+import { whenCoverHidden, whenCoverLifted, whenScenePainted } from '../render/renderReady'
 import { gpuErrorReport } from '../render/gpuErrorWatch'
 import { noteActiveRenderer, renderQuality, shadowMapSize } from '../render/quality'
 import type { PartType } from '../core/types'
@@ -17,8 +17,8 @@ import { resolveKeyAction } from '../core/keymap'
 import type { SimClient } from '../sim/client'
 import { getCollabContext } from '../collab/session'
 import { Catalog } from './components/Catalog'
-import { CommandPalette } from './components/CommandPalette'
 import { importBehaviorEditor } from './components/behaviorEditorChunk'
+import { CommandPalette } from './components/CommandPalette'
 import { DockColumn } from './components/DockColumn'
 import { DockSlot } from './components/DockSlot'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -38,7 +38,6 @@ import { PilotTouchControls } from './components/PilotTouchControls'
 import { PilotFab } from './components/PilotFab'
 import { ResizeCorner, ResizeGutter, type ResizeTrack } from './components/ResizeGutter'
 import { SceneTree } from './components/SceneTree'
-import { PlcPanel } from './components/plc/PlcPanel'
 import type { SettingsTab } from './components/SettingsOverlay'
 import { FolderLinkBannerHost } from './components/FolderLinkBannerHost'
 import { beginFolderLink, restoreFolderLink, saveProjectToFolderHandle, unlinkProjectFolder } from './project/projectFolderLink'
@@ -144,6 +143,9 @@ const SettingsOverlay = lazy(() => import('./components/SettingsOverlay').then((
 // left half-finished is fetched at once, so that its card is there when the editor is.
 const Tutorial = readyLazy(() => import('./components/TutorialOverlay').then((m) => m.TutorialOverlay))
 if (savedTutorialProgress()) void Tutorial.preload()
+// The PLC panel is a background tab on the first frame. It is fetched once the loading cover has lifted (App), so opening it does
+// not wait for it.
+const Plc = readyLazy(() => import('./components/plc/PlcPanel').then((m) => m.PlcPanel))
 const ControlPanelWindow = lazy(() => import('./components/panels/ControlPanelWindow').then((m) => ({ default: m.ControlPanelWindow })))
 const GetPartsWindow = lazy(() => import('./components/GetPartsWindow').then((m) => ({ default: m.GetPartsWindow })))
 const PublishPartDialog = PUBLISHING ? lazy(() => import('./components/PublishPartDialog').then((m) => ({ default: m.PublishPartDialog }))) : (null as never)
@@ -835,6 +837,11 @@ export function App({ store, sim }: AppProps) {
     return () => { cancelled = true }
   }, [])
 
+  // After the cover has lifted: a chunk fetched earlier would share the line with the renderer and the scene's models.
+  useEffect(() => {
+    void whenCoverLifted().then(() => Plc.preload()).catch((e: unknown) => console.warn('[oip] panel preload failed', e))
+  }, [])
+
   // Idle background sweep: once the scene has painted, warm the whole catalog through the same warmPart
   // path hover uses, so every part is preloaded shortly after load.
   // Held until scene paint + an idle slice (never competes with first interaction); the sweep is itself
@@ -1202,7 +1209,7 @@ export function App({ store, sim }: AppProps) {
           />
         )
       case 'st':
-        return controller ? <PlcPanel store={store} state={state} controller={controller} docked onPopoutDocked={() => popoutDock('st')} /> : null
+        return controller ? <Plc.Component store={store} state={state} controller={controller} docked onPopoutDocked={() => popoutDock('st')} /> : null
       case 'history':
         return <HistoryPanel store={store} state={state} />
       case 'problems':
@@ -1478,7 +1485,7 @@ export function App({ store, sim }: AppProps) {
           {mobilePanel === 'st' && controller && showMobilePlc && (
             <div className="mobile-drawer st">
               {/* the tasks it runs on are in the panel's organizer, drawn over the code on a phone */}
-              <PlcPanel store={store} state={state} controller={controller} docked viewOnly />
+              <Plc.Component store={store} state={state} controller={controller} docked viewOnly />
             </div>
           )}
           <MobileTabBar
@@ -1496,7 +1503,7 @@ export function App({ store, sim }: AppProps) {
           it's another one, a fixed-position window at z-index 30 would float over the panel that
           is supposed to own the screen. Restoring brings this window back where it was. */}
       {!isMobile && controller && isFloating(dockLayout, 'st') && !maxPanel && (
-        <PlcPanel
+        <Plc.Component
           store={store}
           state={state}
           controller={controller}
@@ -1530,7 +1537,7 @@ export function App({ store, sim }: AppProps) {
             returnPopout('st')
           }}
         >
-          <PlcPanel
+          <Plc.Component
             store={store}
             state={state}
             controller={controller}

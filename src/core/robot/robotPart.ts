@@ -19,6 +19,12 @@ export interface RobotPartOptions {
   hand?: boolean
   /** the Home waypoint and idle pose, native units by joint name (robotIk.ts robotReadyPose); else every joint at 0 */
   ready?: Readonly<Record<string, number>> | null
+  /** other defaults for params robotParams declares, by name */
+  defaults?: Readonly<Record<string, number | string>>
+  /** params of the part's own, beside the robot's */
+  params?: ParamSchema
+  /** the look the script draws: code before definePart, and the body of `geometry(g)` */
+  geometry?: { setup: string; body: string }
 }
 
 /** The robot params for an arm whose controller drives `joints`, in waypoint column order. */
@@ -112,7 +118,8 @@ export function robotParams(joints: readonly RobotJoint[], opts: RobotPartOption
     params.cupMarginZ = { type: 'number', default: 0.04, min: 0, max: 0.5, step: 0.005, label: 'Cup margin Z (m)', group: 'Tool', desc: 'Inset from each side of the plate before the first cup.' }
     params.cupsEnabled = { type: 'boolean', default: true, label: 'Suction cups', group: 'Tool', desc: 'Draw the cup grid under the plate. Appearance only.' }
   }
-  return params as ParamSchema
+  for (const [k, v] of Object.entries(opts.defaults ?? {})) if (params[k]) params[k] = { ...(params[k] as object), default: v }
+  return { ...params, ...opts.params } as ParamSchema
 }
 
 /** The behavior of a robot part: its declaration, its params, and a step() that runs the host's controller. */
@@ -123,12 +130,14 @@ export function robotBehavior(partName: string, decl: RobotDecl, joints: readonl
   const lines = [
     `// ${name} - a robot. The controller is the app's: it runs the jobs and waypoints set in the Inspector, takes the`,
     `// PLC's job number and Execute, and moves the arm. This script declares the robot and the settings it reads.`,
+    ...(opts.geometry ? [opts.geometry.setup] : []),
     `definePart({`,
     `  joints: ${JSON.stringify(driven)},`,
     ...(decl.gripper || decl.hand ? [`  grippers: ${JSON.stringify([decl.gripper, decl.hand?.gripper].filter((g) => g !== undefined))},`] : []),
     ...(decl.lamp ? [`  lamps: ${JSON.stringify([decl.lamp])},`] : []),
     `  robot: ${JSON.stringify(decl)},`,
     `  params: ${JSON.stringify(robotParams(joints, opts), null, 2).replace(/\n/g, '\n  ')},`,
+    ...(opts.geometry ? [`  geometry(g) {`, `    ${opts.geometry.body}`, `  },`] : []),
     `  step(ctx) {`,
     `    ctx.robot.step()`,
     `  },`,

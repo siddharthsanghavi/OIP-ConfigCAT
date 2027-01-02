@@ -167,10 +167,13 @@ async function main() {
     // session, so the page's own requests are the renderer's by construction, whatever the bundler calls them.
     //
     // The tour loads when the editor mounts it, after the renderer's round, so it is not part of that round.
+    //
+    // Nor is a chunk that starts after the cover has lifted (the PLC panel is fetched then): it
+    // cannot hold up the view or the cover.
     const NOT_RENDERER_BOOT = /workbox|registerSW|\/worker-|draco_|\/Tutorial(Overlay|StepText)-/
     const entryEnd = Math.max(0, ...r.res.filter((x) => /\/assets\/app-.*\.js$/.test(x.u)).map((x) => x.e))
     const rendererChunks = r.res.filter(
-      (x) => /\/assets\/.*\.js$/.test(x.u) && x.s >= entryEnd && !NOT_RENDERER_BOOT.test(x.u) && pageRequested.has(x.u),
+      (x) => /\/assets\/.*\.js$/.test(x.u) && x.s >= entryEnd && x.s < r.coverAt && !NOT_RENDERER_BOOT.test(x.u) && pageRequested.has(x.u),
     )
     if (rendererChunks.length > 1) {
       const first = Math.min(...rendererChunks.map((x) => x.s))

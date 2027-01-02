@@ -1,5 +1,5 @@
 # golden.edge-mount-rail: 168 snapped probes
-# golden.two-mount-sensor: 11776 snapped probes
+# golden.two-mount-sensor: 12144 snapped probes
 # oip.air-cylinder: 732 snapped probes
 # oip.belt-conveyor: 296 snapped probes
 # oip.belt-conveyor~incline: 296 snapped probes
@@ -21,8 +21,8 @@
 # oip.laser-sensor: 1092 snapped probes
 # oip.platform: 180 snapped probes
 # oip.platform~tall: 184 snapped probes
-# oip.push-button: 11773 snapped probes
-# oip.rack: 4464 snapped probes
+# oip.push-button: 12141 snapped probes
+# oip.rack: 4624 snapped probes
 # oip.roller-conveyor: 218 snapped probes
 # oip.roller-conveyor~short-narrow: 498 snapped probes
 # oip.roller-conveyor~tilt12: 218 snapped probes
@@ -34,7 +34,7 @@
 # oip.stairs~short: 68 snapped probes
 # oip.turntable-conveyor: 468 snapped probes
 # oip.turntable-conveyor~turned: 468 snapped probes
-# oip.valve-manifold: 11776 snapped probes
+# oip.valve-manifold: 12144 snapped probes
 # oip.zoned-roller-conveyor: 302 snapped probes
 golden.edge-mount-rail onto oip.platform: 84 36e04922851e7a8b
 golden.edge-mount-rail onto oip.platform~tall: 84 2751d62228555004
@@ -44,6 +44,8 @@ golden.two-mount-sensor onto golden.two-mount-sensor: 184 00dd0e54aea065fa
 golden.two-mount-sensor onto oip.agv: 184 cfc852f98c69937b
 golden.two-mount-sensor onto oip.air-cylinder: 184 0c66491f43eda14b
 golden.two-mount-sensor onto oip.air-pick-and-place: 184 86ad763a8440ddb2
+golden.two-mount-sensor onto oip.atro-palletizer: 184 e539ecc9a272ebbe
+golden.two-mount-sensor onto oip.atro-robot: 184 a90cbe8d0378175e
 golden.two-mount-sensor onto oip.barcode-scanner: 184 d64aedb5a59e1b9c
 golden.two-mount-sensor onto oip.belt-conveyor: 184 132b99728002ba3f
 golden.two-mount-sensor onto oip.belt-conveyor~incline: 184 35bd04b2eca65dfc
@@ -244,6 +246,8 @@ oip.push-button onto golden.two-mount-sensor: 184 4ecae7835ed7dc25
 oip.push-button onto oip.agv: 184 b136f44074d3e0e6
 oip.push-button onto oip.air-cylinder: 184 7671f2af13fd58a5
 oip.push-button onto oip.air-pick-and-place: 184 e7476a6089d04ef1
+oip.push-button onto oip.atro-palletizer: 184 89d35bdbcdc26645
+oip.push-button onto oip.atro-robot: 184 dac99d39e2ab4354
 oip.push-button onto oip.barcode-scanner: 184 09c604678ada1a63
 oip.push-button onto oip.belt-conveyor: 184 07626884c4106736
 oip.push-button onto oip.belt-conveyor~incline: 184 7c599158bdc95157
@@ -307,6 +311,8 @@ oip.rack onto golden.two-mount-sensor: 92 de947669dfa9d689
 oip.rack onto oip.agv: 80 d7fb3a6e37f1610d
 oip.rack onto oip.air-cylinder: 92 3a7a81351ca1a079
 oip.rack onto oip.air-pick-and-place: 92 594776e94fd1ecef
+oip.rack onto oip.atro-palletizer: 80 f4fefaa072557fc0
+oip.rack onto oip.atro-robot: 80 1c5079df22b9d1b2
 oip.rack onto oip.barcode-scanner: 92 be6d754b30df9e21
 oip.rack onto oip.belt-conveyor: 16 15c1ccacf53b8ebd
 oip.rack onto oip.belt-conveyor~incline: 16 dc39913c3c8a12c7
@@ -485,6 +491,8 @@ oip.valve-manifold onto golden.two-mount-sensor: 184 84ca1e21a5b795fc
 oip.valve-manifold onto oip.agv: 184 cdd957bebf1012eb
 oip.valve-manifold onto oip.air-cylinder: 184 c6fb9cd2a03a5fa1
 oip.valve-manifold onto oip.air-pick-and-place: 184 5c109f42d71b5c4b
+oip.valve-manifold onto oip.atro-palletizer: 184 47949a475e84486e
+oip.valve-manifold onto oip.atro-robot: 184 f270466aee14a864
 oip.valve-manifold onto oip.barcode-scanner: 184 da27e52b9fabcb90
 oip.valve-manifold onto oip.belt-conveyor: 184 cbac553c4aa1f043
 oip.valve-manifold onto oip.belt-conveyor~incline: 184 5d48c7d3cc691dc0

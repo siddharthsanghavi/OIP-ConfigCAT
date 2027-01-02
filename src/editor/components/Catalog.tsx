@@ -1,4 +1,4 @@
-import { EDITION, PART_EXTENSIONS } from '../../core/edition'
+import { EDITION, PART_EXTENSIONS, VENDOR_LINKS } from '../../core/edition'
 import { partCreditText } from '../parts/partCredit'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, MouseEvent as ReactMouseEvent } from 'react'
@@ -37,8 +37,11 @@ import { addProduct, readProductModel, type ProductModel } from '../parts/produc
 
 const ProductImportDialog = lazy(() => import('./ProductImportDialog').then((m) => ({ default: m.ProductImportDialog })))
 const RobotOptionsDialog = lazy(() => import('./RobotOptionsDialog').then((m) => ({ default: m.RobotOptionsDialog })))
+const AtroRobotDialog = VENDOR_LINKS ? lazy(() => import('./AtroRobot').then((m) => ({ default: m.AtroRobotDialog }))) : (null as never)
 
 const M = defineMessages('catalog', {
+  moduleRobot: 'A robot from modules…',
+  moduleRobotTitle: 'Put a robot together from motor, link and base modules, and add it to the scene',
   title: 'Parts',
   viewOnly: 'View only: editing is disabled',
   viewOnlyLink: 'View only: editing is disabled on this link',
@@ -229,6 +232,7 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
   const importModelRef = useRef<HTMLInputElement>(null)
   const importRobotRef = useRef<HTMLInputElement>(null)
   const importProductRef = useRef<HTMLInputElement>(null)
+  const [moduleRobot, setModuleRobot] = useState(false)
   const [productModel, setProductModel] = useState<ProductModel | null>(null)
   // a product model: read here, then asked about (ProductImportDialog) before anything is added
   const onPickProduct = (e: ChangeEvent<HTMLInputElement>): void => {
@@ -521,6 +525,7 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
                 { label: t(M.importProduct), title: t(M.importProductTitle), testid: 'catalog-import-product', onClick: () => importProductRef.current?.click() },
                 { label: t(M.importRobotFile), title: t(M.importRobotFileTitle), testid: 'catalog-import-robot-file', onClick: () => importRobotFileRef.current?.click() },
                 { label: t(M.importRobot), title: t(M.importRobotTitle), testid: 'catalog-import-robot', onClick: () => importRobotRef.current?.click() },
+                ...(VENDOR_LINKS ? [{ label: t(M.moduleRobot), title: t(M.moduleRobotTitle), testid: 'catalog-module-robot', onClick: () => setModuleRobot(true) }] : []),
               ],
             })
           }}
@@ -921,6 +926,11 @@ export function Catalog({ state, controller, thumbnails, packageThumbnails, pend
               }
             }}
           />
+        </Suspense>
+      )}
+      {VENDOR_LINKS && moduleRobot && store && (
+        <Suspense fallback={null}>
+          <AtroRobotDialog store={store} onClose={() => setModuleRobot(false)} />
         </Suspense>
       )}
       {robotOptions && (
